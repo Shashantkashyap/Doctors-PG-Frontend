@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react'
 import { Smartphone, Download } from 'lucide-react'
 import Sheet from './Sheet'
 import { cn } from '../utils/cn'
+import Segmented from './Segmented'
 
 const PLATFORMS = [
   { id: 'android', label: 'Android' },
@@ -113,23 +114,12 @@ export default function InstallShortcutModal({ isOpen, onClose }) {
           </div>
         )}
 
-        <div role="group" aria-label="Your device" className="grid grid-cols-3 gap-1 p-1 rounded-input bg-paper">
-          {PLATFORMS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              aria-pressed={platform === p.id}
-              onClick={() => setPlatform(p.id)}
-              className={cn(
-                'h-10 rounded-[8px] text-sm cursor-pointer transition-colors duration-short ease-out',
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
-                platform === p.id ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
-              )}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Your device"
+          value={platform}
+          onChange={setPlatform}
+          options={PLATFORMS.map((p) => ({ value: p.id, label: p.label }))}
+        />
 
         <section className="flex flex-col gap-3" aria-labelledby="install-steps-title">
           <h3 id="install-steps-title" className="text-sm font-body font-normal tracking-normal text-ink-2">

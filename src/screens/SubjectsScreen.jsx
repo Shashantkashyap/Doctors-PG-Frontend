@@ -17,6 +17,7 @@ import {
 import { apiService } from '../api/client'
 import { cn } from '../utils/cn'
 import { CURRICULUM_METADATA, CURRICULUM_TOPICS } from '../data/curriculumData'
+import Segmented from '../components/Segmented'
 
 export default function SubjectsScreen({ onSelectTopic, onBack }) {
   // 'ALL' | 'pharmacology' | 'pathology' | 'psm'
@@ -170,30 +171,14 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
           )}
         </div>
 
-        {/* Subject switcher: four equal segments, fixed height */}
-        <div role="group" aria-label="Subject" className="grid grid-cols-4 gap-1 p-1 rounded-card bg-paper border border-glass-edge">
-          {subjectOptions.map((opt) => {
-            const Icon = opt.icon
-            const isActive = selectedSubjectSlug === opt.slug
-            return (
-              <button
-                key={opt.slug}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => handleSubjectChange(opt.slug)}
-                className={cn(
-                  'h-[68px] rounded-[16px] flex flex-col items-center justify-center gap-1 min-w-0 cursor-pointer',
-                  'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
-                  isActive ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
-                )}
-              >
-                <Icon className={cn('w-5 h-5', isActive && 'text-accent')} aria-hidden="true" />
-                <span className="text-sm leading-none">{opt.label}</span>
-                <span className="text-2xs tabular leading-none opacity-80">{opt.count}</span>
-              </button>
-            )
-          })}
-        </div>
+        {/* Subject switcher: four equal segments with a sliding thumb */}
+        <Segmented
+          label="Subject"
+          value={selectedSubjectSlug}
+          onChange={handleSubjectChange}
+          itemClassName="h-[64px]"
+          options={subjectOptions.map((opt) => ({ value: opt.slug, label: opt.label, icon: opt.icon, sub: opt.count }))}
+        />
 
         {/* Reference books for the current view */}
         <section className="flex items-start justify-between gap-3">
@@ -283,7 +268,7 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
                         )}
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+                    <ChevronRight className="row-go w-5 h-5 text-muted shrink-0" aria-hidden="true" />
                   </button>
                 </li>
               ))}

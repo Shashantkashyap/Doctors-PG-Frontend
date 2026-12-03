@@ -30,6 +30,7 @@ import { apiService } from '../api/client'
 import { analyticsStore } from '../utils/analyticsStore'
 import { cn } from '../utils/cn'
 import InstallShortcutModal from '../components/InstallShortcutModal'
+import Segmented from '../components/Segmented'
 
 const EXAMS = [
   { id: 'NEET_PG', label: 'NEET PG' },
@@ -287,7 +288,7 @@ export default function ProfileScreen({
           </div>
         </div>
 
-        <div role="group" aria-labelledby="profile-exam-label" className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-3">
             <p id="profile-exam-label" className="text-sm text-ink-2">Target exam</p>
             {/* Fixed-height status slot: the note never pushes the layout */}
@@ -300,27 +301,13 @@ export default function ProfileScreen({
               )}
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-input bg-paper">
-            {EXAMS.map((exam) => {
-              const isSelected = user.targetExam === exam.id
-              return (
-                <button
-                  key={exam.id}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() => handleExamChange(exam.id)}
-                  disabled={isUpdatingExam}
-                  className={cn(
-                    'h-10 rounded-[8px] text-sm cursor-pointer transition-colors duration-short ease-out disabled:cursor-wait',
-                    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
-                    isSelected ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
-                  )}
-                >
-                  {exam.label}
-                </button>
-              )
-            })}
-          </div>
+          <Segmented
+            labelledBy="profile-exam-label"
+            value={user.targetExam}
+            onChange={handleExamChange}
+            disabled={isUpdatingExam}
+            options={EXAMS.map((exam) => ({ value: exam.id, label: exam.label }))}
+          />
         </div>
 
         <div className="pt-4 border-t border-rule flex items-center gap-3">

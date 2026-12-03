@@ -45,7 +45,7 @@
   --text-2xs: 0.6875rem; --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
   --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
 
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
 
   --container: 440px; --gutter: 16px; --gap-columns: 12px;
@@ -89,9 +89,15 @@
   --glass-blur: 24px;
   --shade-control: 0 1px 2px oklch(30% 0.03 265 / 0.06);
   --shade-thumb: 0 1px 2px oklch(30% 0.03 265 / 0.12), 0 2px 8px oklch(30% 0.03 265 / 0.06);
-  --bloom-1: oklch(86% 0.085 50 / 0.95);
-  --bloom-2: oklch(89% 0.085 165 / 0.85);
-  --bloom-3: oklch(87% 0.07 235 / 0.85);
+  --bloom-1: oklch(83% 0.12 45 / 0.95);
+  --bloom-2: oklch(86% 0.12 168 / 0.9);
+  --bloom-3: oklch(84% 0.09 240 / 0.9);
+  /* Liquid glass: a specular rim (bright top-left, dim middle, lit again bottom-right) and a sheen */
+  --glass-rim: linear-gradient(155deg, oklch(100% 0 0 / 0.95) 0%, oklch(100% 0 0 / 0.35) 32%, oklch(100% 0 0 / 0.12) 62%, oklch(100% 0 0 / 0.7) 100%);
+  --glass-sheen: radial-gradient(120% 70% at 0% 0%, oklch(100% 0 0 / 0.55), transparent 55%);
+  --accent-glow: 0 8px 20px -8px oklch(47% 0.167 261 / 0.65);
+  --accent-sheen: linear-gradient(180deg, oklch(100% 0 0 / 0.18), transparent 55%);
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --well-fill: oklch(21% 0.012 265 / 0.04);
   --scrim: oklch(25% 0.02 265 / 0.3);
 
@@ -100,7 +106,7 @@
   --font-body: "Instrument Sans", "Instrument Sans Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: var(--font-body);
   --display-weight: 700;
-  --tracking-display: -0.02em;
+  --tracking-display: -0.032em;
 
   /* Radii, one per nesting level: sheet > card > control > chip */
   --radius-sheet: 28px; --radius-card: 20px; --radius-input: 12px; --radius-chip: 8px; --radius-pill: 999px;

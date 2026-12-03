@@ -21,6 +21,7 @@ import { apiService } from '../api/client'
 import { resolveTopicGuidelines } from '../utils/guidelinesResolver'
 import { resolveFallbackTopic } from '../data/fallbackTopics'
 import { cn } from '../utils/cn'
+import Segmented from '../components/Segmented'
 
 export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialLayer = 'wardCard' }) {
   const [activeLayer, setActiveLayer] = useState(() => {
@@ -211,30 +212,14 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
 
         <h1 className="text-xl max-w-none line-clamp-2">{topic.title}</h1>
 
-        {/* Segmented control: equal thirds, fixed height, the active fill never resizes anything */}
-        <div role="tablist" aria-label="Study mode" className="grid grid-cols-3 gap-1 p-1 rounded-input bg-paper">
-          {layers.map((layer) => {
-            const Icon = layer.icon
-            const isActive = activeLayer === layer.id
-            return (
-              <button
-                key={layer.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => handleLayerSwitch(layer.id)}
-                className={cn(
-                  'h-10 rounded-[8px] text-sm font-medium flex items-center justify-center gap-1.5 min-w-0 cursor-pointer',
-                  'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
-                  isActive ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
-                )}
-              >
-                <Icon className={cn('w-4 h-4', isActive && 'text-accent')} aria-hidden="true" />
-                <span className="truncate">{layer.label}</span>
-              </button>
-            )
-          })}
-        </div>
+        <Segmented
+          tabs
+          size="lg"
+          label="Study mode"
+          value={activeLayer}
+          onChange={(id) => handleLayerSwitch(id)}
+          options={layers.map((layer) => ({ value: layer.id, label: layer.label, icon: layer.icon }))}
+        />
       </header>
 
       <div className="flex flex-col gap-3 pt-4">

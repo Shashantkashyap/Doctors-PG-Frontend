@@ -294,7 +294,7 @@ function TopicRow({ topic, onClick, showAcronyms = false }) {
           <p className="text-xs text-muted truncate">{topic.acronyms.slice(0, 4).join(', ')}</p>
         )}
       </div>
-      <ChevronRight className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+      <ChevronRight className="row-go w-5 h-5 text-muted shrink-0" aria-hidden="true" />
     </button>
   )
 }

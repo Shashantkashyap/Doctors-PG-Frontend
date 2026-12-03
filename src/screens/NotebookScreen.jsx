@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { apiService } from '../api/client'
 import { cn } from '../utils/cn'
+import Segmented from '../components/Segmented'
 
 export default function NotebookScreen({ onSelectTopic, onUpdateCounts }) {
   const [bookmarks, setBookmarks] = useState([])
@@ -85,23 +86,12 @@ export default function NotebookScreen({ onSelectTopic, onUpdateCounts }) {
         </p>
       </header>
 
-      <div role="group" aria-label="Filter by subject" className="grid grid-cols-4 gap-1 p-1 rounded-input bg-paper border border-glass-edge">
-        {filters.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            aria-pressed={selectedFilter === f.id}
-            onClick={() => setSelectedFilter(f.id)}
-            className={cn(
-              'h-10 rounded-[8px] text-sm cursor-pointer transition-colors duration-short ease-out',
-              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
-              selectedFilter === f.id ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
-            )}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label="Filter by subject"
+        value={selectedFilter}
+        onChange={setSelectedFilter}
+        options={filters.map((f) => ({ value: f.id, label: f.label }))}
+      />
 
       {isLoading ? (
         <ul className="flex flex-col gap-2" aria-busy="true" aria-label="Loading notebook">

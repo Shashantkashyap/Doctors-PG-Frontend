@@ -24,7 +24,7 @@ export default function TopNavbar({ onOpenSearch, className }) {
       <div className="flex items-center gap-3 min-w-0">
         <div
           aria-hidden="true"
-          className="w-9 h-9 rounded-full bg-brand text-ink font-display text-sm flex items-center justify-center shrink-0"
+          className="w-10 h-10 rounded-full bg-brand text-accent-ink font-display text-base flex items-center justify-center shrink-0 ring-2 ring-paper-3 shadow-[var(--accent-glow)]"
         >
           {initial}
         </div>

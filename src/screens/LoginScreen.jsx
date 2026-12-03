@@ -3,6 +3,7 @@ import { AlertCircle, Loader2 } from 'lucide-react'
 import { LogoIcon } from '../components/Logo'
 import { useAuth } from '../context/AuthContext'
 import { cn } from '../utils/cn'
+import Segmented from '../components/Segmented'
 
 const EXAMS = [
   { id: 'NEET_PG', label: 'NEET PG' },
@@ -112,30 +113,16 @@ export default function LoginScreen({ onLoginSuccess }) {
             />
           </div>
 
-          <div role="group" aria-labelledby="exam-label">
+          <div>
             <p id="exam-label" className="field-label">
               Target exam
             </p>
-            <div className="grid grid-cols-3 gap-1 p-1 rounded-input bg-paper">
-              {EXAMS.map((exam) => {
-                const isSelected = targetExam === exam.id
-                return (
-                  <button
-                    key={exam.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setTargetExam(exam.id)}
-                    className={cn(
-                      'h-10 rounded-[8px] text-sm cursor-pointer select-none transition-colors duration-short ease-out',
-                      'focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
-                      isSelected ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
-                    )}
-                  >
-                    {exam.label}
-                  </button>
-                )
-              })}
-            </div>
+            <Segmented
+              labelledBy="exam-label"
+              value={targetExam}
+              onChange={setTargetExam}
+              options={EXAMS.map((exam) => ({ value: exam.id, label: exam.label }))}
+            />
           </div>
 
           {/* Error slot: reserved height so a message never pushes the button */}

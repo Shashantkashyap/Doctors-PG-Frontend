@@ -21,36 +21,70 @@
 @tailwind utilities;
 
 @layer components {
-  /* The ground: warm off-white plus three still pastel blooms. Fixed, never animated, never scrolls. */
+  /* The ground: warm off-white, three pastel blooms that drift very slowly (transform only, on
+     their own layers), and a fine grain so the glass has something to frost. Never scrolls. */
   .app-ground {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
+    overflow: hidden;
+    background: var(--color-ground);
+  }
+  .app-ground::before,
+  .app-ground::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    will-change: transform;
+  }
+  .app-ground::before {
     background:
-      radial-gradient(70% 42% at 0% 0%, var(--bloom-1), transparent 70%),
-      radial-gradient(60% 40% at 100% 38%, var(--bloom-2), transparent 70%),
-      radial-gradient(75% 45% at 20% 100%, var(--bloom-3), transparent 70%),
-      var(--color-ground);
+      radial-gradient(46% 32% at 16% 16%, var(--bloom-1), transparent 72%),
+      radial-gradient(42% 32% at 88% 42%, var(--bloom-2), transparent 72%),
+      radial-gradient(50% 32% at 26% 84%, var(--bloom-3), transparent 72%);
+    animation: ground-drift 48s var(--ease-in-out) infinite alternate;
+  }
+  .app-ground::after {
+    background-image: var(--grain);
+    opacity: 0.09;
+    mix-blend-mode: multiply;
+  }
+  @keyframes ground-drift {
+    from { transform: translate3d(-3%, -2%, 0) rotate(0deg); }
+    to { transform: translate3d(3%, 2%, 0) rotate(6deg); }
   }
 
   /* Chrome glass: top bar, dock, sheets. Denser, so content under it never reads through. */
   .glass-chrome {
-    background: var(--glass-fill-strong);
+    background: var(--glass-sheen), var(--glass-fill-strong);
     border: 1px solid var(--glass-edge);
-    box-shadow: var(--glass-shade);
+    box-shadow: inset 0 1px 0 var(--glass-glint), var(--glass-shade);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
     backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   }
 
-  /* Glass: one frosted level on the ground. Never placed inside another glass or a well. */
+  /* Liquid glass: frosted fill, a sheen in the top-left, and a specular rim drawn as a masked
+     gradient border so the fill stays translucent. One level only: glass never sits in glass. */
   .glass {
-    background: var(--glass-fill);
-    border: 1px solid var(--glass-edge);
-    box-shadow: inset 0 1px 0 var(--glass-glint), var(--glass-shade);
+    position: relative;
+    background: var(--glass-sheen), var(--glass-fill);
     border-radius: var(--radius-card);
+    box-shadow: inset 0 1px 0 var(--glass-glint), inset 0 -10px 24px -18px oklch(100% 0 0 / 0.9), var(--glass-shade);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
     backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--glass-rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass, .glass-chrome { background: var(--color-paper-2); }
@@ -78,23 +112,54 @@
   }
   .row:active { opacity: 0.6; }
   .row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-chip); }
-  @media (hover: hover) { .row:hover .row-title { color: var(--color-accent); } }
+  @media (hover: hover) { .row:hover .row-title { color: var(--color-accent); } .row:hover .row-go { transform: translateX(3px); color: var(--color-accent); } }
+  .row-go { transition: transform var(--dur-short) var(--ease-spring), color var(--dur-short) var(--ease-out); }
   .row-title { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; transition: color var(--dur-short) var(--ease-out); }
 
-  /* Segmented control: a sunk track with a white raised thumb, the iOS idiom. */
-  .seg { display: grid; gap: var(--space-3xs); padding: var(--space-2xs); border-radius: var(--radius-input); background: var(--color-rule); }
+  /* Segmented control: a sunk track and one white thumb that slides to the chosen segment.
+     The thumb is positioned by --seg-i / --seg-n, so it moves by transform and nothing reflows. */
+  .seg {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: var(--space-2xs);
+    border-radius: var(--radius-input);
+    background: var(--color-rule);
+    isolation: isolate;
+  }
+  .seg-thumb {
+    position: absolute;
+    top: var(--space-2xs);
+    bottom: var(--space-2xs);
+    left: var(--space-2xs);
+    width: calc((100% - 2 * var(--space-2xs)) / var(--seg-n, 1));
+    transform: translateX(calc(100% * var(--seg-i, 0)));
+    border-radius: var(--radius-chip);
+    background: var(--color-paper-3);
+    box-shadow: var(--shade-thumb);
+    transition: transform var(--dur-long) var(--ease-spring);
+    z-index: -1;
+  }
   .seg > button {
-    min-height: 36px; border-radius: var(--radius-chip); color: var(--color-ink-2); cursor: pointer;
+    position: relative;
+    min-height: 36px;
+    border-radius: var(--radius-chip);
+    color: var(--color-ink-2);
+    cursor: pointer;
     font: 500 var(--text-sm) / 1 var(--font-body);
-    transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    transition: color var(--dur-short) var(--ease-out);
   }
   .seg > button:hover { color: var(--color-ink); }
   .seg > button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
-  .seg > button[aria-pressed="true"], .seg > button[aria-selected="true"] {
-    background: var(--color-paper-3); color: var(--color-ink);
-    box-shadow: var(--shade-thumb);
-  }
-  .seg > button:disabled { cursor: wait; color: var(--color-muted); background: transparent; box-shadow: none; }
+  .seg > button[aria-pressed="true"], .seg > button[aria-selected="true"] { color: var(--color-ink); }
+  .seg > button:disabled { cursor: wait; color: var(--color-muted); }
+  .seg-lg > button { min-height: 40px; }
+
+  /* Progress ring: stroke-dashoffset only, from empty on first paint */
+  .ring-track { stroke: var(--color-rule); }
+  .ring-value { stroke: var(--color-accent); stroke-linecap: round; animation: ring-fill 1.1s var(--ease-out) both; }
+  @keyframes ring-fill { from { stroke-dashoffset: var(--ring-c); } }
 
   /* Controls: all eight states. App sizing: 40px tall, 44px hit area. */
   .btn {
@@ -112,14 +177,14 @@
     text-decoration: none;
     cursor: pointer;
     user-select: none;
-    transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-long) var(--ease-spring);
   }
-  .btn:active { transform: translateY(1px) scale(0.99); }
+  .btn:active { transform: scale(0.97); }
   .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
   .btn[aria-busy="true"] { cursor: progress; }
-  .btn-primary { background: var(--color-accent); color: var(--color-accent-ink); }
-  .btn-primary:hover { background: var(--color-accent-hover); }
+  .btn-primary { background: var(--accent-sheen), var(--color-accent); color: var(--color-accent-ink); box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.22), var(--accent-glow); }
+  .btn-primary:hover { background: var(--accent-sheen), var(--color-accent-hover); }
   .btn-quiet { background: var(--color-paper-3); color: var(--color-ink); border-color: var(--color-rule); box-shadow: var(--shade-control); }
   .btn-quiet:hover { border-color: var(--color-muted); }
   .btn-ghost { background: transparent; color: var(--color-ink-2); }
@@ -148,9 +213,9 @@
   .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip[data-active="true"] { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
 
   /* Interactive row/panel feedback: a colour step, never a lift of the whole card. */
-  .press { transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out); }
+  .press { transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-long) var(--ease-spring); }
   .press:hover { border-color: var(--color-rule); }
-  .press:active { transform: scale(0.99); }
+  .press:active { transform: scale(0.975); transition-duration: var(--dur-micro); }
   .press:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
   /* Skeleton: the shape of what is coming, so the real content lands without a shift. */
@@ -218,4 +283,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
+  .app-ground::before { animation: none; }
 }

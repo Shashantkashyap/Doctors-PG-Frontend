@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import {
   ChevronRight,
   ChevronLeft,
@@ -33,6 +33,8 @@ import {
 import TopNavbar from '../components/TopNavbar'
 import { apiService } from '../api/client'
 import { cn } from '../utils/cn'
+import { analyticsStore } from '../utils/analyticsStore'
+import Segmented from '../components/Segmented'
 
 // All 19 authoritative NEET PG / NMC Medical Curriculum Subjects
 const ALL_19_SUBJECTS = [
@@ -328,6 +330,8 @@ const FEATURED_CAPSULES_POOL = [
   },
 ]
 
+const RING_C = 2 * Math.PI * 50
+
 export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSubjects, onOpenTab, savedCount = 0 }) {
   const [activeFilter, setActiveFilter] = useState('trending')
   const [selectedSubjectSlug, setSelectedSubjectSlug] = useState('pharmacology')
@@ -446,6 +450,11 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
   }
 
 
+  const progress = useMemo(() => {
+    const o = analyticsStore.getAnalyticsSummary()?.overall || {}
+    return { accuracy: o.overallAccuracy || 0, attempted: o.totalAttempted || 0, correct: o.totalCorrect || 0 }
+  }, [])
+
   const topicListTitle =
     activeFilter === 'trending'
       ? 'Trending topics'
@@ -499,30 +508,66 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
             </button>
           </article>
 
+          {/* Your accuracy, from your own answers on this device. Empty ring until the first answer. */}
+          <button
+            type="button"
+            onClick={() => onOpenTab && onOpenTab('profile')}
+            aria-label={`Your accuracy ${progress.accuracy} percent, ${progress.attempted} questions answered. Open your progress`}
+            className="glass press row-span-2 p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
+          >
+            <span className="text-sm text-ink-2">Your accuracy</span>
+            <span className="relative self-center w-[120px] h-[120px]" aria-hidden="true">
+              <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+                <circle cx="60" cy="60" r="50" fill="none" strokeWidth="10" className="ring-track" />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  fill="none"
+                  strokeWidth="10"
+                  className="ring-value"
+                  strokeDasharray={RING_C}
+                  strokeDashoffset={RING_C * (1 - progress.accuracy / 100)}
+                  style={{ '--ring-c': RING_C }}
+                />
+              </svg>
+              <span className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-display font-bold text-3xl text-ink tabular leading-none tracking-tight">
+                  {progress.accuracy}
+                  <span className="text-base text-muted">%</span>
+                </span>
+              </span>
+            </span>
+            <span className="text-xs text-muted tabular">
+              {progress.attempted > 0 ? `${progress.correct} of ${progress.attempted} correct` : 'Answer a question to start'}
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={() => (onOpenTab ? onOpenTab('mcqs') : onSelectTopic(featuredTopic.slug, 'mcqDrill'))}
-            className="glass press min-h-[136px] p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
+            className="glass press min-h-[120px] p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
           >
-            <span aria-hidden="true" className="w-10 h-10 rounded-full bg-accent text-accent-ink flex items-center justify-center">
-              <Target className="w-5 h-5" />
+            <span className="flex items-start justify-between">
+              <span aria-hidden="true" className="w-10 h-10 rounded-full bg-accent text-accent-ink flex items-center justify-center shadow-[var(--accent-glow)]">
+                <Target className="w-5 h-5" />
+              </span>
+              <ChevronRight className="w-5 h-5 text-muted" aria-hidden="true" />
             </span>
             <span className="flex flex-col gap-0.5">
               <span className="font-display font-bold text-base text-ink">Questions</span>
-              <span className="text-xs text-muted">Sprints and custom drills</span>
+              <span className="text-xs text-muted">Sprints and drills</span>
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => onOpenTab && onOpenTab('notebook')}
-            className="glass press min-h-[136px] p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
+            className="glass press min-h-[120px] p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
           >
             <span className="flex items-start justify-between">
-              <span aria-hidden="true" className="w-10 h-10 rounded-full bg-paper-3 text-ink flex items-center justify-center">
-                <Bookmark className="w-5 h-5" />
-              </span>
-              <span className="figure text-2xl text-ink tabular">{savedCount}</span>
+              <Bookmark className="w-6 h-6 text-ink" aria-hidden="true" />
+              <span className="font-display font-bold text-2xl text-ink tabular leading-none">{savedCount}</span>
             </span>
             <span className="flex flex-col gap-0.5">
               <span className="font-display font-bold text-base text-ink">Saved</span>
@@ -553,26 +598,20 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
             </button>
           </div>
 
-          <div role="group" aria-label="Filter subjects by phase" className="seg grid-cols-4">
-            {[
-              { id: 'all', label: 'All' },
-              { id: 'clinical', label: 'Clinical' },
-              { id: 'para', label: 'Para' },
-              { id: 'pre', label: 'Pre' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setProfFilter(tab.id)
-                  setIsExpandedSubjects(false)
-                }}
-                aria-pressed={profFilter === tab.id}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Filter subjects by phase"
+            value={profFilter}
+            onChange={(id) => {
+              setProfFilter(id)
+              setIsExpandedSubjects(false)
+            }}
+            options={[
+              { value: 'all', label: 'All' },
+              { value: 'clinical', label: 'Clinical' },
+              { value: 'para', label: 'Para' },
+              { value: 'pre', label: 'Pre' },
+            ]}
+          />
 
           <div className="grid grid-cols-2 gap-[var(--gap-columns)]">
             {displayedSubjects.map((sub) => {
@@ -675,7 +714,7 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
                           </span>
                         </span>
                       </span>
-                      <ChevronRight className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+                      <ChevronRight className="row-go w-5 h-5 text-muted shrink-0" aria-hidden="true" />
                     </button>
                   </li>
                 ))}
