@@ -10,10 +10,12 @@ import {
   Filter,
   Sparkles,
   X,
+  Pill,
+  Microscope,
+  ShieldCheck,
 } from 'lucide-react'
 import { apiService } from '../api/client'
 import { cn } from '../utils/cn'
-import Medical3DIcon from '../components/Medical3DIcon'
 import { CURRICULUM_METADATA, CURRICULUM_TOPICS } from '../data/curriculumData'
 
 export default function SubjectsScreen({ onSelectTopic, onBack }) {
@@ -109,340 +111,204 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
 
   const currentMeta = selectedSubjectSlug !== 'ALL' ? CURRICULUM_METADATA[selectedSubjectSlug] : null
 
+  const subjectOptions = [
+    { slug: 'ALL', label: 'All', count: 234, icon: Layers },
+    { slug: 'pharmacology', label: 'Pharma', count: 78, icon: Pill },
+    { slug: 'pathology', label: 'Path', count: 86, icon: Microscope },
+    { slug: 'psm', label: 'PSM', count: 70, icon: ShieldCheck },
+  ]
+
   return (
-    <div className="space-y-4 pb-28 font-sans w-full min-w-0">
-      {/* 1. Sticky Frosted Glass Top Bar */}
-      <div className="sticky top-0 z-30 -mx-4 px-4 py-3 bg-white/75 backdrop-blur-xl border-b border-white/60 shadow-[0_4px_20px_-10px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          {onBack && (
-            <button
-              onClick={onBack}
-              className="w-9 h-9 rounded-full bg-white/80 hover:bg-white backdrop-blur-md border border-white/90 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)] flex items-center justify-center text-slate-600 hover:text-slate-950 transition-all active:scale-95 shrink-0 cursor-pointer"
-              title="Back to Dashboard"
-            >
-              <ChevronLeft className="w-5 h-5 stroke-[2.2]" />
-            </button>
-          )}
-          <div>
-            <h1 className="text-[17px] font-extrabold text-slate-900 tracking-tight leading-none">
-              Curriculum Subjects
-            </h1>
-            <p className="text-[11px] font-medium text-slate-500 mt-0.5">
-              3 Live Subjects · 234 Verified Topics
-            </p>
-          </div>
-        </div>
-
-        <span className="text-[10.5px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60 shadow-xs flex items-center gap-1 shrink-0">
-          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-          <span>234 Audited</span>
-        </span>
-      </div>
-
-      {/* 2. Universal Search Bar (Smart High-Yield Autocomplete) */}
-      <div className="relative">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={searchPlaceholder}
-          className="w-full pl-10 pr-9 py-2.5 bg-white/80 hover:bg-white/95 focus:bg-white text-slate-900 placeholder-slate-400 text-xs sm:text-[13px] font-medium rounded-full border border-white/90 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)]"
-        />
-        {searchQuery && (
-          <button
-            onClick={() => setSearchQuery('')}
-            className="w-6 h-6 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-600 flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 text-xs transition-colors cursor-pointer"
-            title="Clear search"
-          >
-            <X className="w-3 h-3 stroke-[2.5]" />
+    <div className="w-full min-w-0">
+      {/* Sticky glass bar */}
+      <header
+        className="sticky top-0 z-sticky -mx-[var(--gutter)] px-[var(--gutter)] flex items-center gap-2 glass-chrome border-x-0 border-t-0 rounded-none"
+        style={{ marginTop: 'calc(-1 * var(--sat))', paddingTop: 'var(--sat)', height: 'calc(var(--topbar-h) + var(--sat))' }}
+      >
+        {onBack && (
+          <button type="button" onClick={onBack} aria-label="Back to home" className="btn btn-ghost btn-icon rounded-full -ml-3">
+            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
           </button>
         )}
-      </div>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-lg leading-tight">Curriculum</h1>
+          <p className="text-xs text-muted truncate">3 live subjects, 234 verified topics</p>
+        </div>
+        <span className="text-xs text-success inline-flex items-center gap-1 shrink-0">
+          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+          234 audited
+        </span>
+      </header>
 
-      {/* 3. Compact 4-Pill Subject Switcher (All 3 Subjects Visible in One Tap) */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between px-0.5">
-          <span className="text-[11.5px] font-bold text-slate-700 tracking-tight">
-            Curriculum Filters
-          </span>
-          <span className="text-[10.5px] font-semibold text-slate-400">
-            {selectedSubjectSlug === 'ALL'
-              ? 'All 3 Subjects Active'
-              : `${CURRICULUM_METADATA[selectedSubjectSlug]?.name} Active`}
-          </span>
+      <div className="flex flex-col gap-5 pt-4">
+        {/* Search */}
+        <div className="relative">
+          <label htmlFor="subjects-search" className="visually-hidden">
+            Search topics
+          </label>
+          <Search className="w-5 h-5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+          <input
+            id="subjects-search"
+            name="q"
+            type="search"
+            inputMode="search"
+            autoComplete="off"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={searchPlaceholder}
+            className="field pl-11 pr-11 rounded-full"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="btn btn-ghost btn-icon rounded-full absolute right-0 top-1/2 -translate-y-1/2"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <div className="grid grid-cols-4 gap-1.5 p-1 rounded-[20px] bg-slate-200/40 backdrop-blur-md border border-white/60 shadow-[inset_0_1px_2px_rgba(15,23,42,0.06)]">
-          {/* Option: ALL 3 Subjects */}
-          <button
-            type="button"
-            onClick={() => handleSubjectChange('ALL')}
-            className={cn(
-              'py-2 px-1.5 rounded-[16px] text-center transition-all duration-150 flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95',
-              selectedSubjectSlug === 'ALL'
-                ? 'bg-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)] border border-white text-slate-900 font-bold'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium'
-            )}
-          >
-            <div className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center border border-blue-100/60 shadow-2xs">
-              <Layers className="w-3.5 h-3.5 text-blue-600" />
-            </div>
-            <div className="leading-none">
-              <span className="text-[11px] block font-bold leading-tight">All</span>
-              <span className="text-[9.5px] text-slate-400 font-medium">234</span>
-            </div>
-          </button>
-
-          {/* Option: Pharmacology */}
-          <button
-            type="button"
-            onClick={() => handleSubjectChange('pharmacology')}
-            className={cn(
-              'py-2 px-1.5 rounded-[16px] text-center transition-all duration-150 flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95',
-              selectedSubjectSlug === 'pharmacology'
-                ? 'bg-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)] border border-sky-400/40 ring-1 ring-sky-400/20 text-slate-900 font-bold'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium'
-            )}
-          >
-            <div className="w-7 h-7 drop-shadow-xs">
-              <Medical3DIcon type="pharmacology" className="w-7 h-7" />
-            </div>
-            <div className="leading-none">
-              <span className="text-[11px] block font-bold leading-tight">Pharma</span>
-              <span className="text-[9.5px] text-sky-600 font-bold">78</span>
-            </div>
-          </button>
-
-          {/* Option: Pathology */}
-          <button
-            type="button"
-            onClick={() => handleSubjectChange('pathology')}
-            className={cn(
-              'py-2 px-1.5 rounded-[16px] text-center transition-all duration-150 flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95',
-              selectedSubjectSlug === 'pathology'
-                ? 'bg-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)] border border-purple-400/40 ring-1 ring-purple-400/20 text-slate-900 font-bold'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium'
-            )}
-          >
-            <div className="w-7 h-7 drop-shadow-xs">
-              <Medical3DIcon type="pathology" className="w-7 h-7" />
-            </div>
-            <div className="leading-none">
-              <span className="text-[11px] block font-bold leading-tight">Path</span>
-              <span className="text-[9.5px] text-purple-600 font-bold">86</span>
-            </div>
-          </button>
-
-          {/* Option: Community Medicine / PSM */}
-          <button
-            type="button"
-            onClick={() => handleSubjectChange('psm')}
-            className={cn(
-              'py-2 px-1.5 rounded-[16px] text-center transition-all duration-150 flex flex-col items-center justify-center gap-1 cursor-pointer active:scale-95',
-              selectedSubjectSlug === 'psm'
-                ? 'bg-white shadow-[0_4px_12px_-2px_rgba(15,23,42,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)] border border-emerald-400/40 ring-1 ring-emerald-400/20 text-slate-900 font-bold'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium'
-            )}
-          >
-            <div className="w-7 h-7 drop-shadow-xs">
-              <Medical3DIcon type="psm" className="w-7 h-7" />
-            </div>
-            <div className="leading-none">
-              <span className="text-[11px] block font-bold leading-tight">PSM</span>
-              <span className="text-[9.5px] text-emerald-600 font-bold">70</span>
-            </div>
-          </button>
-        </div>
-      </div>
-
-      {/* 4. Active Subject Standard Textbook & Curriculum Details */}
-      {selectedSubjectSlug === 'ALL' ? (
-        <div className="p-3.5 rounded-[22px] backdrop-blur-xl bg-white/80 border border-white/90 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)] flex items-center justify-between gap-3">
-          <div className="space-y-0.5 min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-[14px] font-extrabold text-slate-900">
-                All 3 Live Subjects
-              </h2>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
-                234 Verified Topics
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 truncate">
-              <BookOpen className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span>KD Tripathi 9e · Robbins 11e · Park 27e</span>
-            </p>
-          </div>
-
-          <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-950 text-white shadow-xs shrink-0">
-            NEET PG 2025
-          </span>
-        </div>
-      ) : (
-        <div className="p-3.5 rounded-[22px] backdrop-blur-xl bg-white/80 border border-white/90 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)]">
-          <div className="space-y-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span
+        {/* Subject switcher: four equal segments, fixed height */}
+        <div role="group" aria-label="Subject" className="grid grid-cols-4 gap-1 p-1 rounded-card bg-paper border border-glass-edge">
+          {subjectOptions.map((opt) => {
+            const Icon = opt.icon
+            const isActive = selectedSubjectSlug === opt.slug
+            return (
+              <button
+                key={opt.slug}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => handleSubjectChange(opt.slug)}
                 className={cn(
-                  'text-[9.5px] font-bold px-2 py-0.5 rounded-full border tracking-wide uppercase',
-                  currentMeta.tagClass
+                  'h-[68px] rounded-[16px] flex flex-col items-center justify-center gap-1 min-w-0 cursor-pointer',
+                  'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+                  isActive ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
                 )}
               >
-                {currentMeta.code}
+                <Icon className={cn('w-5 h-5', isActive && 'text-accent')} aria-hidden="true" />
+                <span className="text-sm leading-none">{opt.label}</span>
+                <span className="text-2xs tabular leading-none opacity-80">{opt.count}</span>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Reference books for the current view */}
+        <section className="glass p-4 flex items-start justify-between gap-3">
+          <div className="min-w-0 flex flex-col gap-1">
+            <h2 className="text-base">{selectedSubjectSlug === 'ALL' ? 'All 3 live subjects' : currentMeta.name}</h2>
+            <p className="text-sm text-ink-2 flex items-start gap-1.5">
+              <BookOpen className="w-4 h-4 text-muted mt-0.5" aria-hidden="true" />
+              <span>
+                {selectedSubjectSlug === 'ALL'
+                  ? 'KD Tripathi 9e, Robbins 11e, Park 27e'
+                  : `Grounded in ${currentMeta.standardBook}`}
               </span>
-              <h2 className="text-[14px] font-extrabold text-slate-900 leading-tight">
-                {currentMeta.name}
-              </h2>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-950 text-white ml-auto shadow-xs">
-                {currentMeta.topicsCount} Topics
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 font-medium flex items-center gap-1.5 truncate pt-0.5">
-              <BookOpen className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-              <span>Grounded in: {currentMeta.standardBook}</span>
             </p>
           </div>
-        </div>
-      )}
-
-      {/* 5. Subtopic / Unit Filter Pills (when a specific subject is selected) */}
-      {subtopics.length > 2 && (
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-1 text-[11px] font-bold text-slate-600 px-0.5">
-            <Filter className="w-3 h-3 text-slate-400" />
-            <span>Filter by System / Unit:</span>
-          </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            {subtopics.map((sub) => {
-              const isActive = selectedSubtopic === sub
-              return (
-                <button
-                  key={sub}
-                  type="button"
-                  onClick={() => setSelectedSubtopic(sub)}
-                  className={cn(
-                    'px-3.5 py-1.5 rounded-full text-[11px] font-semibold whitespace-nowrap transition-all duration-150 active:scale-95 cursor-pointer shrink-0',
-                    isActive
-                      ? 'bg-slate-950 text-white shadow-xs border border-slate-800'
-                      : 'backdrop-blur-md bg-white/75 hover:bg-white text-slate-600 border border-white/80 shadow-xs'
-                  )}
-                >
-                  {sub === 'ALL' ? 'All Units' : sub}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 6. Filtered Topics List */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between px-0.5 text-[11px] font-medium text-slate-500">
-          <span>
-            Showing {filteredTopics.length} of {currentTopicsPool.length} topics
-            {selectedSubjectSlug === 'ALL' ? ' (Pharma, Path & PSM)' : ''}
+          <span className="text-xs text-ink-2 px-2.5 py-1 rounded-full bg-paper-3 shrink-0 tabular">
+            {selectedSubjectSlug === 'ALL' ? 'NEET PG 2025' : `${currentMeta.topicsCount} topics`}
           </span>
-          {(selectedSubtopic !== 'ALL' || searchQuery) && (
-            <button
-              onClick={() => {
-                setSelectedSubtopic('ALL')
-                setSearchQuery('')
-              }}
-              className="text-blue-600 hover:text-blue-700 font-semibold cursor-pointer text-[11px]"
-            >
-              Reset filters
-            </button>
-          )}
-        </div>
+        </section>
 
-        {filteredTopics.length > 0 ? (
-          <div className="space-y-2.5">
-            {filteredTopics.map((topic) => {
-              // Subject tag styling
-              const isPharma = topic.subjectCode === 'PHARM'
-              const isPath = topic.subjectCode === 'PATH'
-              const isPsm = topic.subjectCode === 'PSM'
-
-              const subjectBadgeClass = isPharma
-                ? 'bg-sky-50 text-sky-700 border-sky-200/80'
-                : isPath
-                ? 'bg-purple-50 text-purple-700 border-purple-200/80'
-                : 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
-
-              return (
-                <button
-                  key={topic.id}
-                  onClick={() => onSelectTopic(topic.slug)}
-                  className="w-full p-4 rounded-[22px] backdrop-blur-xl bg-white/75 hover:bg-white/95 border border-white/85 hover:border-white shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)] text-left flex items-center justify-between gap-3 group transition-all duration-150 active:scale-[0.99] cursor-pointer"
-                >
-                  <div className="min-w-0 flex-1">
-                    {/* Meta row: Subject Pill + Subtopic Tag + PYQ Tag + 3-Min Capsule */}
-                    <div className="flex items-center gap-1.5 mb-1.5 text-[10.5px] flex-wrap">
-                      {/* Subject Identifier Pill */}
-                      <span
-                        className={cn(
-                          'font-bold px-2 py-0.5 rounded-md border tracking-wide uppercase text-[9.5px]',
-                          subjectBadgeClass
-                        )}
-                      >
-                        {topic.subjectCode || 'PHARM'}
-                      </span>
-
-                      {/* Subtopic */}
-                      <span className="font-semibold text-slate-700 bg-slate-100/90 px-2 py-0.5 rounded-md border border-slate-200/60 truncate">
-                        {topic.subtopic || 'General'}
-                      </span>
-
-                      {/* High Yield Tag */}
-                      {topic.highYieldTag && (
-                        <span className="font-bold text-amber-700 bg-amber-50/90 px-2 py-0.5 rounded-md border border-amber-200/60 flex items-center gap-1 truncate">
-                          <Sparkles className="w-2.5 h-2.5 text-amber-500" />
-                          {topic.highYieldTag}
-                        </span>
-                      )}
-
-                      {/* PYQ Tag */}
-                      {topic.pyqTag && (
-                        <span className="font-medium text-slate-500 bg-slate-100/80 px-1.5 py-0.5 rounded text-[9.5px]">
-                          {topic.pyqTag}
-                        </span>
-                      )}
-
-                      {/* Duration */}
-                      <span className="text-slate-400 flex items-center gap-0.5 font-normal ml-auto shrink-0">
-                        <Clock className="w-2.5 h-2.5 text-slate-400" />
-                        3-Min
-                      </span>
-                    </div>
-
-                    {/* Topic Title */}
-                    <h4 className="text-[14px] sm:text-[14.5px] font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug">
-                      {topic.title}
-                    </h4>
-
-                    {/* Acronyms / High-Yield Anchors */}
-                    {topic.acronyms && topic.acronyms.length > 0 && (
-                      <p className="text-[11px] font-mono text-slate-500 truncate mt-1">
-                        {topic.acronyms.join('  ·  ')}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="w-8 h-8 rounded-full bg-white/90 group-hover:bg-blue-600 text-slate-500 group-hover:text-white border border-white/90 shadow-xs flex items-center justify-center transition-colors shrink-0">
-                    <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-                  </div>
-                </button>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="py-12 text-center p-6 backdrop-blur-xl bg-white/70 rounded-[24px] border border-white/80 space-y-1.5">
-            <p className="text-xs font-bold text-slate-900">No matching topics found</p>
-            <p className="text-[11px] text-slate-400">
-              Try adjusting your search query or subject filter.
-            </p>
+        {/* Units */}
+        {subtopics.length > 2 && (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-ink-2">Filter by system or unit</p>
+            <div className="-mx-[var(--gutter)] overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-2 px-[var(--gutter)] w-max">
+                {subtopics.map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    aria-pressed={selectedSubtopic === sub}
+                    onClick={() => setSelectedSubtopic(sub)}
+                    className="chip"
+                  >
+                    {sub === 'ALL' ? 'All units' : sub}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         )}
+
+        {/* Topics */}
+        <section className="flex flex-col gap-3" aria-labelledby="subjects-topics-title">
+          <div className="flex items-center justify-between gap-3 min-h-[44px]">
+            <h2 id="subjects-topics-title" className="text-sm font-body font-normal tracking-normal text-ink-2">
+              <span className="text-ink tabular">{filteredTopics.length}</span> of{' '}
+              <span className="tabular">{currentTopicsPool.length}</span> topics
+            </h2>
+            {(selectedSubtopic !== 'ALL' || searchQuery) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSubtopic('ALL')
+                  setSearchQuery('')
+                }}
+                className="btn btn-ghost -mr-3 text-accent"
+              >
+                Reset filters
+              </button>
+            )}
+          </div>
+
+          {filteredTopics.length > 0 ? (
+            <ul className="flex flex-col gap-2">
+              {filteredTopics.map((topic) => (
+                <li key={topic.id}>
+                  <button
+                    type="button"
+                    onClick={() => onSelectTopic(topic.slug)}
+                    className="glass press w-full min-h-[92px] p-4 text-left flex items-center gap-3 cursor-pointer"
+                  >
+                    <div className="min-w-0 flex-1 flex flex-col gap-1">
+                      <p className="flex items-center gap-2 text-xs min-w-0">
+                        <span className="text-muted shrink-0">{topic.subjectCode || 'PHARM'}</span>
+                        <span className="text-accent truncate">{topic.subtopic || 'General'}</span>
+                        {topic.highYieldTag && (
+                          <span className="text-warn inline-flex items-center gap-1 truncate">
+                            <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            {topic.highYieldTag}
+                          </span>
+                        )}
+                      </p>
+                      <h3 className="text-base">{topic.title}</h3>
+                      <p className="flex items-center gap-2 text-xs text-muted min-w-0">
+                        <span className="inline-flex items-center gap-1 shrink-0">
+                          <Clock className="w-3.5 h-3.5" aria-hidden="true" />3 min
+                        </span>
+                        {topic.pyqTag && <span className="shrink-0">{topic.pyqTag}</span>}
+                        {topic.acronyms && topic.acronyms.length > 0 && (
+                          <span className="truncate">{topic.acronyms.join(', ')}</span>
+                        )}
+                      </p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="glass p-5 flex flex-col items-start gap-3">
+              <p className="font-display text-base text-ink">No topics match</p>
+              <p className="text-sm text-ink-2">Nothing in this subject matches “{searchQuery || selectedSubtopic}”. Clear the filters to see every topic.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSubtopic('ALL')
+                  setSearchQuery('')
+                }}
+                className="btn btn-quiet"
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   )

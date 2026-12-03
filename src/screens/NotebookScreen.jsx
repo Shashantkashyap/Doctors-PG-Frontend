@@ -4,8 +4,7 @@ import {
   Edit3,
   Check,
   Trash2,
-  ArrowRight,
-  Clock,
+  ChevronRight,
 } from 'lucide-react'
 import { apiService } from '../api/client'
 import { cn } from '../utils/cn'
@@ -68,174 +67,161 @@ export default function NotebookScreen({ onSelectTopic, onUpdateCounts }) {
   }
 
   const filters = [
-    { id: 'ALL', label: 'All Saved' },
-    { id: 'PHARM', label: 'Pharmacology' },
-    { id: 'PATH', label: 'Pathology' },
+    { id: 'ALL', label: 'All' },
+    { id: 'PHARM', label: 'Pharma' },
+    { id: 'PATH', label: 'Path' },
     { id: 'PSM', label: 'PSM' },
   ]
 
   return (
-    <div className="space-y-4 pb-24 animate-fade-in pt-1">
-      {/* Header */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-lg font-bold text-white tracking-tight">
-              20th Notebook (Saved Revision Cards)
-            </h1>
-            <p className="text-xs text-obsidian-400">
-              High-yield pearls, cutoffs, and personal notes for active recall.
-            </p>
-          </div>
-          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/25 font-bold">
-            {bookmarks.length} Saved
-          </span>
+    <div className="w-full min-w-0 pt-6 flex flex-col gap-5">
+      <header className="flex items-end justify-between gap-3">
+        <div className="flex flex-col gap-1 min-w-0">
+          <h1 className="text-2xl">Notebook</h1>
+          <p className="text-sm text-ink-2">Saved cards and your own notes for active recall.</p>
         </div>
+        <p className="text-sm text-ink-2 shrink-0">
+          <span className="text-ink tabular">{bookmarks.length}</span> saved
+        </p>
+      </header>
 
-        {/* Filter Bar */}
-        <div className="p-1 bg-obsidian-800 rounded-xl border border-obsidian-700 flex gap-1">
-          {filters.map((f) => (
-            <button
-              key={f.id}
-              onClick={() => setSelectedFilter(f.id)}
-              className={cn(
-                'flex-1 py-1.5 px-2 text-xs font-medium rounded-lg transition-all whitespace-nowrap active:scale-[0.98] cursor-pointer',
-                selectedFilter === f.id
-                  ? 'bg-obsidian-700 text-white font-bold border border-obsidian-600 shadow-xs'
-                  : 'text-obsidian-400 hover:text-white'
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+      <div role="group" aria-label="Filter by subject" className="grid grid-cols-4 gap-1 p-1 rounded-input bg-paper border border-glass-edge">
+        {filters.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={selectedFilter === f.id}
+            onClick={() => setSelectedFilter(f.id)}
+            className={cn(
+              'h-10 rounded-[8px] text-sm cursor-pointer transition-colors duration-short ease-out',
+              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+              selectedFilter === f.id ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
+            )}
+          >
+            {f.label}
+          </button>
+        ))}
       </div>
 
-      {/* Content */}
       {isLoading ? (
-        <div className="py-20 text-center space-y-2">
-          <div className="w-5 h-5 border-2 border-obsidian-600 border-t-cliniq-pharm rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-obsidian-400 font-normal">Loading notebook...</p>
-        </div>
+        <ul className="flex flex-col gap-2" aria-busy="true" aria-label="Loading notebook">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <li key={i} className="glass p-5 flex flex-col gap-3">
+              <div className="skeleton h-3 w-20" />
+              <div className="skeleton h-5 w-3/4" />
+              <div className="skeleton h-14 w-full" />
+            </li>
+          ))}
+        </ul>
       ) : bookmarks.length === 0 ? (
-        <div className="py-16 text-center p-6 bg-obsidian-800 rounded-2xl border border-obsidian-700 shadow-xs space-y-2">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center mx-auto mb-2 border border-amber-500/25">
-            <Bookmark className="w-5 h-5 stroke-[1.8] fill-amber-400" />
-          </div>
-          <h3 className="text-sm font-bold text-white">
-            Notebook is empty
-          </h3>
-          <p className="text-xs text-obsidian-400 max-w-xs mx-auto leading-relaxed">
-            Tap the bookmark icon on any clinical card to save it here with personal high-yield notes.
+        <div className="glass p-6 flex flex-col items-start gap-3">
+          <span aria-hidden="true" className="w-10 h-10 rounded-input bg-accent-soft text-accent flex items-center justify-center">
+            <Bookmark className="w-5 h-5" />
+          </span>
+          <p className="font-display text-lg text-ink">Nothing saved yet</p>
+          <p className="text-sm text-ink-2">
+            Tap the bookmark on any topic to keep it here, with room for your own mnemonics and cutoffs.
           </p>
         </div>
       ) : (
-        <div className="space-y-2.5">
+        <ul className="flex flex-col gap-2">
           {bookmarks.map((bm) => (
-            <div
-              key={bm.id}
-              className="p-4 rounded-2xl bg-[#121622] hover:bg-[#161C2C] border border-[#20283C] hover:border-[#38435E] shadow-xs space-y-3 transition-all"
-            >
-              {/* Card Header */}
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 mb-1 text-[11px]">
-                    <span className="font-medium text-blue-400 bg-blue-500/10 border border-blue-500/20 px-1.5 py-0.5 rounded font-mono text-[10px]">
-                      {bm.subject?.code || 'TOPIC'}
-                    </span>
-                    {bm.subtopic && (
-                      <span className="text-zinc-400 truncate">
-                        {bm.subtopic}
-                      </span>
-                    )}
-                  </div>
-                  <h3
-                    onClick={() => onSelectTopic(bm.slug)}
-                    className="text-[14px] font-bold text-white hover:text-blue-300 cursor-pointer transition-colors line-clamp-1 leading-snug"
-                  >
-                    {bm.title}
-                  </h3>
-                </div>
-
-                <div className="flex items-center gap-1 shrink-0">
+            <li key={bm.id} className="glass p-5 flex flex-col gap-3">
+              <div className="flex items-start justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => onSelectTopic(bm.slug)}
+                  className="flex-1 min-w-0 text-left flex flex-col gap-1 cursor-pointer rounded-input focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
+                >
+                  <span className="flex items-center gap-2 text-xs min-w-0">
+                    <span className="text-muted shrink-0">{bm.subject?.code || 'Topic'}</span>
+                    {bm.subtopic && <span className="text-accent truncate">{bm.subtopic}</span>}
+                  </span>
+                  <span className="font-display text-base text-ink line-clamp-2">{bm.title}</span>
+                </button>
+                <div className="flex items-center shrink-0 -mr-2 -mt-1.5">
                   <button
+                    type="button"
                     onClick={() => handleUnpin(bm.topicId)}
-                    title="Remove from notebook"
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                    aria-label={`Remove ${bm.title} from notebook`}
+                    className="btn btn-ghost btn-icon rounded-full hover:text-error"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-[18px] h-[18px]" aria-hidden="true" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => onSelectTopic(bm.slug)}
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-[#181F30] transition-colors cursor-pointer"
+                    aria-label={`Open ${bm.title}`}
+                    className="btn btn-ghost btn-icon rounded-full"
                   >
-                    <ArrowRight className="w-4 h-4" />
+                    <ChevronRight className="w-5 h-5" aria-hidden="true" />
                   </button>
                 </div>
               </div>
 
-              {/* Summary Anchors */}
-              {bm.goldenAnchorsSummary && (
-                <div className="p-2.5 rounded-xl bg-[#182030] border border-[#252E44] text-xs space-y-1">
+              {bm.goldenAnchorsSummary && (bm.goldenAnchorsSummary.doc || bm.goldenAnchorsSummary.ioc) && (
+                <dl className="flex flex-col gap-1.5 text-sm">
                   {bm.goldenAnchorsSummary.doc && (
-                    <div className="text-zinc-200 font-medium line-clamp-2">
-                      <span className="font-bold text-blue-400 mr-1">DOC:</span>
-                      {bm.goldenAnchorsSummary.doc}
+                    <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2">
+                      <dt className="text-accent">DOC</dt>
+                      <dd className="text-ink-2 line-clamp-2">{bm.goldenAnchorsSummary.doc}</dd>
                     </div>
                   )}
                   {bm.goldenAnchorsSummary.ioc && (
-                    <div className="text-zinc-200 font-medium line-clamp-1">
-                      <span className="font-bold text-indigo-400 mr-1">IOC:</span>
-                      {bm.goldenAnchorsSummary.ioc}
+                    <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-2">
+                      <dt className="text-accent">IOC</dt>
+                      <dd className="text-ink-2 line-clamp-1">{bm.goldenAnchorsSummary.ioc}</dd>
                     </div>
                   )}
-                </div>
+                </dl>
               )}
 
-              {/* Personal Notes */}
-              <div>
-                {editingNoteId === bm.topicId ? (
-                  <div className="space-y-2">
-                    <textarea
-                      value={noteText}
-                      onChange={(e) => setNoteText(e.target.value)}
-                      placeholder="Add personal mnemonics, cutoffs, or clinical pearls..."
-                      className="w-full p-2.5 rounded-xl border border-obsidian-700 bg-obsidian-850 text-white text-xs placeholder-obsidian-500 focus:outline-none focus:border-cliniq-pharm focus:ring-1 focus:ring-cliniq-pharm/20 resize-none min-h-[64px]"
-                      rows={2}
-                      autoFocus
-                    />
-                    <div className="flex justify-end gap-2">
-                      <button
-                        onClick={() => setEditingNoteId(null)}
-                        className="px-2.5 py-1 text-xs text-obsidian-400 hover:text-white cursor-pointer"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        onClick={() => handleSaveNote(bm.topicId)}
-                        disabled={isSavingNote}
-                        className="px-3 py-1 bg-cliniq-pharm hover:bg-sky-400 text-obsidian-950 font-bold rounded-lg text-xs flex items-center gap-1 cursor-pointer disabled:opacity-50"
-                      >
-                        <Check className="w-3 h-3" />
-                        <span>Save Note</span>
-                      </button>
-                    </div>
+              {editingNoteId === bm.topicId ? (
+                <div className="flex flex-col gap-2">
+                  <label htmlFor={`note-${bm.topicId}`} className="visually-hidden">
+                    Your note for {bm.title}
+                  </label>
+                  <textarea
+                    id={`note-${bm.topicId}`}
+                    name="note"
+                    value={noteText}
+                    onChange={(e) => setNoteText(e.target.value)}
+                    placeholder="Your mnemonic, cutoff or clinical pearl"
+                    className="field min-h-[88px]"
+                    rows={3}
+                    autoFocus
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => setEditingNoteId(null)} className="btn btn-ghost">
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveNote(bm.topicId)}
+                      disabled={isSavingNote}
+                      aria-busy={isSavingNote}
+                      className="btn btn-primary"
+                    >
+                      <Check className="w-4 h-4" aria-hidden="true" />
+                      {isSavingNote ? 'Saving note…' : 'Save note'}
+                    </button>
                   </div>
-                ) : (
-                  <div
-                    onClick={() => handleStartEditNote(bm)}
-                    className="p-2.5 rounded-xl bg-obsidian-850 border border-obsidian-700 hover:border-obsidian-600 transition-colors flex items-start justify-between gap-2 group cursor-pointer"
-                  >
-                    <p className="text-xs text-obsidian-300 italic flex-1 break-words">
-                      {bm.personalNote || 'Tap to add personal clinical notes...'}
-                    </p>
-                    <Edit3 className="w-3.5 h-3.5 text-obsidian-500 group-hover:text-cliniq-pharm transition-colors shrink-0 mt-0.5" />
-                  </div>
-                )}
-              </div>
-            </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleStartEditNote(bm)}
+                  className="well w-full min-h-[48px] p-3 text-left flex items-start justify-between gap-2 cursor-pointer press"
+                >
+                  <span className={cn('text-sm flex-1 break-words', bm.personalNote ? 'text-ink-2' : 'text-muted')}>
+                    {bm.personalNote || 'Add your own note'}
+                  </span>
+                  <Edit3 className="w-4 h-4 text-muted mt-0.5" aria-hidden="true" />
+                </button>
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )
