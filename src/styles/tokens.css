@@ -95,6 +95,9 @@
   /* Liquid glass: a specular rim (bright top-left, dim middle, lit again bottom-right) and a sheen */
   --glass-rim: linear-gradient(155deg, oklch(100% 0 0 / 0.95) 0%, oklch(100% 0 0 / 0.35) 32%, oklch(100% 0 0 / 0.12) 62%, oklch(100% 0 0 / 0.7) 100%);
   --glass-sheen: radial-gradient(120% 70% at 0% 0%, oklch(100% 0 0 / 0.55), transparent 55%);
+  --glass-under: oklch(100% 0 0 / 0.9);
+  --accent-rim: oklch(100% 0 0 / 0.22);
+  --mask-solid: linear-gradient(#000 0 0);
   --accent-glow: 0 8px 20px -8px oklch(47% 0.167 261 / 0.65);
   --accent-sheen: linear-gradient(180deg, oklch(100% 0 0 / 0.18), transparent 55%);
   --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");

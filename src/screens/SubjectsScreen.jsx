@@ -275,7 +275,7 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
             </ul>
           ) : (
             <div className="py-6 border-t border-rule flex flex-col items-start gap-3">
-              <p className="font-display text-base text-ink">No topics match</p>
+              <p className="font-display font-bold text-base text-ink">No topics match</p>
               <p className="text-sm text-ink-2">Nothing in this subject matches “{searchQuery || selectedSubtopic}”. Clear the filters to see every topic.</p>
               <button
                 type="button"

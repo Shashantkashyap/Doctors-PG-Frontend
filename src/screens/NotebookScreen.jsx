@@ -108,7 +108,7 @@ export default function NotebookScreen({ onSelectTopic, onUpdateCounts }) {
           <span aria-hidden="true" className="text-accent">
             <Bookmark className="w-5 h-5" />
           </span>
-          <p className="font-display text-lg text-ink">Nothing saved yet</p>
+          <p className="font-display font-bold text-lg text-ink">Nothing saved yet</p>
           <p className="text-sm text-ink-2">
             Tap the bookmark on any topic to keep it here, with room for your own mnemonics and cutoffs.
           </p>

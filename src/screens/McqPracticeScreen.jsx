@@ -750,7 +750,7 @@ export default function McqPracticeScreen({
                       <Icon className="w-6 h-6" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-display text-sm text-ink truncate">{tile.short}</span>
+                      <span className="block font-display font-bold text-sm text-ink truncate">{tile.short}</span>
                       <span className="block text-xs text-muted tabular">{tile.topics} topics</span>
                     </span>
                   </button>

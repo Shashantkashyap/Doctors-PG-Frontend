@@ -121,7 +121,7 @@ export default function Checklist({ checklist = [] }) {
   if (!checklist || checklist.length === 0) {
     return (
       <div className="glass p-5 flex flex-col gap-2">
-        <p className="font-display text-base text-ink">Deep notes are not ready yet</p>
+        <p className="font-display font-bold text-base text-ink">Deep notes are not ready yet</p>
         <p className="text-sm text-ink-2">This topic’s 10-minute checklist is still being written. The 3-minute card and MCQs are ready now.</p>
       </div>
     )

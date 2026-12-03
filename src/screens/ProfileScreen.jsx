@@ -484,7 +484,7 @@ export default function ProfileScreen({
           </ul>
         ) : (
           <div className="py-6 border-t border-rule flex flex-col gap-2">
-            <p className="font-display text-base text-ink">No topics here</p>
+            <p className="font-display font-bold text-base text-ink">No topics here</p>
             <p className="text-sm text-ink-2">
               {topicSearch ? `Nothing matches “${topicSearch}”. Clear the search to see all topics.` : 'Pick another filter to see your topics.'}
             </p>

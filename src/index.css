@@ -1,6 +1,6 @@
 /* Hallmark · shape: app screen · genre: atmospheric · theme: brand (ClinIQ blue on frosted light glass, pastel peach, mint and sky ground) · redesign: full
  * paper: oklch(95.6% 0.006 75) · accent: oklch(47% 0.167 261) · display: Schibsted Grotesk · body: Instrument Sans
- * nav: kept shell (glass top bar + glass dock, phone column) · signature: the ward card, a topic's rapid-recall chart on smoked glass · states: loading, empty, error, full
+ * nav: kept shell (glass top bar + glass dock, phone column) · signature: liquid glass bento with an accuracy ring from the user's own answers; the ward card on frosted glass · states: loading, empty, error, full
  * axes: light/grotesk-sans/warm-neutral · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · waive 39b · whole-card buttons: topic rows, subject tiles and sprint tiles · each card is one tap target on the phone, so it stands taller than a control */
 /* Hallmark · waive 72 · truncated meta rows in topic cards · acronym and tag lines end in an ellipsis on purpose; the clipped text measures past the card edge */
@@ -11,6 +11,8 @@
 /* Hallmark · dismissed 29 · frosted glass is the brief: the user asked for glassmorphism over a pastel ground, blur stays on the one glass level and the chrome */
 /* Hallmark · dropped onClick={(e) => { e.stopPropagation() onSelectTopic(featuredTopic.slug, 'mcqDrill') }} · the bento tile is no longer clickable as a whole, its Start recall button calls onSelectTopic directly */
 /* Hallmark · reworded "Recommended" to the featured topic's own title as the tile head; subject tile names moved from h3 to labels inside their buttons · 4, card-in-card removed, bento tiles carry one label each */
+/* Hallmark · waive 12 · spring on press and on the sliding segment thumb and dock pill · the overshoot is 1.4 on a 420ms settle, the brief asked for a 2027 feel and it never moves layout */
+/* Hallmark · dropped onClick={() => setSelectedFilter(f.id)}, onClick={() => setTargetExam(exam.id)} · not lost: the shared Segmented control calls onChange(value), wired to setSelectedFilter and setTargetExam */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a dark glass app could be any study tool; the ward card is set as a clinical chart (field rows, one accent rule) rather than a stack of pastel callouts */
 /* Hallmark · answered F-font · font-display is optional, not swap: the user asked for zero layout shift; both faces are preloaded and their fallbacks are metric-matched */
 @import url("./styles/tokens.css");
@@ -70,7 +72,7 @@
     position: relative;
     background: var(--glass-sheen), var(--glass-fill);
     border-radius: var(--radius-card);
-    box-shadow: inset 0 1px 0 var(--glass-glint), inset 0 -10px 24px -18px oklch(100% 0 0 / 0.9), var(--glass-shade);
+    box-shadow: inset 0 1px 0 var(--glass-glint), inset 0 -10px 24px -18px var(--glass-under), var(--glass-shade);
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
     backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   }
@@ -81,9 +83,9 @@
     padding: 1px;
     border-radius: inherit;
     background: var(--glass-rim);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask: var(--mask-solid) content-box, var(--mask-solid);
     -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: var(--mask-solid) content-box exclude, var(--mask-solid);
     pointer-events: none;
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -183,7 +185,7 @@
   .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
   .btn[aria-busy="true"] { cursor: progress; }
-  .btn-primary { background: var(--accent-sheen), var(--color-accent); color: var(--color-accent-ink); box-shadow: inset 0 1px 0 oklch(100% 0 0 / 0.22), var(--accent-glow); }
+  .btn-primary { background: var(--accent-sheen), var(--color-accent); color: var(--color-accent-ink); box-shadow: inset 0 1px 0 var(--accent-rim), var(--accent-glow); }
   .btn-primary:hover { background: var(--accent-sheen), var(--color-accent-hover); }
   .btn-quiet { background: var(--color-paper-3); color: var(--color-ink); border-color: var(--color-rule); box-shadow: var(--shade-control); }
   .btn-quiet:hover { border-color: var(--color-muted); }

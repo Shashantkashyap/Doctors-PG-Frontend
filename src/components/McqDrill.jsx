@@ -153,7 +153,7 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
   if (!questions || questions.length === 0) {
     return (
       <div className="glass p-5 flex flex-col gap-2">
-        <p className="font-display text-base text-ink">No questions for this topic yet</p>
+        <p className="font-display font-bold text-base text-ink">No questions for this topic yet</p>
         <p className="text-sm text-ink-2">Revise the 3-minute card for now. Questions appear here once they are published.</p>
       </div>
     )

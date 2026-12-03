@@ -690,7 +690,7 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
             </ul>
           ) : paginatedTopics.length === 0 ? (
             <div className="py-6 flex flex-col items-start gap-3 border-t border-rule">
-              <p className="font-display text-base">No topics here yet</p>
+              <p className="font-display font-bold text-base text-ink">No topics here yet</p>
               <p className="text-sm text-ink-2">This subject has no published capsules. Trending topics are ready to revise now.</p>
               <button type="button" onClick={() => handleFilterSelect('trending')} className="btn btn-quiet">
                 Show trending topics

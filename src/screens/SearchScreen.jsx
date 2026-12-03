@@ -267,7 +267,7 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
               </ul>
             ) : (
               <div className="py-6 border-t border-rule flex flex-col gap-2">
-                <p className="font-display text-base text-ink">Nothing matches “{query}”</p>
+                <p className="font-display font-bold text-base text-ink">Nothing matches “{query}”</p>
                 <p className="text-sm text-ink-2">Search by drug name, condition or acronym, for example ATT or DOAC.</p>
               </div>
             )}
