@@ -7,6 +7,19 @@ export default {
   theme: {
     extend: {
       colors: {
+        med: {
+          canvas: '#F0F5FA',
+          surface: '#FFFFFF',
+          border: '#E2ECF5',
+          borderHover: '#B2C7D9',
+          primary: '#1D54B7',
+          primaryLight: '#E8F1FC',
+          dark: '#0F172A',
+          slate: '#4B5E71',
+          muted: '#8FA0B3',
+          ice: '#EAF2F9',
+          alert: '#CD463E',
+        },
         obsidian: {
           950: '#070A10',
           900: '#0B0F19', // App canvas background

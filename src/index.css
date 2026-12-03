@@ -13,8 +13,10 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
-    background-color: #0B0F19;
-    color: #F9FAFB;
+    background-color: #F0F5FA;
+    color: #0F172A;
+    overflow-x: hidden;
+    max-width: 100vw;
   }
 
   body {
@@ -22,15 +24,32 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     touch-action: manipulation;
-    background-color: #0B0F19;
-    color: #F9FAFB;
+    background-color: #F0F5FA;
+    color: #0F172A;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+    max-width: 100vw;
   }
 
   /* Prevent iOS zoom on inputs */
   input, select, textarea {
     font-size: 16px !important;
   }
+}
+
+/* Medical Learning App Theme Utilities (Matching Dribbble 27386812) */
+.medical-card {
+  background: #FFFFFF;
+  border: 1px solid #E2ECF5;
+  box-shadow: 0 4px 20px -4px rgba(29, 84, 183, 0.07), 0 1px 3px 0 rgba(0, 0, 0, 0.02);
+}
+
+.medical-card-hover {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.medical-card-hover:hover {
+  border-color: #B2C7D9;
+  box-shadow: 0 8px 28px -6px rgba(29, 84, 183, 0.12), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
 }
 
 /* Momentum touch scrolling for mobile */
@@ -49,12 +68,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(55, 65, 81, 0.45);
+  background: rgba(165, 178, 192, 0.5);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(75, 85, 99, 0.7);
+  background: rgba(76, 149, 206, 0.7);
 }
 
 /* Hide scrollbar for carousel/pill bars */

@@ -37,8 +37,8 @@ export default function BottomNav({ activeTab, setActiveTab, wrongCount = 0, not
   ]
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
-      <div className="w-full max-w-[430px] mx-auto px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-2 bg-obsidian-900/95 backdrop-blur-2xl border-t border-obsidian-700/80 shadow-[0_-8px_30px_rgba(0,0,0,0.6)] pointer-events-auto">
+    <div className="fixed bottom-3.5 left-0 right-0 z-30 pointer-events-none px-4 flex justify-center">
+      <div className="w-full max-w-[398px] px-2 py-1.5 bg-white/75 backdrop-blur-2xl rounded-full border border-white/90 shadow-[0_16px_40px_-6px_rgba(15,23,42,0.12),inset_0_1px_1px_0_rgba(255,255,255,0.95)] pointer-events-auto">
         <nav className="flex items-center justify-between gap-1">
           {tabs.map((tab) => {
             const Icon = tab.icon
@@ -51,17 +51,17 @@ export default function BottomNav({ activeTab, setActiveTab, wrongCount = 0, not
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  'relative flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition-all duration-150 touch-manipulation active:scale-[0.96] cursor-pointer',
+                  'relative flex-1 flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-full transition-all duration-150 touch-manipulation active:scale-[0.94] cursor-pointer',
                   isActive
-                    ? 'bg-[#181F30] text-white font-semibold shadow-xs border border-[#283550]'
-                    : 'text-zinc-400 hover:text-white hover:bg-[#141824] font-medium'
+                    ? 'text-blue-600 font-bold'
+                    : 'text-slate-400 hover:text-slate-700 font-medium'
                 )}
               >
                 <div className="relative flex items-center justify-center">
                   <Icon
                     className={cn(
-                      'w-[18px] h-[18px] transition-transform duration-150',
-                      isActive ? 'stroke-[2.2] text-white' : 'stroke-[1.8] text-zinc-400'
+                      'w-[19px] h-[19px] transition-transform duration-150',
+                      isActive ? 'stroke-[2.5] text-blue-600' : 'stroke-[1.8] text-slate-400'
                     )}
                   />
                   {tab.badge !== null && (
@@ -73,9 +73,13 @@ export default function BottomNav({ activeTab, setActiveTab, wrongCount = 0, not
                   )}
                 </div>
 
-                <span className={cn('text-[10.5px] tracking-tight', isActive ? 'font-bold text-white' : 'font-medium text-zinc-400')}>
+                <span className={cn('text-[10px] tracking-tight leading-none mt-0.5', isActive ? 'font-bold text-blue-600' : 'font-medium text-slate-400')}>
                   {tab.label}
                 </span>
+
+                {isActive && (
+                  <span className="w-1 h-1 rounded-full bg-blue-600 mt-0.5" />
+                )}
               </button>
             )
           })}

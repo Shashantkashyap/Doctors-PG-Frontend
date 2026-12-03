@@ -39,7 +39,7 @@ export default function GuidelinesSheet({
   return (
     <div
       className={cn(
-        'fixed inset-0 z-50 flex flex-col justify-end bg-black/70 backdrop-blur-xs sheet-backdrop',
+        'fixed inset-0 z-50 flex flex-col justify-end bg-slate-900/35 backdrop-blur-xs sheet-backdrop transition-opacity duration-200',
         isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
       )}
     >
@@ -50,10 +50,10 @@ export default function GuidelinesSheet({
         aria-label="Dismiss guidelines sheet"
       />
 
-      {/* Sheet Surface - Pure Architectural Slate with iOS Curve */}
+      {/* Sheet Surface - Liquid Frosted Glass with iOS Curve */}
       <div
         className={cn(
-          'w-full max-w-lg mx-auto bg-[#0E121E] border-t border-[#222B40] rounded-t-3xl shadow-2xl flex flex-col max-h-[85vh] sheet-surface overflow-hidden',
+          'w-full max-w-lg mx-auto bg-white/95 backdrop-blur-2xl border-t border-white/90 rounded-t-[32px] shadow-[0_-12px_45px_rgba(15,23,42,0.18)] flex flex-col max-h-[86vh] sheet-surface overflow-hidden transition-transform duration-300',
           isOpen ? 'translate-y-0 pointer-events-auto' : 'translate-y-full pointer-events-none'
         )}
       >
@@ -62,26 +62,30 @@ export default function GuidelinesSheet({
           className="pt-3 pb-1 flex justify-center cursor-pointer group"
           onClick={onClose}
         >
-          <div className="w-10 h-1 bg-[#283550] group-hover:bg-[#3E4F76] rounded-full transition-colors" />
+          <div className="w-12 h-1.5 bg-slate-200/80 group-hover:bg-slate-300 rounded-full transition-colors" />
         </div>
 
-        {/* Sheet Header with Mini Doctor & Close */}
-        <div className="px-5 py-3 border-b border-[#1A2234] flex items-center justify-between">
+        {/* Sheet Header with 3D Doctor Mascot & Close */}
+        <div className="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-[#141A29] border border-[#232D44] flex items-center justify-center shrink-0">
-              <AnimatedDoctorGuide className="w-8 h-9" hasAlert={false} />
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-100 to-blue-50 border border-white/90 flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(2,132,199,0.12)]">
+              <img
+                src="/modern_3d_doctor_chatbot.svg"
+                alt="3D Clinical AI Doctor"
+                className="w-9 h-9 object-contain drop-shadow-sm"
+              />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 border border-amber-500/25 font-bold">
-                  Tier 3 Quarantine
+                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80 font-bold">
+                  Tier 3 Protocol
                 </span>
-                <span className="text-[11px] text-zinc-500">·</span>
-                <span className="text-[10px] font-mono text-zinc-400 font-medium">
+                <span className="text-[11px] text-slate-300">·</span>
+                <span className="text-[10px] font-mono text-slate-500 font-semibold">
                   {subjectCode}
                 </span>
               </div>
-              <h3 className="text-sm font-bold text-white tracking-tight leading-snug truncate mt-0.5">
+              <h3 className="text-sm font-extrabold text-slate-900 tracking-tight leading-snug truncate mt-0.5">
                 {programName}
               </h3>
             </div>
@@ -90,7 +94,7 @@ export default function GuidelinesSheet({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-[#141A29] hover:bg-[#1E273C] text-zinc-400 hover:text-white border border-[#232D44] flex items-center justify-center transition-all cursor-pointer shrink-0 ml-2 active:scale-95"
+            className="w-8 h-8 rounded-full bg-slate-100/80 hover:bg-slate-200 text-slate-500 hover:text-slate-900 border border-slate-200/60 flex items-center justify-center transition-all cursor-pointer shrink-0 ml-2 active:scale-95"
             aria-label="Close"
           >
             <X className="w-4 h-4" />
@@ -98,42 +102,42 @@ export default function GuidelinesSheet({
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="px-5 py-4 overflow-y-auto space-y-4">
+        <div className="px-5 py-4 overflow-y-auto space-y-3.5">
           {/* 1. Official Program Status Card */}
-          <div className="p-3.5 rounded-2xl bg-[#121624] border border-[#20293E] space-y-1.5">
+          <div className="p-4 rounded-[22px] bg-slate-50/80 border border-slate-200/70 space-y-1.5 shadow-[0_2px_8px_rgba(0,0,0,0.02)]">
             <div className="flex items-center justify-between">
-              <span className="text-[10.5px] font-mono font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
-                <FileText className="w-3.5 h-3.5 text-blue-400" />
+              <span className="text-[10.5px] font-mono font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-sky-600" />
                 Active National Health Program
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-1.5 py-0.5 rounded">
-                <ShieldCheck className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shadow-2xs">
+                <ShieldCheck className="w-3 h-3 text-emerald-600" />
                 GoI Verified
               </span>
             </div>
-            <h4 className="text-xs font-bold text-white leading-snug">
+            <h4 className="text-xs font-bold text-slate-900 leading-snug">
               {topicTitle} — National Operational Guidelines
             </h4>
-            <p className="text-[11px] text-zinc-400 leading-relaxed font-sans">
+            <p className="text-[11px] text-slate-500 leading-relaxed font-sans">
               Official protocol recognized in Government of India health portals and National Board of Examinations (NBE) answer keys.
             </p>
           </div>
 
           {/* 2. ⚡ The Controversy Resolver (Quarantine Card) */}
           {controversy && (
-            <div className="p-4 rounded-2xl bg-[#18130B] border border-amber-600/35 space-y-2 relative overflow-hidden">
+            <div className="p-4 rounded-[24px] bg-gradient-to-br from-amber-50/90 via-orange-50/40 to-white/90 border border-amber-300/80 space-y-2.5 shadow-[0_4px_16px_-4px_rgba(245,158,11,0.14)] relative overflow-hidden">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                <h4 className="text-xs font-black uppercase tracking-wider text-amber-900">
                   ⚡ NBE Exam Controversy Resolver
                 </h4>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#120F08] border border-amber-600/25 text-xs text-amber-100/95 leading-relaxed font-mono">
+              <div className="p-3.5 rounded-xl bg-white/95 border border-amber-300/70 text-xs text-amber-950 leading-relaxed font-mono shadow-2xs">
                 {controversy}
               </div>
 
-              <p className="text-[11px] text-amber-300/80 leading-relaxed pl-0.5 font-sans">
+              <p className="text-[11px] text-amber-900/80 leading-relaxed pl-0.5 font-sans">
                 <strong>Why this is quarantined:</strong> Standard textbooks (e.g. KD Tripathi, Robbins) and National Health Program answer keys sometimes differ. In NEET PG / INI-CET, answer this guideline rule whenever the question mentions national programs.
               </p>
             </div>
@@ -141,20 +145,20 @@ export default function GuidelinesSheet({
 
           {/* 3. Key Clinical Updates & Regimen Modifications */}
           {formattedUpdates.length > 0 && (
-            <div className="p-3.5 rounded-2xl bg-[#121624] border border-[#20293E] space-y-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5 text-blue-400" />
+            <div className="p-4 rounded-[22px] bg-white/80 border border-slate-200/70 space-y-2.5 shadow-sm">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-sky-600" />
                 Key Regimen & Diagnostic Modifications
               </h4>
 
-              <div className="divide-y divide-[#1D2538] text-xs">
+              <div className="divide-y divide-slate-100 text-xs">
                 {formattedUpdates.map((update, idx) => (
                   <div
                     key={idx}
-                    className="py-2 first:pt-0 last:pb-0 flex items-start gap-2 text-zinc-200 leading-relaxed"
+                    className="py-2.5 first:pt-0 last:pb-0 flex items-start gap-2.5 text-slate-800 leading-relaxed"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 mt-0.5 shrink-0" />
-                    <span className="flex-1">{update}</span>
+                    <CheckCircle2 className="w-4 h-4 text-sky-600 mt-0.5 shrink-0" />
+                    <span className="flex-1 font-medium">{update}</span>
                   </div>
                 ))}
               </div>
@@ -162,20 +166,20 @@ export default function GuidelinesSheet({
           )}
 
           {/* 4. Exam Strategy Tip */}
-          <div className="p-3 rounded-xl bg-[#141926] border border-[#20273A] text-[11px] text-zinc-300 flex items-center gap-2.5">
+          <div className="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200/70 text-xs text-blue-950 flex items-center gap-2.5 shadow-2xs">
             <span className="text-base shrink-0">💡</span>
             <p className="leading-snug">
-              Re-checked against latest 2024 NBE exam patterns. Bookmark this card to <strong>20th Notebook</strong> for rapid active recall before exam day.
+              Re-checked against latest 2024-2025 NBE exam patterns. Bookmark this card to <strong>20th Notebook</strong> for rapid active recall before exam day.
             </p>
           </div>
         </div>
 
         {/* Bottom Actions */}
-        <div className="p-4 border-t border-[#1A2234] bg-[#0E121E] flex items-center gap-2.5">
+        <div className="p-4 border-t border-slate-100 bg-white/95 flex items-center gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+            className="flex-1 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-all shadow-sm flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
           >
             <span>Understood · Return to Capsule</span>
           </button>
@@ -187,7 +191,7 @@ export default function GuidelinesSheet({
                 onClose()
                 onStartMcqs()
               }}
-              className="py-2.5 px-3.5 rounded-xl bg-[#182030] hover:bg-[#202B40] text-zinc-200 hover:text-white font-medium text-xs border border-[#252E44] transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shrink-0"
+              className="py-3 px-4 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs border border-slate-200/80 transition-all shadow-xs flex items-center gap-1.5 active:scale-95 cursor-pointer shrink-0"
             >
               <span>Solve MCQs</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />

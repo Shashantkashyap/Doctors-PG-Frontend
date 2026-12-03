@@ -6,6 +6,9 @@ import {
   ArrowRight,
   Share2,
   BookOpen,
+  Sparkles,
+  Zap,
+  ShieldAlert,
 } from 'lucide-react'
 import { cn } from '../utils/cn'
 
@@ -35,26 +38,28 @@ export default function WardCard({ topic }) {
   const mccItems = formatAnchorText(goldenAnchors?.mcc)
 
   return (
-    <div className="space-y-3.5 pb-4 animate-fade-in">
+    <div className="space-y-3.5 pb-6 animate-fade-in font-sans">
       {/* 1. THREE GOLDEN ANCHORS (DOC, IOC, MCC) */}
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {/* DOC: Drug / Treatment of Choice */}
         {docItems && docItems.length > 0 && (
-          <div className="rounded-2xl bg-[#121622] border border-blue-500/25 p-3.5 sm:p-4 shadow-xs space-y-2 relative overflow-hidden">
+          <div className="rounded-[24px] backdrop-blur-xl bg-white/80 hover:bg-white/95 border border-sky-200/70 shadow-[0_4px_18px_-4px_rgba(2,132,199,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.95)] p-4 space-y-2 relative overflow-hidden transition-all duration-200">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-400 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0 shadow-xs" />
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-blue-400">
+                <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-sky-700">
                   Drug / Treatment of Choice (DOC)
                 </h3>
-                <span className="text-[11px] text-zinc-400">First-line gold standard medical therapy</span>
+                <span className="text-[11px] text-slate-500 font-medium">
+                  First-line gold standard medical therapy
+                </span>
               </div>
             </div>
-            <div className="divide-y divide-[#20283C] text-xs">
+            <div className="divide-y divide-sky-100/80 text-xs sm:text-[13px] pt-1">
               {docItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className="py-2 first:pt-1 last:pb-0 text-white leading-relaxed font-semibold break-words"
+                  className="py-2 first:pt-0 last:pb-0 text-slate-900 leading-relaxed font-bold break-words"
                 >
                   {item}
                 </div>
@@ -65,21 +70,23 @@ export default function WardCard({ topic }) {
 
         {/* IOC: Investigation of Choice */}
         {iocItems && iocItems.length > 0 && (
-          <div className="rounded-2xl bg-[#121622] border border-indigo-500/25 p-3.5 sm:p-4 shadow-xs space-y-2 relative overflow-hidden">
+          <div className="rounded-[24px] backdrop-blur-xl bg-white/80 hover:bg-white/95 border border-purple-200/70 shadow-[0_4px_18px_-4px_rgba(124,58,237,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.95)] p-4 space-y-2 relative overflow-hidden transition-all duration-200">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-indigo-400 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-purple-500 shrink-0 shadow-xs" />
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-400">
+                <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-purple-700">
                   Investigation of Choice (IOC)
                 </h3>
-                <span className="text-[11px] text-zinc-400">Diagnostic gold standard confirmation</span>
+                <span className="text-[11px] text-slate-500 font-medium">
+                  Diagnostic gold standard confirmation
+                </span>
               </div>
             </div>
-            <div className="divide-y divide-[#20283C] text-xs">
+            <div className="divide-y divide-purple-100/80 text-xs sm:text-[13px] pt-1">
               {iocItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className="py-2 first:pt-1 last:pb-0 text-white leading-relaxed font-semibold break-words"
+                  className="py-2 first:pt-0 last:pb-0 text-slate-900 leading-relaxed font-bold break-words"
                 >
                   {item}
                 </div>
@@ -90,21 +97,23 @@ export default function WardCard({ topic }) {
 
         {/* MCC: Most Common Cause */}
         {mccItems && mccItems.length > 0 && (
-          <div className="rounded-2xl bg-[#121622] border border-amber-500/25 p-3.5 sm:p-4 shadow-xs space-y-2 relative overflow-hidden">
+          <div className="rounded-[24px] backdrop-blur-xl bg-white/80 hover:bg-white/95 border border-amber-200/70 shadow-[0_4px_18px_-4px_rgba(217,119,6,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.95)] p-4 space-y-2 relative overflow-hidden transition-all duration-200">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0 shadow-xs" />
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-amber-800">
                   Most Common Cause (MCC)
                 </h3>
-                <span className="text-[11px] text-zinc-400">Primary etiology & signature exam recall</span>
+                <span className="text-[11px] text-slate-500 font-medium">
+                  Primary etiology & signature exam recall
+                </span>
               </div>
             </div>
-            <div className="divide-y divide-[#20283C] text-xs">
+            <div className="divide-y divide-amber-100/80 text-xs sm:text-[13px] pt-1">
               {mccItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className="py-2 first:pt-1 last:pb-0 text-white leading-relaxed font-semibold break-words"
+                  className="py-2 first:pt-0 last:pb-0 text-slate-900 leading-relaxed font-bold break-words"
                 >
                   {item}
                 </div>
@@ -114,33 +123,35 @@ export default function WardCard({ topic }) {
         )}
       </div>
 
-      {/* 2. Numerical Cutoffs Matrix (with Textbook Page Citations) */}
+      {/* 2. Numerical Cutoffs & Thresholds */}
       {goldenAnchors?.numericalCutoffs && goldenAnchors.numericalCutoffs.length > 0 && (
-        <div className="rounded-2xl bg-obsidian-800 border border-obsidian-700 p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div className="rounded-[24px] backdrop-blur-xl bg-white/80 border border-white/90 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)] p-4 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cliniq-trap shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+              <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-amber-800">
                 Numerical Cutoffs & Thresholds
               </h3>
-              <span className="text-[11px] text-obsidian-400">Diagnostic ranges & exact textbook citations</span>
+              <span className="text-[11px] text-slate-500 font-medium">
+                High-yield cutoffs tested in NEET PG / INI-CET
+              </span>
             </div>
           </div>
 
-          <div className="divide-y divide-obsidian-700/60">
+          <div className="divide-y divide-slate-100">
             {goldenAnchors.numericalCutoffs.map((item, i) => (
-              <div key={i} className="py-2.5 first:pt-1 last:pb-0 space-y-1.5">
-                <div className="text-xs font-medium text-obsidian-300 leading-snug break-words">
-                  {item.parameter || item.label}
+              <div key={i} className="py-2.5 first:pt-0 last:pb-0 space-y-1">
+                <div className="text-[12.5px] font-bold text-slate-900 leading-snug break-words">
+                  {item.parameter || item.label || item.metric}
                 </div>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="font-mono text-xs font-bold text-amber-300 bg-obsidian-850 border border-amber-500/30 px-2.5 py-1 rounded-lg">
-                    {item.value}
+                  <div className="font-mono text-[11.5px] font-bold text-amber-900 bg-amber-50 border border-amber-200/70 px-2.5 py-1 rounded-lg">
+                    {item.value || item.cutoff}
                   </div>
-                  {(item.bookPage || item.citation) && (
-                    <span className="text-[10px] font-mono text-obsidian-400 flex items-center gap-1">
-                      <BookOpen className="w-3 h-3 text-obsidian-500" />
-                      {item.bookPage || item.citation}
+                  {(item.bookPage || item.citation || item.examImplication) && (
+                    <span className="text-[10.5px] text-slate-500 font-medium flex items-center gap-1">
+                      <BookOpen className="w-3 h-3 text-slate-400" />
+                      {item.bookPage || item.citation || item.examImplication}
                     </span>
                   )}
                 </div>
@@ -152,58 +163,60 @@ export default function WardCard({ topic }) {
 
       {/* 3. Clinical Regimens & Protocols */}
       {goldenAnchors?.regimenPhases && goldenAnchors.regimenPhases.length > 0 && (
-        <div className="rounded-2xl bg-obsidian-800 border border-obsidian-700 p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div className="rounded-[24px] backdrop-blur-xl bg-white/80 border border-white/90 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)] p-4 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cliniq-pharm shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0" />
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-sky-400">
+              <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-sky-700">
                 Clinical Regimens & Dosing Phases
               </h3>
-              <span className="text-[11px] text-obsidian-400">Standard phased medical management</span>
+              <span className="text-[11px] text-slate-500 font-medium">
+                Standard phased medical management
+              </span>
             </div>
           </div>
 
-          <div className="divide-y divide-obsidian-700/60">
+          <div className="divide-y divide-slate-100">
             {goldenAnchors.regimenPhases.map((reg, idx) => (
               <div key={idx} className="py-3 first:pt-0 last:pb-0 space-y-2">
                 <div className="space-y-1">
-                  <h4 className="text-xs sm:text-sm font-bold text-white leading-snug">
-                    {reg.category || `Regimen ${idx + 1}`}
+                  <h4 className="text-[13px] font-bold text-slate-900 leading-snug">
+                    {reg.category || reg.phaseName || `Regimen ${idx + 1}`}
                   </h4>
-                  {reg.totalDuration && (
-                    <div className="p-2 rounded-xl bg-obsidian-850 border border-obsidian-700 text-xs text-obsidian-300 flex items-center gap-2">
-                      <Clock className="w-3.5 h-3.5 text-cliniq-pharm shrink-0" />
-                      <span className="font-semibold text-white">Duration: </span>
-                      <span>{reg.totalDuration}</span>
+                  {(reg.totalDuration || reg.duration) && (
+                    <div className="p-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-600 flex items-center gap-2">
+                      <Clock className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                      <span className="font-semibold text-slate-900">Duration: </span>
+                      <span>{reg.totalDuration || reg.duration}</span>
                     </div>
                   )}
                 </div>
 
                 <div className="space-y-2 text-xs">
-                  {reg.intensivePhase && (
-                    <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-1">
+                  {(reg.intensivePhase || reg.agents) && (
+                    <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/60 space-y-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-cliniq-trap shrink-0" />
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
-                          Phase 1 · Intensive
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                          {reg.intensivePhase ? 'Phase 1 · Intensive' : 'Active Agents'}
                         </span>
                       </div>
-                      <p className="text-obsidian-200 leading-relaxed font-medium break-words pl-3">
-                        {reg.intensivePhase}
+                      <p className="text-slate-800 leading-relaxed font-semibold break-words pl-3">
+                        {reg.intensivePhase || reg.agents}
                       </p>
                     </div>
                   )}
 
-                  {reg.continuationPhase && (
-                    <div className="p-3 rounded-xl bg-sky-500/5 border border-sky-500/20 space-y-1">
+                  {(reg.continuationPhase || reg.notes) && (
+                    <div className="p-3 rounded-xl bg-sky-50/70 border border-sky-200/60 space-y-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-cliniq-pharm shrink-0" />
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
-                          Phase 2 · Continuation / Maintenance
+                        <span className="w-1.5 h-1.5 rounded-full bg-sky-600 shrink-0" />
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-sky-800">
+                          {reg.continuationPhase ? 'Phase 2 · Continuation / Maintenance' : 'Clinical Notes'}
                         </span>
                       </div>
-                      <p className="text-obsidian-200 leading-relaxed font-medium break-words pl-3">
-                        {reg.continuationPhase}
+                      <p className="text-slate-800 leading-relaxed font-medium break-words pl-3">
+                        {reg.continuationPhase || reg.notes}
                       </p>
                     </div>
                   )}
@@ -216,30 +229,32 @@ export default function WardCard({ topic }) {
 
       {/* 4. Twins Matrix ("Don't Confuse X with Y") */}
       {twinsMatrix && twinsMatrix.length > 0 && (
-        <div className="rounded-2xl bg-obsidian-800 border border-obsidian-700 p-3.5 sm:p-4 shadow-xs space-y-3.5 overflow-hidden">
+        <div className="rounded-[24px] backdrop-blur-xl bg-white/85 border border-white/90 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)] p-4 space-y-3.5 overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between pb-3 border-b border-obsidian-700">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-cliniq-patho shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shrink-0" />
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-400">
+                <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-indigo-700">
                   Twins Matrix ("Don't Confuse X with Y")
                 </h3>
-                <span className="text-[11px] text-obsidian-400">Side-by-side exam differentiators</span>
+                <span className="text-[11px] text-slate-500 font-medium">
+                  Side-by-side exam differentiators
+                </span>
               </div>
             </div>
 
             {twinsMatrix.length > 1 && (
-              <div className="flex gap-1 bg-obsidian-850 p-0.5 rounded-lg border border-obsidian-700">
+              <div className="flex gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
                 {twinsMatrix.map((_, i) => (
                   <button
                     key={i}
                     onClick={() => setActiveTwinIndex(i)}
                     className={cn(
-                      'px-2 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer',
+                      'px-2.5 py-0.5 rounded-md text-[11px] font-semibold transition-all cursor-pointer',
                       activeTwinIndex === i
-                        ? 'bg-obsidian-700 text-white font-bold border border-obsidian-600'
-                        : 'text-obsidian-400 hover:text-white'
+                        ? 'bg-white text-slate-900 font-bold shadow-2xs'
+                        : 'text-slate-500 hover:text-slate-900'
                     )}
                   >
                     Pair {i + 1}
@@ -255,43 +270,50 @@ export default function WardCard({ topic }) {
 
             return (
               <div className="space-y-3">
-                {currentTwin.title && (
-                  <div className="text-xs font-bold text-white">
-                    {currentTwin.title}
-                  </div>
-                )}
-
                 {/* 2-Column Header Bar: Left vs Right */}
-                <div className="grid grid-cols-2 gap-3 py-2.5 px-3 rounded-xl bg-obsidian-850 border border-obsidian-700 text-xs font-bold">
-                  <div className="text-sky-400 pr-1 leading-snug break-words">
-                    {currentTwin.conceptA || currentTwin.leftEntity || 'Concept A'}
+                <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+                  <div className="p-2.5 rounded-xl bg-sky-50 text-sky-900 border border-sky-200/60 leading-snug break-words">
+                    {currentTwin.conceptA || currentTwin.conditionA || currentTwin.leftEntity || 'Condition A'}
                   </div>
-                  <div className="text-indigo-400 pl-3 border-l border-obsidian-700 leading-snug break-words">
-                    {currentTwin.conceptB || currentTwin.rightEntity || 'Concept B'}
+                  <div className="p-2.5 rounded-xl bg-purple-50 text-purple-900 border border-purple-200/60 leading-snug break-words">
+                    {currentTwin.conceptB || currentTwin.conditionB || currentTwin.rightEntity || 'Condition B'}
                   </div>
                 </div>
 
-                {/* Single Discriminator if present */}
-                {currentTwin.discriminator && (
-                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
-                    <span className="font-bold text-amber-400">⚡ Discriminator: </span>
-                    <span>{currentTwin.discriminator}</span>
+                {/* Discriminator if present */}
+                {(currentTwin.discriminator || currentTwin.differentiator) && (
+                  <div className="p-3 rounded-xl bg-amber-50/80 border border-amber-200/60 text-xs text-amber-900 leading-relaxed space-y-0.5">
+                    <span className="font-bold text-amber-800 flex items-center gap-1">
+                      <Zap className="w-3 h-3 text-amber-600" />
+                      Key Discriminator:
+                    </span>
+                    <p className="font-medium text-slate-800">
+                      {currentTwin.discriminator || currentTwin.differentiator}
+                    </p>
                   </div>
                 )}
 
-                {/* Comparison Rows */}
+                {/* Key Distinction Explanation */}
+                {currentTwin.keyDistinction && (
+                  <div className="p-3 rounded-xl bg-slate-50/80 border border-slate-200/60 text-xs text-slate-700 leading-relaxed">
+                    <span className="font-bold text-slate-900">Clinical Distinction: </span>
+                    <span>{currentTwin.keyDistinction}</span>
+                  </div>
+                )}
+
+                {/* Comparison Rows if present */}
                 {currentTwin.rows && (
-                  <div className="divide-y divide-obsidian-700/60">
+                  <div className="divide-y divide-slate-100">
                     {currentTwin.rows.map((row, rIdx) => (
-                      <div key={rIdx} className="py-2.5 first:pt-1 last:pb-0 space-y-1.5">
-                        <span className="text-[11px] font-bold text-cliniq-pharm block">
+                      <div key={rIdx} className="py-2.5 first:pt-1 last:pb-0 space-y-1">
+                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">
                           {row.parameter}
                         </span>
-                        <div className="grid grid-cols-2 gap-3 text-xs leading-relaxed">
-                          <div className="text-obsidian-200 font-medium pr-1 break-words">
+                        <div className="grid grid-cols-2 gap-2 text-xs leading-relaxed">
+                          <div className="text-slate-900 font-semibold pr-1 break-words">
                             {row.leftValue}
                           </div>
-                          <div className="text-obsidian-200 font-medium pl-3 border-l border-obsidian-700 break-words">
+                          <div className="text-slate-900 font-semibold pl-2 border-l border-slate-200 break-words">
                             {row.rightValue}
                           </div>
                         </div>
@@ -307,158 +329,128 @@ export default function WardCard({ topic }) {
 
       {/* 5. Pathognomonic Signs & Buzzwords */}
       {goldenAnchors?.pathognomonic && goldenAnchors.pathognomonic.length > 0 && (
-        <div className="rounded-2xl bg-obsidian-800 border border-obsidian-700 p-3.5 sm:p-4 shadow-xs space-y-2.5">
+        <div className="rounded-[24px] backdrop-blur-xl bg-white/80 border border-white/90 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)] p-4 space-y-2.5">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cliniq-psm shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-emerald-800">
                 Pathognomonic Findings & Buzzwords
               </h3>
-              <span className="text-[11px] text-obsidian-400">Signature histopath & clinical signs</span>
+              <span className="text-[11px] text-slate-500 font-medium">
+                Signature histopath & clinical signs
+              </span>
             </div>
           </div>
 
-          <div className="divide-y divide-obsidian-700/60 text-xs">
-            {goldenAnchors.pathognomonic.map((item, i) => (
-              <div
-                key={i}
-                className="py-2 first:pt-1 last:pb-0 text-obsidian-200 font-medium leading-relaxed break-words flex items-start gap-2"
-              >
-                <span className="text-cliniq-psm font-bold mt-0.5 shrink-0">•</span>
-                <span className="flex-1">{item}</span>
-              </div>
-            ))}
+          <div className="divide-y divide-slate-100 text-xs">
+            {goldenAnchors.pathognomonic.map((item, i) => {
+              const signName = typeof item === 'object' ? item.sign : item
+              const feature = typeof item === 'object' ? item.clinicalFeature : null
+              return (
+                <div
+                  key={i}
+                  className="py-2 first:pt-1 last:pb-0 text-slate-800 font-medium leading-relaxed break-words flex items-start gap-2"
+                >
+                  <span className="text-emerald-600 font-bold mt-0.5 shrink-0">•</span>
+                  <div className="flex-1">
+                    <span className="font-bold text-slate-900">{signName}</span>
+                    {feature && <p className="text-slate-500 text-[11.5px] mt-0.5">{feature}</p>}
+                  </div>
+                </div>
+              )
+            })}
           </div>
         </div>
       )}
 
       {/* 6. Diagnostic Triads */}
       {goldenAnchors?.triadOrBuzzwords && goldenAnchors.triadOrBuzzwords.length > 0 && (
-        <div className="rounded-2xl bg-obsidian-800 border border-obsidian-700 p-3.5 sm:p-4 shadow-xs space-y-2.5">
+        <div className="rounded-[24px] backdrop-blur-xl bg-white/80 border border-white/90 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)] p-4 space-y-2.5">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cliniq-pharm shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0" />
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-sky-400">
+              <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-sky-700">
                 Diagnostic Triads & Clinical Associations
               </h3>
-              <span className="text-[11px] text-obsidian-400">Classic triads tested in NEET PG</span>
+              <span className="text-[11px] text-slate-500 font-medium">
+                Classic triads tested in NEET PG
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 pt-0.5">
-            {goldenAnchors.triadOrBuzzwords.map((buzz, i) => (
-              <span
-                key={i}
-                className="text-xs px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-300 border border-sky-500/25 font-semibold break-words"
-              >
-                {buzz}
-              </span>
-            ))}
+          <div className="space-y-2 pt-1">
+            {goldenAnchors.triadOrBuzzwords.map((buzz, i) => {
+              const name = typeof buzz === 'object' ? buzz.name : buzz
+              const elements = typeof buzz === 'object' ? buzz.elements : null
+              return (
+                <div
+                  key={i}
+                  className="p-3 rounded-xl bg-sky-50/70 border border-sky-100 text-xs space-y-0.5"
+                >
+                  <span className="font-bold text-sky-900 block">{name}</span>
+                  {elements && <p className="text-slate-700 font-medium">{elements}</p>}
+                </div>
+              )
+            })}
           </div>
         </div>
       )}
 
       {/* 7. Clinical Pitfalls & Examiner Traps */}
       {trapsAndMnemonics && (
-        <div className="rounded-2xl bg-obsidian-800 border border-amber-500/30 p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div className="rounded-[24px] backdrop-blur-xl bg-amber-50/60 border border-amber-200/70 shadow-[0_4px_18px_-4px_rgba(217,119,6,0.06),inset_0_1px_1px_0_rgba(255,255,255,0.95)] p-4 space-y-3">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cliniq-trap shrink-0" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
             <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+              <h3 className="text-[11.5px] font-bold uppercase tracking-wider text-amber-900">
                 Clinical Traps & Mnemonics
               </h3>
-              <span className="text-[11px] text-obsidian-400">High-yield recall shortcuts & examiner traps</span>
+              <span className="text-[11px] text-amber-700 font-medium">
+                High-yield recall shortcuts & examiner traps
+              </span>
             </div>
           </div>
 
           {/* Mnemonics */}
-          {Array.isArray(trapsAndMnemonics) ? (
-            <div className="divide-y divide-obsidian-700/60">
-              {trapsAndMnemonics.map((item, idx) => (
-                <div key={idx} className="py-2.5 first:pt-0 last:pb-0 space-y-1.5 text-xs">
-                  {item.mnemonic && (
-                    <div className="font-mono text-xs font-bold text-amber-300 bg-obsidian-850 px-2.5 py-1 rounded-lg border border-amber-500/25 w-fit">
-                      {item.mnemonic}
-                    </div>
-                  )}
-                  {item.expansion && (
-                    <p className="text-white font-medium pl-1">{item.expansion}</p>
-                  )}
-                  {item.examTrap && (
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs leading-relaxed">
-                      <span className="font-bold text-amber-400">⚠️ Examiner Trap: </span>
-                      <span>{item.examTrap}</span>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {trapsAndMnemonics.examTraps && trapsAndMnemonics.examTraps.map((trap, idx) => (
-                <div key={idx} className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 leading-relaxed">
-                  <span className="font-bold text-amber-400">⚠️ Trap: </span>
-                  <span>{typeof trap === 'string' ? trap : trap.differentiator || trap.dontConfuse}</span>
-                </div>
-              ))}
-
-              {trapsAndMnemonics.mnemonics && trapsAndMnemonics.mnemonics.map((mne, idx) => (
-                <div key={idx} className="p-3 rounded-xl bg-obsidian-850 border border-obsidian-700 text-xs space-y-1">
-                  <div className="font-bold text-white">{mne.title}</div>
-                  <div className="font-mono text-xs font-bold text-cliniq-pharm bg-obsidian-800 px-2 py-1 rounded border border-obsidian-700 w-fit">
-                    {mne.expansion}
+          {trapsAndMnemonics.mnemonics && trapsAndMnemonics.mnemonics.length > 0 && (
+            <div className="space-y-2">
+              {trapsAndMnemonics.mnemonics.map((item, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-white/80 border border-amber-200/50 space-y-1 text-xs">
+                  <div className="font-mono text-xs font-bold text-amber-900 bg-amber-100/70 px-2 py-0.5 rounded border border-amber-300/40 w-fit">
+                    {item.text || item.mnemonic}
                   </div>
-                  {mne.note && <p className="text-[11px] text-obsidian-400">{mne.note}</p>}
+                  <p className="text-slate-800 font-medium pl-0.5">
+                    {item.explanation || item.expansion}
+                  </p>
                 </div>
               ))}
             </div>
           )}
-        </div>
-      )}
 
-      {/* 8. Visual Connection Points (Cross-Subject Synapse Hub) */}
-      {connectedTopics && connectedTopics.length > 0 && (
-        <div className="rounded-2xl bg-obsidian-800 border border-obsidian-700 p-3.5 sm:p-4 shadow-xs space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-cliniq-pharm shrink-0" />
-            <div>
-              <h3 className="text-xs font-bold uppercase tracking-wider text-sky-400">
-                Cross-Subject Synapse Hub
-              </h3>
-              <span className="text-[11px] text-obsidian-400">Integrated clinical connections across MBBS</span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2">
-            {connectedTopics.map((conn, idx) => {
-              const isObj = typeof conn === 'object' && conn !== null
-              const title = isObj ? conn.title || conn.topicSlug : conn
-              const subject = isObj ? conn.subjectCode : null
-              const hook = isObj ? conn.examHook || conn.connectionType : null
-
-              return (
-                <div
-                  key={idx}
-                  className="p-3 rounded-xl bg-obsidian-850 border border-obsidian-700 hover:border-cliniq-pharm/40 transition-colors space-y-1"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">{title}</span>
-                    {subject && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-obsidian-800 border border-obsidian-700 text-cliniq-pharm">
-                        {subject}
-                      </span>
-                    )}
+          {/* Exam Traps */}
+          {trapsAndMnemonics.examTraps && trapsAndMnemonics.examTraps.length > 0 && (
+            <div className="space-y-2">
+              {trapsAndMnemonics.examTraps.map((trap, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-white/80 border border-amber-200/50 text-xs space-y-1">
+                  <div className="font-bold text-amber-900 flex items-center gap-1.5">
+                    <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                    <span>⚠️ Exam Trap: {trap.trap || trap.examTrap}</span>
                   </div>
-                  {hook && (
-                    <p className="text-[11px] text-obsidian-300 flex items-center gap-1">
-                      <ArrowRight className="w-3 h-3 text-cliniq-pharm shrink-0" />
-                      <span>{hook}</span>
+                  {trap.reality && (
+                    <p className="text-slate-700 font-medium pl-5">
+                      <span className="font-bold text-slate-900">Reality: </span>
+                      {trap.reality}
+                    </p>
+                  )}
+                  {trap.tip && (
+                    <p className="text-emerald-700 font-semibold pl-5 text-[11.5px]">
+                      ✓ {trap.tip}
                     </p>
                   )}
                 </div>
-              )
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>
