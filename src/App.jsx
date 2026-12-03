@@ -16,6 +16,11 @@ import { useAuth } from './context/AuthContext'
 export default function App() {
   const { user, isAuthenticated, isLoading } = useAuth()
   const [activeTab, setActiveTab] = useState(() => {
+    const searchParams = new URLSearchParams(window.location.search)
+    const tabParam = searchParams.get('tab')
+    if (tabParam && ['explore', 'subjects', 'notebook', 'mcqs', 'mistakes', 'profile'].includes(tabParam)) {
+      return tabParam === 'mistakes' ? 'mcqs' : tabParam
+    }
     const path = window.location.pathname.replace(/^\//, '')
     if (path === 'subjects' || path === 'notebook' || path === 'mcqs' || path === 'mistakes' || path === 'profile') {
       return path === 'mistakes' ? 'mcqs' : path
@@ -23,17 +28,20 @@ export default function App() {
     return 'explore'
   })
   const [currentTopicSlug, setCurrentTopicSlug] = useState(() => {
+    const searchParams = new URLSearchParams(window.location.search)
+    const topicParam = searchParams.get('topic')
+    if (topicParam) return topicParam
     const match = window.location.pathname.match(/^\/topic\/(.+)/)
     return match ? match[1] : null
   })
   const [isSearchOpen, setIsSearchOpen] = useState(() => {
-    return window.location.pathname === '/search'
+    return window.location.pathname === '/search' || new URLSearchParams(window.location.search).get('search') === 'true'
   })
   const [mcqPracticeConfig, setMcqPracticeConfig] = useState({
     topicSlug: null,
     subjectSlug: null,
   })
-  const [isOnline, setIsOnline] = useState(navigator.onLine)
+  const [isOnline, setIsOnline] = useState(true)
   const [notebookCount, setNotebookCount] = useState(0)
   const [wrongCount, setWrongCount] = useState(0)
 
@@ -109,7 +117,13 @@ export default function App() {
       .catch(() => {})
   }
 
-  const [topicInitialLayer, setTopicInitialLayer] = useState('wardCard')
+  const [topicInitialLayer, setTopicInitialLayer] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const layer = new URLSearchParams(window.location.search).get('layer')
+      if (['wardCard', 'checklist', 'mcqDrill'].includes(layer)) return layer
+    }
+    return 'wardCard'
+  })
 
   const navigateToTopic = (slug, layer = 'wardCard') => {
     setIsSearchOpen(false)
@@ -172,12 +186,13 @@ export default function App() {
   // 1. Initial Session Verification Screen
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-obsidian-950 flex flex-col items-center justify-center p-4">
-        <div className="w-12 h-12 rounded-2xl bg-obsidian-800 border border-obsidian-700 flex items-center justify-center shadow-lg mb-4 animate-pulse">
-          <LogoIcon className="w-8 h-8" />
+      <div className="relative min-h-dvh flex flex-col items-center justify-center gap-4 p-4">
+        <div className="app-ground" aria-hidden="true" />
+        <div className="relative glass w-14 h-14 flex items-center justify-center">
+          <LogoIcon className="w-9 h-9" />
         </div>
-        <div className="w-5 h-5 border-2 border-obsidian-700 border-t-cliniq-pharm rounded-full animate-spin" />
-        <p className="text-xs font-semibold text-obsidian-400 mt-3">Restoring resident session...</p>
+        <div className="relative w-5 h-5 border-2 border-rule border-t-accent rounded-full animate-spin keep-motion" aria-hidden="true" />
+        <p className="relative text-sm text-muted" role="status">Restoring your session…</p>
       </div>
     )
   }
@@ -189,19 +204,26 @@ export default function App() {
 
   // 3. Authenticated App Experience
   return (
-    <div className="min-h-screen bg-obsidian-950 text-white flex flex-col items-center justify-start selection:bg-cliniq-pharm/30 selection:text-white font-sans">
-      {/* Mobile-First App Shell (Max 430px iPhone 16 Pro width) */}
-      <div className="w-full max-w-[430px] min-h-screen bg-obsidian-900 sm:border-x sm:border-obsidian-700/80 sm:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.8)] flex flex-col relative px-4 scroll-touch">
-        {/* Offline Pill Alert */}
+    <div className="relative min-h-dvh w-full text-ink">
+      {/* Fixed night ground with two still blooms: the glass reads against it */}
+      <div className="app-ground" aria-hidden="true" />
+
+      {/* Phone column: 440px max, centred; gutters grow on wider screens */}
+      <div className="relative z-base mx-auto w-full max-w-[var(--container)] min-w-0 min-h-dvh flex flex-col px-[var(--gutter)] pt-safe">
+        {/* Offline notice: fixed above the dock, takes no layout space */}
         {!isOnline && (
-          <div className="sticky top-2 z-50 py-1.5 px-3.5 bg-obsidian-800 text-white rounded-full text-xs font-medium flex items-center justify-center gap-2 shadow-float mx-auto w-fit animate-fade-in border border-amber-500/30">
-            <WifiOff className="w-3.5 h-3.5 text-cliniq-trap" />
-            <span>Offline mode · Cached clinical cards available</span>
+          <div
+            role="status"
+            className="fixed left-1/2 -translate-x-1/2 z-toast glass-chrome rounded-full px-3 py-1.5 text-xs text-ink-2 flex items-center gap-1.5 pointer-events-none"
+            style={{ bottom: 'calc(var(--dock-h) + var(--sab) + 20px)' }}
+          >
+            <WifiOff className="w-3.5 h-3.5 text-warn" aria-hidden="true" />
+            <span>Offline: showing saved topics</span>
           </div>
         )}
 
         {/* Main Content Area */}
-        <main className="flex-1 w-full">
+        <main className={`flex-1 w-full min-w-0 ${!currentTopicSlug && !isSearchOpen ? 'pb-dock' : 'pb-24'}`}>
           {isSearchOpen ? (
             <SearchScreen
               onClose={handleCloseSearch}
@@ -218,10 +240,20 @@ export default function App() {
             <ExploreScreen
               onSelectTopic={navigateToTopic}
               onOpenSearch={handleOpenSearch}
+              onViewAllSubjects={() => {
+                setActiveTab('subjects')
+                window.history.pushState({ tab: 'subjects' }, '', '/subjects')
+              }}
+              savedCount={notebookCount}
+              onOpenTab={handleTabChange}
             />
           ) : activeTab === 'subjects' ? (
             <SubjectsScreen
               onSelectTopic={navigateToTopic}
+              onBack={() => {
+                setActiveTab('explore')
+                window.history.pushState({ tab: 'explore' }, '', '/')
+              }}
             />
           ) : activeTab === 'mcqs' || activeTab === 'mistakes' ? (
             <McqPracticeScreen

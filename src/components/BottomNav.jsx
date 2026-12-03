@@ -4,83 +4,72 @@ import { cn } from '../utils/cn'
 
 export default function BottomNav({ activeTab, setActiveTab, wrongCount = 0, notebookCount = 0 }) {
   const tabs = [
-    {
-      id: 'explore',
-      label: 'Home',
-      icon: Home,
-      badge: null,
-    },
-    {
-      id: 'subjects',
-      label: 'Subjects',
-      icon: Layers,
-      badge: null,
-    },
-    {
-      id: 'mcqs',
-      label: 'MCQs',
-      icon: Target,
-      badge: wrongCount > 0 ? wrongCount : null,
-    },
-    {
-      id: 'notebook',
-      label: 'Saved',
-      icon: Bookmark,
-      badge: notebookCount > 0 ? notebookCount : null,
-    },
-    {
-      id: 'profile',
-      label: 'Profile',
-      icon: User,
-      badge: null,
-    },
+    { id: 'explore', label: 'Home', icon: Home, badge: null, badgeLabel: '' },
+    { id: 'subjects', label: 'Subjects', icon: Layers, badge: null, badgeLabel: '' },
+    { id: 'mcqs', label: 'MCQs', icon: Target, badge: wrongCount > 0 ? wrongCount : null, badgeLabel: 'to review' },
+    { id: 'notebook', label: 'Saved', icon: Bookmark, badge: notebookCount > 0 ? notebookCount : null, badgeLabel: 'saved' },
+    { id: 'profile', label: 'Profile', icon: User, badge: null, badgeLabel: '' },
   ]
 
+  const activeIndex = Math.max(
+    0,
+    tabs.findIndex((t) => activeTab === t.id || (t.id === 'mcqs' && activeTab === 'mistakes'))
+  )
+
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
-      <div className="w-full max-w-[430px] mx-auto px-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-2 bg-obsidian-900/95 backdrop-blur-2xl border-t border-obsidian-700/80 shadow-[0_-8px_30px_rgba(0,0,0,0.6)] pointer-events-auto">
-        <nav className="flex items-center justify-between gap-1">
-          {tabs.map((tab) => {
-            const Icon = tab.icon
-            const isActive =
-              activeTab === tab.id ||
-              (tab.id === 'mcqs' && activeTab === 'mistakes')
+    <div
+      className="fixed inset-x-0 bottom-0 z-nav pointer-events-none flex justify-center px-[var(--gutter)]"
+      style={{ paddingBottom: 'calc(var(--sab) + 12px)' }}
+    >
+      <nav
+        aria-label="Main"
+        className="glass-chrome pointer-events-auto relative isolate w-full max-w-[calc(var(--container)-2*var(--gutter))] h-dock rounded-full p-1.5 grid grid-cols-5 items-stretch"
+        style={{ '--seg-n': tabs.length, '--seg-i': activeIndex }}
+      >
+        {/* One pill slides under the active tab: transform only, nothing reflows */}
+        <span
+          aria-hidden="true"
+          className="absolute top-1.5 bottom-1.5 left-1.5 rounded-full bg-accent-soft -z-10"
+          style={{
+            width: 'calc((100% - 12px) / var(--seg-n))',
+            transform: 'translateX(calc(100% * var(--seg-i)))',
+            transition: 'transform var(--dur-long) var(--ease-spring)',
+          }}
+        />
+        {tabs.map((tab) => {
+          const Icon = tab.icon
+          const isActive = activeTab === tab.id || (tab.id === 'mcqs' && activeTab === 'mistakes')
+          const badgeText = tab.badge > 99 ? '99+' : tab.badge
 
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  'relative flex-1 flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl transition-all duration-150 touch-manipulation active:scale-[0.96] cursor-pointer',
-                  isActive
-                    ? 'bg-[#181F30] text-white font-semibold shadow-xs border border-[#283550]'
-                    : 'text-zinc-400 hover:text-white hover:bg-[#141824] font-medium'
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              aria-current={isActive ? 'page' : undefined}
+              aria-label={tab.badge !== null ? `${tab.label}, ${tab.badge} ${tab.badgeLabel}` : tab.label}
+              className={cn(
+                'relative flex flex-col items-center justify-center gap-0.5 min-w-0 rounded-full cursor-pointer',
+                'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2',
+                isActive ? 'text-accent' : 'text-muted hover:text-ink-2'
+              )}
+            >
+              <span className="relative flex items-center justify-center w-6 h-6">
+                <Icon className={cn('w-[22px] h-[22px]', isActive ? 'stroke-[2.2]' : 'stroke-[1.8]')} aria-hidden="true" />
+                {tab.badge !== null && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-1.5 left-[14px] min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-accent-ink text-2xs font-medium tabular flex items-center justify-center ring-2 ring-paper-3"
+                  >
+                    {badgeText}
+                  </span>
                 )}
-              >
-                <div className="relative flex items-center justify-center">
-                  <Icon
-                    className={cn(
-                      'w-[18px] h-[18px] transition-transform duration-150',
-                      isActive ? 'stroke-[2.2] text-white' : 'stroke-[1.8] text-zinc-400'
-                    )}
-                  />
-                  {tab.badge !== null && (
-                    <span
-                      className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 text-[9px] font-bold rounded-full flex items-center justify-center shadow-xs bg-rose-500 text-white"
-                    >
-                      {tab.badge}
-                    </span>
-                  )}
-                </div>
-
-                <span className={cn('text-[10.5px] tracking-tight', isActive ? 'font-bold text-white' : 'font-medium text-zinc-400')}>
-                  {tab.label}
-                </span>
-              </button>
-            )
-          })}
-        </nav>
-      </div>
+              </span>
+              <span className={cn('text-2xs leading-none truncate max-w-full', isActive ? 'font-bold' : 'font-medium')}>{tab.label}</span>
+            </button>
+          )
+        })}
+      </nav>
     </div>
   )
 }

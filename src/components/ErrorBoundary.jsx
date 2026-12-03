@@ -27,23 +27,18 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-[50vh] flex flex-col items-center justify-center p-6 text-center animate-fade-in">
-          <div className="w-12 h-12 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] flex items-center justify-center mb-3 shadow-xs">
-            <AlertTriangle className="w-6 h-6 stroke-[2]" />
+        <div role="alert" className="min-h-[50vh] flex items-center justify-center p-[var(--gutter)] text-ink">
+          <div className="glass w-full max-w-[380px] p-5 flex flex-col items-start gap-3">
+            <span aria-hidden="true" className="w-10 h-10 rounded-input bg-error-soft text-error flex items-center justify-center">
+              <AlertTriangle className="w-5 h-5" />
+            </span>
+            <h2 className="text-lg">This section failed to load</h2>
+            <p className="text-sm text-ink-2">Your progress and saved cards are safe. Reload the section to try again.</p>
+            <button type="button" onClick={this.handleReset} className="btn btn-quiet">
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              Reload section
+            </button>
           </div>
-          <h2 className="text-base font-bold text-[#053F5C] mb-1">
-            Clinical Recall Recovery
-          </h2>
-          <p className="text-xs text-[#5C768D] max-w-sm mb-4 leading-relaxed">
-            A temporary display error occurred in this section. Your progress and bookmarks are safely saved.
-          </p>
-          <button
-            onClick={this.handleReset}
-            className="py-2 px-4 rounded-xl bg-[#053F5C] hover:bg-[#032B40] text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-[#9FE7F5]" />
-            <span>Reload Section</span>
-          </button>
         </div>
       )
     }

@@ -6,14 +6,73 @@ import {
   ChevronRight,
   TrendingUp,
   Clock,
+  Zap,
 } from 'lucide-react'
 import { apiService } from '../api/client'
-import { cn } from '../utils/cn'
+
+const DEFAULT_TRENDING_TOPICS = [
+  {
+    id: 'topic_pk_1',
+    title: 'Pharmacokinetics: Absorption, Distribution (Vd, Protein Binding)',
+    slug: 'pharmacokinetics-absorption-distribution',
+    subtopic: 'General Pharma',
+    subject: { code: 'PHARM' },
+    acronyms: ['Vd', 'pKa', 't1/2', 'AUC'],
+  },
+  {
+    id: 'topic_pk_2',
+    title: 'Biotransformation: CYP450 Inducers/Inhibitors, Phase I/II',
+    slug: 'biotransformation-cyp450-inducers-inhibitors',
+    subtopic: 'Metabolism',
+    subject: { code: 'PHARM' },
+    acronyms: ['CYP3A4', 'CYP2D6', 'UGT'],
+  },
+  {
+    id: 'topic_pk_3',
+    title: 'Elimination kinetics: Zero vs First order, Clearance & t1/2',
+    slug: 'elimination-kinetics-zero-vs-first-order',
+    subtopic: 'Kinetics',
+    subject: { code: 'PHARM' },
+    acronyms: ['CL', 'Ke', 'Css'],
+  },
+  {
+    id: 'topic_pk_4',
+    title: 'Loading/Maintenance dose, Bioavailability & Therapeutic Index',
+    slug: 'loading-maintenance-dose-bioavailability',
+    subtopic: 'Dosage',
+    subject: { code: 'PHARM' },
+    acronyms: ['LD', 'MD', 'TI', 'AUC'],
+  },
+  {
+    id: 'topic_pk_5',
+    title: 'Pharmacodynamics: Receptors, Dose-response & Agonists',
+    slug: 'pharmacodynamics-receptors-dose-response',
+    subtopic: 'Receptors',
+    subject: { code: 'PHARM' },
+    acronyms: ['EC50', 'Kd', 'ED50'],
+  },
+  {
+    id: 'topic_pk_6',
+    title: 'Drug Interactions & Pharmacogenomics (TPMT, VKORC1)',
+    slug: 'drug-interactions-pharmacogenomics',
+    subtopic: 'Genomics',
+    subject: { code: 'PHARM' },
+    acronyms: ['TPMT', 'VKORC1', 'CYP2C9'],
+  },
+  {
+    id: 'topic_pk_7',
+    title: 'ADRs, Pharmacovigilance & Drug Toxicity Types (Type A-F)',
+    slug: 'adrs-pharmacovigilance-toxicity',
+    subtopic: 'Toxicology',
+    subject: { code: 'PHARM' },
+    acronyms: ['ADR', 'PvPI', 'Naranjo'],
+  },
+]
 
 export default function SearchScreen({ onClose, onSelectTopic }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
-  const [trending, setTrending] = useState([])
+  const [trending, setTrending] = useState(DEFAULT_TRENDING_TOPICS)
   const [latencyMs, setLatencyMs] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
 
@@ -25,7 +84,7 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
     apiService
       .getTrending()
       .then((data) => {
-        if (mounted && data?.topics) {
+        if (mounted && data?.topics && data.topics.length > 0) {
           setTrending(data.topics)
         }
       })
@@ -101,199 +160,141 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
     if (inputRef.current) inputRef.current.focus()
   }
 
-  const getSubjectBadgeStyle = (code) => {
-    switch (code) {
-      case 'PHARM':
-        return 'text-sky-400 bg-sky-500/10 border-sky-500/25'
-      case 'PATH':
-        return 'text-indigo-400 bg-indigo-500/10 border-indigo-500/25'
-      case 'PSM':
-        return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'
-      default:
-        return 'text-sky-400 bg-sky-500/10 border-sky-500/25'
-    }
-  }
-
   return (
-    <div className="space-y-4 pb-28 animate-fade-in pt-1">
-      {/* Top Search Bar Row */}
-      <div className="sticky top-0 z-30 -mx-4 px-4 py-2.5 bg-obsidian-900/95 backdrop-blur-xl border-b border-obsidian-700/80 flex items-center gap-2.5">
-        <button
-          onClick={onClose}
-          className="w-9 h-9 rounded-xl bg-obsidian-800 border border-obsidian-700 shadow-xs flex items-center justify-center text-obsidian-300 hover:text-white hover:bg-obsidian-750 transition-all active:scale-95 shrink-0 cursor-pointer"
-          title="Back"
-        >
-          <ChevronLeft className="w-5 h-5 stroke-[2]" />
+    <div className="w-full min-w-0">
+      <header
+        className="sticky top-0 z-sticky -mx-[var(--gutter)] px-[var(--gutter)] flex items-center gap-2 glass-chrome border-x-0 border-t-0 rounded-none"
+        style={{ marginTop: 'calc(-1 * var(--sat))', paddingTop: 'var(--sat)', height: 'calc(var(--topbar-h) + var(--sat) + 8px)' }}
+      >
+        <button type="button" onClick={onClose} aria-label="Close search" className="btn btn-ghost btn-icon rounded-full -ml-3 shrink-0">
+          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
         </button>
-
-        {/* Input Field */}
-        <div className="relative flex-1 flex items-center">
-          <div className="absolute left-3.5 text-obsidian-400 pointer-events-none flex items-center">
-            <Search className="w-4 h-4 stroke-[2]" />
-          </div>
-
+        <div className="relative flex-1 min-w-0" role="search">
+          <label htmlFor="global-search" className="visually-hidden">
+            Search topics, drugs and conditions
+          </label>
+          <Search className="w-5 h-5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
+            id="global-search"
+            name="q"
             ref={inputRef}
-            type="text"
+            type="search"
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
             value={query}
             onChange={handleInputChange}
-            placeholder="Search 234 topics, DOCs, IOCs..."
-            className="w-full pl-10 pr-9 py-2 bg-obsidian-800 text-white placeholder-obsidian-500 text-xs sm:text-sm rounded-xl border border-obsidian-700 focus:border-cliniq-pharm focus:outline-none focus:ring-1 focus:ring-cliniq-pharm/20 transition-all shadow-xs"
+            placeholder="Topics, drugs, conditions"
+            className="field pl-11 pr-11 rounded-full"
             autoFocus
           />
-
-          <div className="absolute right-3 flex items-center gap-1.5">
-            {isLoading && (
-              <div className="w-3.5 h-3.5 border-2 border-obsidian-600 border-t-cliniq-pharm rounded-full animate-spin" />
-            )}
-
-            {query && !isLoading && (
-              <button
-                onClick={handleClear}
-                className="p-1 rounded-md text-obsidian-400 hover:text-white hover:bg-obsidian-700 transition-colors cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
+          {/* Spinner and clear share one fixed 44px slot, so the field never changes width */}
+          <span className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center">
+            {isLoading ? (
+              <span className="w-4 h-4 border-2 border-rule border-t-accent rounded-full animate-spin keep-motion" aria-hidden="true" />
+            ) : query ? (
+              <button type="button" onClick={handleClear} aria-label="Clear search" className="btn btn-ghost btn-icon rounded-full">
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
-            )}
-          </div>
+            ) : null}
+          </span>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content Area */}
-      {!query ? (
-        /* Empty Query State: High-Yield Trending */
-        <div className="space-y-4 pt-1 animate-fade-in">
-          {trending.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-1.5 px-0.5 text-xs font-semibold text-white">
-                <TrendingUp className="w-3.5 h-3.5 text-zinc-400" />
-                <span className="font-bold text-xs uppercase tracking-wider text-zinc-400">
-                  High-Yield Trending Topics
-                </span>
-              </div>
-
-              <div className="space-y-1.5">
-                {trending.map((topic) => (
-                  <button
-                    key={topic.id}
-                    onClick={() => onSelectTopic(topic.slug)}
-                    className="w-full p-3.5 rounded-xl bg-[#121622] hover:bg-[#161C2C] border border-[#20283C] hover:border-[#38435E] shadow-xs text-left flex items-center justify-between gap-3 group transition-all duration-150 active:scale-[0.99] cursor-pointer"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 mb-1 text-[11px]">
-                        <span
-                          className={cn(
-                            'font-bold px-1.5 py-0.5 rounded border font-mono text-[10px]',
-                            getSubjectBadgeStyle(topic.subject?.code)
-                          )}
-                        >
-                          {topic.subject?.code || 'TOPIC'}
-                        </span>
-                        {topic.subtopic && (
-                          <span className="text-obsidian-400 truncate">
-                            {topic.subtopic}
-                          </span>
-                        )}
-                        <span className="text-obsidian-600">·</span>
-                        <span className="text-obsidian-400 flex items-center gap-1 font-normal text-[11px]">
-                          <Clock className="w-3 h-3 text-obsidian-500" />
-                          3-Min Capsule
-                        </span>
-                      </div>
-
-                      <h3 className="text-xs sm:text-[13.5px] font-semibold text-white group-hover:text-blue-300 transition-colors line-clamp-1 leading-snug">
-                        {topic.title}
-                      </h3>
-                    </div>
-
-                    <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 transition-colors shrink-0" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Quick Search Tip */}
-          <div className="p-3.5 rounded-2xl bg-[#121622] border border-[#222A3C] space-y-1 text-xs">
-            <h4 className="font-semibold text-white text-xs">
-              ⚡ Instant Global Search
-            </h4>
-            <p className="text-zinc-400 leading-relaxed text-[11px]">
-              Query across drug aliases (e.g. <em>Rifampicin</em>, <em>Dabigatran</em>), investigations (<em>CBNAAT</em>, <em>dTT</em>), or conditions (<em>Tuberculosis</em>, <em>Glaucoma</em>).
-            </p>
-          </div>
-        </div>
-      ) : (
-        /* Query Results State */
-        <div className="space-y-3 pt-1 animate-fade-in">
-          {/* Status line */}
-          <div className="flex items-center justify-between px-0.5 text-xs text-zinc-400">
-            <span>
-              {results.length} result{results.length !== 1 ? 's' : ''} for "{query}"
-            </span>
-            {latencyMs !== null && (
-              <span className="font-mono text-[11px] text-zinc-500">
-                {latencyMs}ms
-              </span>
+      <div className="pt-5 flex flex-col gap-5">
+        {!query ? (
+          <>
+            {trending.length > 0 && (
+              <section className="flex flex-col gap-3" aria-labelledby="search-trending-title">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 id="search-trending-title" className="inline-flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-accent" aria-hidden="true" />
+                    Trending topics
+                  </h2>
+                  <span className="text-sm text-muted tabular">{trending.length} topics</span>
+                </div>
+                <ul className="rows border-t border-rule">
+                  {trending.map((topic) => (
+                    <li key={topic.id}>
+                      <TopicRow topic={topic} onClick={() => onSelectTopic(topic.slug)} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
-          </div>
 
-          {/* Results List */}
-          {results.length > 0 ? (
-            <div className="space-y-1.5">
-              {results.map((topic) => (
-                <button
-                  key={topic.id}
-                  onClick={() => handleSelectTopic(topic)}
-                  className="w-full p-3.5 rounded-xl bg-[#121622] border border-[#222A3C] hover:border-[#343F5C] shadow-xs text-left flex items-center justify-between gap-3 group transition-all duration-150 active:scale-[0.99] cursor-pointer"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 mb-1 text-[11px]">
-                      <span
-                        className={cn(
-                          'font-bold px-1.5 py-0.5 rounded border font-mono text-[10px]',
-                          getSubjectBadgeStyle(topic.subject?.code)
-                        )}
-                      >
-                        {topic.subject?.code || 'TOPIC'}
-                      </span>
-                      {topic.subtopic && (
-                        <span className="text-zinc-400 truncate">
-                          {topic.subtopic}
-                        </span>
-                      )}
-                      <span className="text-zinc-600">·</span>
-                      <span className="text-zinc-400 flex items-center gap-1 font-normal text-[11px]">
-                        <Clock className="w-3 h-3 text-zinc-500" />
-                        3-Min Capsule
-                      </span>
-                    </div>
-
-                    <h3 className="text-xs sm:text-[13.5px] font-semibold text-white group-hover:text-blue-300 transition-colors line-clamp-1 leading-snug">
-                      {topic.title}
-                    </h3>
-
-                    {topic.acronyms && topic.acronyms.length > 0 && (
-                      <p className="text-[11px] font-mono text-zinc-400 truncate mt-1">
-                        {topic.acronyms.slice(0, 4).join('  ·  ')}
-                      </p>
-                    )}
-                  </div>
-
-                  <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-zinc-200 transition-colors shrink-0" />
-                </button>
-              ))}
-            </div>
-          ) : !isLoading ? (
-            <div className="py-16 text-center p-6 bg-obsidian-800 rounded-2xl border border-obsidian-700 space-y-1.5">
-              <p className="text-xs font-bold text-white">No results found for "{query}"</p>
-              <p className="text-[11px] text-obsidian-400 max-w-xs mx-auto leading-relaxed">
-                Try searching by drug name, acronym (e.g. ATT, DOAC), or symptom.
+            <section className="well flex flex-col gap-1.5">
+              <h2 className="text-sm inline-flex items-center gap-2">
+                <Zap className="w-4 h-4 text-accent" aria-hidden="true" />
+                Search everything at once
+              </h2>
+              <p className="text-sm text-ink-2">
+                Try a drug alias (Rifampicin, Dabigatran), an investigation (CBNAAT, dTT) or a condition (Tuberculosis, Glaucoma).
               </p>
+            </section>
+          </>
+        ) : (
+          <section className="flex flex-col gap-3" aria-labelledby="search-results-title" aria-busy={isLoading}>
+            <div className="flex items-baseline justify-between gap-3 min-h-[24px]">
+              <h2 id="search-results-title" className="text-sm font-body font-normal tracking-normal text-ink-2" aria-live="polite">
+                {isLoading && results.length === 0 ? (
+                  'Searching…'
+                ) : (
+                  <>
+                    <span className="text-ink tabular">{results.length}</span> result{results.length !== 1 ? 's' : ''} for “{query}”
+                  </>
+                )}
+              </h2>
+              {latencyMs !== null && <span className="text-xs text-muted tabular">{latencyMs} ms</span>}
             </div>
-          ) : null}
-        </div>
-      )}
+
+            {results.length > 0 ? (
+              <ul className="rows border-t border-rule">
+                {results.map((topic) => (
+                  <li key={topic.id}>
+                    <TopicRow topic={topic} showAcronyms onClick={() => handleSelectTopic(topic)} />
+                  </li>
+                ))}
+              </ul>
+            ) : isLoading ? (
+              <ul className="rows border-t border-rule" aria-hidden="true">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <li key={i} className="py-4 min-h-[72px] flex flex-col justify-center gap-2.5">
+                    <div className="skeleton h-3 w-28" />
+                    <div className="skeleton h-4 w-3/4" />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="py-6 border-t border-rule flex flex-col gap-2">
+                <p className="font-display font-bold text-base text-ink">Nothing matches “{query}”</p>
+                <p className="text-sm text-ink-2">Search by drug name, condition or acronym, for example ATT or DOAC.</p>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
     </div>
+  )
+}
+
+function TopicRow({ topic, onClick, showAcronyms = false }) {
+  return (
+    <button type="button" onClick={onClick} className="row">
+      <div className="min-w-0 flex-1 flex flex-col gap-1">
+        <p className="flex items-center gap-2 text-xs min-w-0">
+          <span className="text-muted shrink-0">{topic.subject?.code || 'Topic'}</span>
+          {topic.subtopic && <span className="text-accent truncate">{topic.subtopic}</span>}
+          <span className="inline-flex items-center gap-1 text-muted shrink-0">
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />3-min capsule
+          </span>
+        </p>
+        <h3 className="row-title text-base line-clamp-2">{topic.title}</h3>
+        {showAcronyms && topic.acronyms && topic.acronyms.length > 0 && (
+          <p className="text-xs text-muted truncate">{topic.acronyms.slice(0, 4).join(', ')}</p>
+        )}
+      </div>
+      <ChevronRight className="row-go w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+    </button>
   )
 }

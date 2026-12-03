@@ -1,14 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react'
-import {
-  CheckCircle2,
-  XCircle,
-  ArrowRight,
-  RotateCcw,
-  ChevronRight,
-  Target,
-} from 'lucide-react'
+import { Check, X, RotateCcw, ChevronRight } from 'lucide-react'
 import { apiService } from '../api/client'
 import { analyticsStore } from '../utils/analyticsStore'
+import { resolveFallbackQuestions } from '../data/fallbackTopics'
 import RuleOutDrawer from './RuleOutDrawer'
 import { cn } from '../utils/cn'
 
@@ -36,12 +30,19 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
     apiService
       .getTopicQuestions(topicSlug)
       .then((data) => {
-        if (mounted && data?.questions) {
+        if (mounted && data?.questions && data.questions.length > 0) {
           setQuestions(data.questions)
+        } else if (mounted) {
+          const fallbackQs = resolveFallbackQuestions(topicSlug)
+          setQuestions(fallbackQs)
         }
       })
       .catch((err) => {
-        console.error('Error fetching questions:', err)
+        console.warn('Network question fetch error, loading fallback MCQs:', err)
+        if (mounted) {
+          const fallbackQs = resolveFallbackQuestions(topicSlug)
+          setQuestions(fallbackQs)
+        }
       })
       .finally(() => {
         if (mounted) setIsLoading(false)
@@ -134,17 +135,26 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
 
   if (isLoading) {
     return (
-      <div className="py-20 text-center space-y-2.5">
-        <div className="w-5 h-5 border-2 border-obsidian-600 border-t-cliniq-pharm rounded-full animate-spin mx-auto" />
-        <p className="text-xs text-obsidian-400 font-medium">Loading 10 clinical vignette MCQs...</p>
+      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading questions">
+        <div className="skeleton h-5 w-40" />
+        <div className="skeleton h-6 w-full" />
+        <div className="glass p-5 flex flex-col gap-3">
+          <div className="skeleton h-4 w-full" />
+          <div className="skeleton h-4 w-5/6" />
+          <div className="skeleton h-4 w-2/3" />
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="skeleton h-[52px] w-full" />
+          ))}
+        </div>
       </div>
     )
   }
 
   if (!questions || questions.length === 0) {
     return (
-      <div className="py-16 text-center text-obsidian-400 space-y-2">
-        <p className="text-xs">No questions recorded for this topic yet.</p>
+      <div className="glass p-5 flex flex-col gap-2">
+        <p className="font-display font-bold text-base text-ink">No questions for this topic yet</p>
+        <p className="text-sm text-ink-2">Revise the 3-minute card for now. Questions appear here once they are published.</p>
       </div>
     )
   }
@@ -160,183 +170,167 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
   if (isCompleted) {
     const accuracy = Math.round((correctCount / questions.length) * 100)
     return (
-      <div className="p-6 rounded-2xl bg-obsidian-800 border border-obsidian-700 text-center space-y-5 shadow-xs my-2 animate-fade-in">
-        <div>
-          <span className="text-[10px] uppercase font-bold tracking-widest text-obsidian-400">
-            Session Performance
-          </span>
-          <h3 className="text-2xl font-bold text-white mt-1">
-            {correctCount} / {questions.length} Correct
-          </h3>
-          <p className="text-xs text-obsidian-400 mt-0.5">
-            Accuracy: <span className="text-cliniq-psm font-bold">{accuracy}%</span>
+      <section className="glass p-5 flex flex-col gap-5" aria-labelledby="drill-result">
+        <div className="flex flex-col gap-1">
+          <h2 id="drill-result" className="text-2xl tabular">
+            {correctCount} of {questions.length} correct
+          </h2>
+          <p className="text-sm text-ink-2">
+            Accuracy <span className="text-ink tabular">{accuracy}%</span>. Tap a question to see its rule-out.
           </p>
         </div>
 
-        <div className="grid grid-cols-5 gap-2 max-w-xs mx-auto py-1">
+        <ol className="grid grid-cols-5 gap-2">
           {questions.map((q, idx) => {
             const chosen = selectedAnswers[idx]
             const isQCorrect = chosen === q.correctIndex
+            const state = chosen === undefined ? 'skipped' : isQCorrect ? 'correct' : 'wrong'
             return (
-              <button
-                key={idx}
-                onClick={() => {
-                  setCurrentIndex(idx)
-                  setIsCompleted(false)
-                  setIsDrawerOpen(true)
-                }}
-                className={cn(
-                  'h-8 rounded-lg font-mono text-xs font-semibold border flex items-center justify-center transition-all cursor-pointer',
-                  chosen === undefined
-                    ? 'bg-obsidian-850 text-obsidian-400 border-obsidian-700'
-                    : isQCorrect
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                    : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-                )}
-              >
-                {idx + 1}
-              </button>
+              <li key={idx}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentIndex(idx)
+                    setIsCompleted(false)
+                    setIsDrawerOpen(true)
+                  }}
+                  aria-label={`Question ${idx + 1}, ${state}`}
+                  className={cn(
+                    'w-full h-11 rounded-input text-sm tabular flex items-center justify-center gap-1 cursor-pointer border',
+                    'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+                    state === 'skipped' && 'bg-paper text-muted border-transparent',
+                    state === 'correct' && 'bg-success-soft text-success border-success',
+                    state === 'wrong' && 'bg-error-soft text-error border-error'
+                  )}
+                >
+                  {state === 'correct' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {state === 'wrong' && <X className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {idx + 1}
+                </button>
+              </li>
             )
           })}
-        </div>
+        </ol>
 
-        <button
-          onClick={handleRestart}
-          className="w-full py-2.5 px-4 rounded-xl text-xs font-bold bg-cliniq-pharm hover:bg-sky-400 text-obsidian-950 flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
-          <span>Practice Drill Again</span>
+        <button type="button" onClick={handleRestart} className="btn btn-primary w-full">
+          <RotateCcw className="w-4 h-4" aria-hidden="true" />
+          Practise again
         </button>
-      </div>
+      </section>
     )
   }
 
   const optionLetters = ['A', 'B', 'C', 'D']
 
   return (
-    <div className="space-y-3.5 pb-4 animate-fade-in">
-      {/* Progress Header */}
-      <div className="flex items-center justify-between text-xs text-obsidian-400 px-0.5 font-medium">
-        <span className="font-semibold text-white">
-          Question {currentIndex + 1} of {questions.length}
-        </span>
-
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <p className="text-sm text-ink-2">
+          Question <span className="text-ink tabular">{currentIndex + 1}</span> of{' '}
+          <span className="tabular">{questions.length}</span>
+        </p>
         {currentQ.pyqTag && (
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 font-bold">
-            {currentQ.pyqTag}
-          </span>
+          <span className="text-xs text-warn px-2.5 py-1 rounded-full bg-warn-soft truncate max-w-[55%]">{currentQ.pyqTag}</span>
         )}
       </div>
 
-      {/* Segmented Progress Track */}
-      <div className="flex items-center gap-1">
+      {/* Progress track: each segment is a 24px-tall tap target around a 4px bar */}
+      <nav aria-label="Questions" className="flex items-center gap-1">
         {questions.map((_, i) => {
           const ans = selectedAnswers[i]
           const isDone = ans !== undefined
           const isQCorrect = isDone && ans === questions[i].correctIndex
           const isCurrent = i === currentIndex
-
           return (
             <button
               key={i}
+              type="button"
               onClick={() => setCurrentIndex(i)}
-              className={cn(
-                'h-1.5 flex-1 rounded-full transition-all duration-150 cursor-pointer',
-                isCurrent && 'ring-2 ring-cliniq-pharm/50',
-                !isDone && 'bg-obsidian-700',
-                isDone && isQCorrect && 'bg-cliniq-psm',
-                isDone && !isQCorrect && 'bg-cliniq-danger'
-              )}
-            />
+              aria-label={`Go to question ${i + 1}`}
+              aria-current={isCurrent ? 'step' : undefined}
+              className="group flex-1 h-6 flex items-center cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <span
+                className={cn(
+                  'block w-full rounded-full transition-colors duration-short ease-out',
+                  isCurrent ? 'h-1.5 bg-accent' : 'h-1',
+                  !isCurrent && !isDone && 'bg-rule',
+                  !isCurrent && isDone && isQCorrect && 'bg-success',
+                  !isCurrent && isDone && !isQCorrect && 'bg-error'
+                )}
+              />
+            </button>
           )
         })}
-      </div>
+      </nav>
 
-      {/* Question Card */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-obsidian-800 border border-obsidian-700 shadow-xs space-y-4">
-        {/* Question Stem */}
-        <p className="text-xs sm:text-sm font-semibold text-white leading-relaxed break-words">
-          {currentQ.question}
-        </p>
+      <section className="glass p-5 flex flex-col gap-4" aria-label={`Question ${currentIndex + 1}`}>
+        <p className="text-base text-ink leading-relaxed break-words">{currentQ.question}</p>
 
-        {/* 4 Options */}
-        <div className="space-y-2 pt-1">
+        <div className="rows border-y border-rule" role="group" aria-label="Options">
           {currentQ.options?.map((optionText, optIdx) => {
             const isChosen = currentSelected === optIdx
             const isCorrectOption = optIdx === currentQ.correctIndex
-
-            let optionStyle =
-              'bg-obsidian-850 hover:bg-obsidian-750 border-obsidian-700 text-obsidian-200'
-
-            if (hasAnsweredCurrent) {
-              if (isCorrectOption) {
-                optionStyle = 'bg-emerald-500/10 border-emerald-500 text-white font-semibold'
-              } else if (isChosen) {
-                optionStyle = 'bg-rose-500/10 border-rose-500 text-white font-semibold'
-              } else {
-                optionStyle = 'bg-obsidian-850/50 border-obsidian-700/60 text-obsidian-400 opacity-60'
-              }
-            }
+            const state = !hasAnsweredCurrent
+              ? 'open'
+              : isCorrectOption
+              ? 'correct'
+              : isChosen
+              ? 'wrong'
+              : 'dim'
 
             return (
               <button
                 key={optIdx}
+                type="button"
                 onClick={() => handleSelectOption(optIdx)}
+                aria-pressed={isChosen}
                 className={cn(
-                  'w-full p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all duration-150 active:scale-[0.99] touch-manipulation cursor-pointer',
-                  optionStyle
+                  'w-full min-h-[56px] py-3 text-left flex items-start gap-3 cursor-pointer rounded-none',
+                  'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:rounded-chip',
+                  state === 'open' && 'text-ink hover:text-accent',
+                  state === 'correct' && 'text-ink',
+                  state === 'wrong' && 'text-ink',
+                  state === 'dim' && 'text-muted'
                 )}
               >
                 <span
+                  aria-hidden="true"
                   className={cn(
-                    'w-5 h-5 rounded-md font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border',
-                    hasAnsweredCurrent && isCorrectOption
-                      ? 'bg-emerald-500 text-obsidian-950 border-emerald-500'
-                      : hasAnsweredCurrent && isChosen
-                      ? 'bg-rose-500 text-white border-rose-500'
-                      : 'bg-obsidian-750 text-obsidian-400 border-obsidian-600'
+                    'w-8 h-8 rounded-full text-sm font-medium flex items-center justify-center shrink-0 border',
+                    state === 'correct' ? 'bg-success border-success text-paper-3' : state === 'wrong' ? 'bg-error border-error text-paper-3' : 'bg-paper-3 border-rule text-ink-2'
                   )}
                 >
-                  {optionLetters[optIdx]}
+                  {state === 'correct' ? <Check className="w-4 h-4" /> : state === 'wrong' ? <X className="w-4 h-4" /> : optionLetters[optIdx]}
                 </span>
-
-                <span className="text-xs sm:text-sm font-medium leading-relaxed flex-1 min-w-0 break-words">
+                <span className="text-sm leading-relaxed flex-1 min-w-0 break-words pt-1">
+                  <span className="visually-hidden">Option {optionLetters[optIdx]}: </span>
                   {optionText}
+                  {state === 'correct' && <span className="visually-hidden"> (correct answer)</span>}
+                  {state === 'wrong' && <span className="visually-hidden"> (your answer, incorrect)</span>}
                 </span>
-
-                {hasAnsweredCurrent && isCorrectOption && (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                )}
-                {hasAnsweredCurrent && isChosen && !isCorrectOption && (
-                  <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-                )}
               </button>
             )
           })}
         </div>
 
-        {/* View Rule Out Drawer trigger */}
-        {hasAnsweredCurrent && (
-          <div className="pt-2 flex items-center justify-between gap-2 border-t border-obsidian-700">
-            <button
-              onClick={() => setIsDrawerOpen(true)}
-              className="text-xs font-medium text-zinc-400 hover:text-white cursor-pointer transition-colors"
-            >
-              View 4-Option Rule-Out &rarr;
-            </button>
+        {/* Action row is always rendered, so answering never shifts the layout */}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setIsDrawerOpen(true)}
+            disabled={!hasAnsweredCurrent}
+            className="btn btn-ghost -ml-3 text-accent disabled:text-muted"
+          >
+            See why each option fails
+          </button>
+          <button type="button" onClick={handleNextQuestion} disabled={!hasAnsweredCurrent} className="btn btn-primary">
+            {currentIndex < questions.length - 1 ? 'Next question' : 'Finish drill'}
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
 
-            <button
-              onClick={handleNextQuestion}
-              className="py-1.5 px-3.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold flex items-center gap-1 active:scale-95 transition-all shadow-xs cursor-pointer"
-            >
-              <span>{currentIndex < questions.length - 1 ? 'Next' : 'Finish'}</span>
-              <ChevronRight className="w-3.5 h-3.5 stroke-[2.2]" />
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* 4-Option Rule Out Drawer */}
       <RuleOutDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}

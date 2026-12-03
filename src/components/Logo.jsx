@@ -7,26 +7,28 @@ export function LogoIcon({ className = 'w-8 h-8', ...props }) {
       viewBox="0 0 100 100"
       fill="none"
       className={className}
+      aria-hidden={props['aria-label'] ? undefined : 'true'}
+      focusable="false"
       {...props}
     >
-      {/* Matte Titanium Container */}
+      {/* Premium Medical Cobalt Container */}
       <rect
         x="6"
         y="6"
         width="88"
         height="88"
         rx="24"
-        fill="#121622"
-        stroke="#232B40"
-        strokeWidth="2"
+        fill="#1D54B7"
+        stroke="#184596"
+        strokeWidth="1.5"
       />
       {/* Surgical Cross & Precision Pulse */}
       <path
         d="M50 24V76M24 50H76"
-        stroke="#2563EB"
+        stroke="#FFFFFF"
         strokeWidth="5"
         strokeLinecap="round"
-        strokeOpacity="0.4"
+        strokeOpacity="0.25"
       />
       {/* Medical EKG ECG Wave overlay */}
       <path
@@ -37,30 +39,7 @@ export function LogoIcon({ className = 'w-8 h-8', ...props }) {
         strokeLinejoin="round"
       />
       {/* Focused Vital Dot */}
-      <circle cx="74" cy="50" r="3" fill="#60A5FA" />
+      <circle cx="74" cy="50" r="3.5" fill="#93C5FD" />
     </svg>
   )
 }
-
-export function LogoFull({ className = 'h-8 w-auto', ...props }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <LogoIcon className="w-7 h-7 shrink-0" />
-      <div className="flex flex-col">
-        <div className="flex items-baseline gap-0.5">
-          <span className="text-[16px] font-extrabold font-sans tracking-tight text-white">
-            Clin
-          </span>
-          <span className="text-[16px] font-extrabold font-sans tracking-tight text-blue-400">
-            IQ
-          </span>
-        </div>
-        <span className="text-[8.5px] font-mono tracking-widest uppercase text-zinc-400 -mt-1 font-semibold">
-          MedRecall
-        </span>
-      </div>
-    </div>
-  )
-}
-
-export default LogoFull

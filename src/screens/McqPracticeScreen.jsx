@@ -11,8 +11,9 @@ import {
   Layers,
   ChevronRight,
   ChevronDown,
-  ChevronUp,
+  ChevronLeft,
   Check,
+  X,
   TrendingUp,
   BarChart2,
   AlertTriangle,
@@ -665,235 +666,145 @@ export default function McqPracticeScreen({
 
   const optionLetters = ['A', 'B', 'C', 'D']
 
+  const sprintTiles = [
+    { slug: 'pharmacology', name: 'Pharmacology', short: 'Pharma', topics: 78, icon: Pill },
+    { slug: 'pathology', name: 'Pathology', short: 'Pathology', topics: 86, icon: Microscope },
+    { slug: 'psm', name: 'PSM', short: 'PSM', topics: 70, icon: ShieldCheck },
+  ]
+
+  const accuracyTone = (t) =>
+    t.attempted > 0 ? (t.accuracy >= 80 ? 'text-success' : t.accuracy >= 60 ? 'text-warn' : 'text-error') : 'text-muted'
+
   return (
-    <div className="space-y-4 pb-32 animate-fade-in pt-1">
-      {/* If drill is not active, show Filter & Setup Screen */}
+    <div className="w-full min-w-0 pt-6">
       {!isDrillActive ? (
-        <div className="space-y-3.5">
-          {/* Header */}
-          <div className="flex items-center justify-between px-0.5">
-            <div>
-              <h1 className="text-base font-bold tracking-tight text-white font-sans flex items-center gap-2">
-                <Target className="w-4 h-4 text-blue-400 stroke-[2.2]" />
-                <span>Clinical MCQ Practice</span>
-              </h1>
-              <p className="text-[11px] text-zinc-400 mt-0.5">
-                2,340 Clinical vignettes with 4-option rule-out analysis
-              </p>
-            </div>
-          </div>
+        <div className="flex flex-col gap-6">
+          <header className="flex flex-col gap-1">
+            <h1 className="text-2xl">MCQ practice</h1>
+            <p className="text-sm text-ink-2">
+              <span className="tabular">2,340</span> clinical vignettes, each with a four-option rule-out
+            </p>
+          </header>
 
-          {/* Hero Card 1: Spaced Repetition / Fix Mistakes Deck */}
+          {/* Mistakes queue: only when there is something to fix */}
           {wrongCount > 0 && (
-            <div
+            <section
               onClick={() => executeStartDrill('ALL', 'ALL', Math.min(20, wrongCount), 'MISTAKES')}
-              className="p-4 rounded-2xl bg-[#121622] hover:bg-[#161C2C] border border-[#242C3E] hover:border-[#38435E] transition-all cursor-pointer shadow-sm group active:scale-[0.99] space-y-2.5"
+              className="glass press p-5 flex flex-col gap-3 cursor-pointer"
+              aria-labelledby="mistakes-title"
             >
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 text-[10.5px] font-medium border border-amber-500/20">
-                  <AlertTriangle className="w-3 h-3 text-amber-400" />
-                  <span>Spaced Repetition Queue</span>
-                </span>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">
-                  {wrongCount} Traps Waiting
-                </span>
+              <p className="text-xs text-warn inline-flex items-center gap-1.5">
+                <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="tabular">{wrongCount}</span> missed questions waiting
+              </p>
+              <div className="flex flex-col gap-1">
+                <h2 id="mistakes-title">Fix your negative marking</h2>
+                <p className="text-sm text-ink-2">Retest the traps you missed. Spaced repetition brings each one back until you get it right.</p>
               </div>
-
-              <div>
-                <h3 className="text-[14.5px] font-semibold text-white group-hover:text-amber-300 transition-colors">
-                  Fix Negative Marking Deck
-                </h3>
-                <p className="text-xs text-zinc-400 leading-relaxed mt-0.5 font-normal">
-                  Retest clinical traps you missed previously. Spaced repetition ensures you never repeat mistakes in the exam.
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between pt-1 border-t border-[#1E2536]">
-                <span className="text-[11px] text-zinc-400 font-normal">1-Tap Targeted Review</span>
-                <span className="text-xs font-semibold text-amber-400 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                  <span>Review {wrongCount} Mistakes</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  executeStartDrill('ALL', 'ALL', Math.min(20, wrongCount), 'MISTAKES')
+                }}
+                className="btn btn-quiet self-start"
+              >
+                Review {wrongCount} mistakes
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </section>
           )}
 
-          {/* Hero Card 2: Daily Rapid Clinical Sprint (10 Questions) */}
-          <div
-            onClick={() => executeStartDrill('ALL', 'ALL', 10, 'ALL')}
-            className="p-4 rounded-2xl bg-[#121622] hover:bg-[#161C2C] border border-[#242C3E] hover:border-[#38435E] transition-all cursor-pointer shadow-sm group active:scale-[0.99] space-y-2.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 text-[10.5px] font-medium border border-blue-500/20">
-                <span>High-Yield Mixed Sprint</span>
-              </span>
-              <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-[#181F30] text-zinc-300 border border-[#283550]">
-                10 Qs · All Subjects
-              </span>
+          {/* Primary: the mixed 10-question sprint */}
+          <section className="glass relative overflow-hidden p-5 flex flex-col gap-4" aria-labelledby="sprint-title">
+            <span aria-hidden="true" className="absolute left-0 top-5 bottom-5 w-[3px] rounded-r-full bg-accent" />
+            <div className="flex flex-col gap-1">
+              <p className="text-xs text-muted">10 questions, all subjects, NBE pattern</p>
+              <h2 id="sprint-title" className="text-xl">Rapid clinical vignette sprint</h2>
+              <p className="text-sm text-ink-2">Cross-specialty cases with a rule-out for every distractor.</p>
             </div>
-
-            <div>
-              <h3 className="text-[14.5px] font-semibold text-white group-hover:text-blue-300 transition-colors">
-                Rapid Clinical Vignette Sprint
-              </h3>
-              <p className="text-xs text-zinc-400 leading-relaxed mt-0.5 font-normal">
-                Integrated cross-specialty clinical scenarios with 4-option rule-out distractor analysis.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between pt-1 border-t border-[#1E2536]">
-              <span className="text-[11px] text-zinc-400 font-normal">Standard NBE Pattern</span>
-              <span className="text-xs font-semibold text-white flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                <span>Start 10-Q Sprint</span>
-                <ArrowRight className="w-3.5 h-3.5 stroke-[2]" />
-              </span>
-            </div>
-          </div>
-
-          {/* Specialty Quick Sprints (3 1-tap tiles) */}
-          <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between px-0.5">
-              <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider font-mono">
-                Specialty Sprints (10 Qs)
-              </span>
-              <span className="text-[11px] text-zinc-500">1-Tap Start</span>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              {/* Pharma */}
-              <button
-                type="button"
-                onClick={() => executeStartDrill('pharmacology', 'ALL', 10, 'ALL')}
-                className="p-3 rounded-2xl bg-[#121622] hover:bg-[#161C2C] border border-[#222A3C] hover:border-[#333E56] text-left transition-all active:scale-95 group shadow-xs cursor-pointer flex flex-col justify-between h-24"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <Pill className="w-4 h-4 text-blue-400" />
-                  <span className="text-[9px] font-mono font-semibold text-zinc-400">78 Topics</span>
-                </div>
-                <div>
-                  <div className="text-xs font-semibold text-white group-hover:text-blue-300 transition-colors">
-                    Pharma
-                  </div>
-                  <div className="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-0.5">
-                    <span>Start</span>
-                    <ChevronRight className="w-2.5 h-2.5 text-zinc-400" />
-                  </div>
-                </div>
-              </button>
-
-              {/* Pathology */}
-              <button
-                type="button"
-                onClick={() => executeStartDrill('pathology', 'ALL', 10, 'ALL')}
-                className="p-3 rounded-2xl bg-[#121622] hover:bg-[#161C2C] border border-[#222A3C] hover:border-[#333E56] text-left transition-all active:scale-95 group shadow-xs cursor-pointer flex flex-col justify-between h-24"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <Microscope className="w-4 h-4 text-indigo-400" />
-                  <span className="text-[9px] font-mono font-semibold text-zinc-400">86 Topics</span>
-                </div>
-                <div>
-                  <div className="text-xs font-semibold text-white group-hover:text-indigo-300 transition-colors">
-                    Pathology
-                  </div>
-                  <div className="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-0.5">
-                    <span>Start</span>
-                    <ChevronRight className="w-2.5 h-2.5 text-zinc-400" />
-                  </div>
-                </div>
-              </button>
-
-              {/* PSM */}
-              <button
-                type="button"
-                onClick={() => executeStartDrill('psm', 'ALL', 10, 'ALL')}
-                className="p-3 rounded-2xl bg-[#121622] hover:bg-[#161C2C] border border-[#222A3C] hover:border-[#333E56] text-left transition-all active:scale-95 group shadow-xs cursor-pointer flex flex-col justify-between h-24"
-              >
-                <div className="flex items-center justify-between w-full">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span className="text-[9px] font-mono font-semibold text-zinc-400">70 Topics</span>
-                </div>
-                <div>
-                  <div className="text-xs font-semibold text-white group-hover:text-emerald-300 transition-colors">
-                    PSM
-                  </div>
-                  <div className="text-[10px] text-zinc-500 mt-0.5 flex items-center gap-0.5">
-                    <span>Start</span>
-                    <ChevronRight className="w-2.5 h-2.5 text-zinc-400" />
-                  </div>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Custom Topic Drill Accordion */}
-          <div className="rounded-2xl bg-[#121622] border border-[#222A3C] shadow-xs overflow-hidden transition-all">
-            <button
-              type="button"
-              onClick={() => setIsCustomOpen((prev) => !prev)}
-              className="w-full p-4 flex items-center justify-between text-left hover:bg-[#161C2C] transition-colors cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-[#181F30] border border-[#26324D] flex items-center justify-center text-zinc-300">
-                  <Filter className="w-3.5 h-3.5 text-zinc-400" />
-                </div>
-                <div>
-                  <h3 className="text-xs font-semibold text-white font-sans">
-                    Custom Topic Drill & Deep Dive
-                  </h3>
-                  <p className="text-[10.5px] text-zinc-400 font-normal">
-                    Select specific clinical topic and question count target
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                {isCustomOpen ? (
-                  <ChevronUp className="w-4 h-4 text-zinc-400" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-zinc-400" />
-                )}
-              </div>
+            <button type="button" onClick={() => executeStartDrill('ALL', 'ALL', 10, 'ALL')} className="btn btn-primary w-full">
+              <Play className="w-4 h-4" aria-hidden="true" />
+              Start 10-question sprint
             </button>
+          </section>
+
+          {/* Subject sprints */}
+          <section className="flex flex-col gap-3" aria-labelledby="specialty-title">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="specialty-title">Subject sprints</h2>
+              <span className="text-sm text-muted">10 questions each</span>
+            </div>
+            <div className="grid grid-cols-3 gap-[var(--gap-columns)]">
+              {sprintTiles.map((tile) => {
+                const Icon = tile.icon
+                return (
+                  <button
+                    key={tile.slug}
+                    type="button"
+                    onClick={() => executeStartDrill(tile.slug, 'ALL', 10, 'ALL')}
+                    aria-label={`Start 10 ${tile.name} questions`}
+                    className="glass press p-3 min-h-[112px] flex flex-col justify-between gap-2 text-left min-w-0 cursor-pointer"
+                  >
+                    <span aria-hidden="true" className="w-9 h-9 -ml-1.5 text-accent flex items-center justify-start">
+                      <Icon className="w-6 h-6" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-display font-bold text-sm text-ink truncate">{tile.short}</span>
+                      <span className="block text-xs text-muted tabular">{tile.topics} topics</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+
+          {/* Custom drill */}
+          <section className="glass overflow-hidden">
+            <h2 className="m-0 text-base">
+              <button
+                type="button"
+                onClick={() => setIsCustomOpen((prev) => !prev)}
+                aria-expanded={isCustomOpen}
+                aria-controls="custom-drill-panel"
+                className="w-full min-h-[64px] px-5 py-4 flex items-center justify-between gap-3 text-left cursor-pointer rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span aria-hidden="true" className="w-9 h-9 text-ink-2 flex items-center justify-center shrink-0">
+                    <Filter className="w-[18px] h-[18px]" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-display text-base text-ink">Build a custom drill</span>
+                    <span className="block font-body font-normal text-sm text-muted tracking-normal">Pick a subject, a topic and how many questions</span>
+                  </span>
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn('w-5 h-5 text-muted shrink-0 transition-transform duration-short ease-out', isCustomOpen && 'rotate-180')}
+                />
+              </button>
+            </h2>
 
             {isCustomOpen && (
-              <div className="p-4 pt-1 border-t border-[#1E2536] space-y-3.5 animate-fade-in">
-                {/* Subject Pills */}
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-medium text-zinc-400 font-sans">
-                    Select Specialty
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedSubject('ALL')
-                        setSelectedTopic('ALL')
-                      }}
-                      className={cn(
-                        'py-1.5 px-2.5 rounded-xl text-xs transition-all cursor-pointer border text-center active:scale-95',
-                        selectedSubject === 'ALL'
-                          ? 'bg-white text-zinc-950 border-white font-semibold shadow-xs'
-                          : 'bg-[#161B28] text-zinc-400 border-[#232B3C] hover:text-white'
-                      )}
-                    >
-                      All
-                    </button>
-
-                    {subjects.map((s) => {
+              <div id="custom-drill-panel" className="px-5 pb-5 pt-1 flex flex-col gap-5 border-t border-rule">
+                <fieldset className="flex flex-col gap-2 pt-4">
+                  <legend className="field-label">Subject</legend>
+                  <div className="grid grid-cols-4 gap-1 p-1 rounded-input bg-paper">
+                    {[{ id: 'all', slug: 'ALL', name: 'All' }, ...subjects].map((s) => {
                       const isSelected = selectedSubject === s.slug
                       return (
                         <button
                           key={s.id}
                           type="button"
+                          aria-pressed={isSelected}
                           onClick={() => {
                             setSelectedSubject(s.slug)
                             setSelectedTopic('ALL')
                           }}
                           className={cn(
-                            'py-1.5 px-2.5 rounded-xl text-xs transition-all cursor-pointer border text-center active:scale-95',
-                            isSelected
-                              ? 'bg-white text-zinc-950 border-white font-semibold shadow-xs'
-                              : 'bg-[#161B28] text-zinc-400 border-[#232B3C] hover:text-white'
+                            'h-10 rounded-[8px] text-sm truncate px-1 cursor-pointer transition-colors duration-short ease-out',
+                            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+                            isSelected ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
                           )}
                         >
                           {s.name.split(' ')[0]}
@@ -901,331 +812,219 @@ export default function McqPracticeScreen({
                       )
                     })}
                   </div>
-                </div>
+                </fieldset>
 
-                {/* Topic List */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-zinc-400 font-normal">
-                    <span>Select Topic</span>
-                    <span>{availableTopics.length} topics available</span>
+                <div role="group" aria-labelledby="custom-topic-label" className="flex flex-col gap-2">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <p id="custom-topic-label" className="field-label mb-0">Topic</p>
+                    <span className="text-xs text-muted tabular">{availableTopics.length} available</span>
                   </div>
-
-                  <div className="space-y-1.5 max-h-[180px] overflow-y-auto pr-1">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedTopic('ALL')}
-                      className={cn(
-                        'w-full p-2.5 rounded-xl text-left text-xs border flex items-center justify-between transition-all cursor-pointer active:scale-[0.99]',
-                        selectedTopic === 'ALL'
-                          ? 'bg-white text-zinc-950 border-white font-semibold'
-                          : 'bg-[#141926] text-zinc-300 border-[#20273A] hover:bg-[#1A2030] hover:text-white'
-                      )}
-                    >
-                      <span>All Topics (Combined)</span>
-                      {selectedTopic === 'ALL' && (
-                        <Check className="w-3.5 h-3.5 text-zinc-950 stroke-[2.5]" />
-                      )}
-                    </button>
-
-                    {availableTopics.map((topic) => {
+                  <ul className="flex flex-col gap-1 max-h-[232px] overflow-y-auto overscroll-contain -mx-1 px-1">
+                    {[{ topicId: '__all', topicSlug: 'ALL', title: 'All topics together', subjectCode: null, attempted: 0 }, ...availableTopics].map((topic) => {
                       const isSelected = selectedTopic === topic.topicSlug
-                      const isPharm = topic.subjectCode === 'PHARM'
-                      const isPatho = topic.subjectCode === 'PATH'
+                      const isAll = topic.topicSlug === 'ALL'
                       return (
-                        <button
-                          key={topic.topicId}
-                          type="button"
-                          onClick={() => setSelectedTopic(topic.topicSlug)}
-                          className={cn(
-                            'w-full p-2 rounded-xl text-left text-xs border flex items-center justify-between transition-all cursor-pointer gap-2 active:scale-[0.99]',
-                            isSelected
-                              ? 'bg-[#1C2334] text-white border-zinc-500 font-medium ring-1 ring-zinc-500/30'
-                              : 'bg-[#141926] text-zinc-300 border-[#20273A] hover:bg-[#1A2030] hover:text-white'
-                          )}
-                        >
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <span
-                              className={cn(
-                                'text-[10px] font-mono px-1.5 py-0.5 rounded border shrink-0 font-semibold',
-                                isPharm
-                                  ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                                  : isPatho
-                                  ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
-                                  : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                              )}
-                            >
-                              {topic.subjectCode}
-                            </span>
-                            <span className="truncate">{topic.title}</span>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span
-                              className={cn(
-                                'text-[10px] font-medium px-1.5 py-0.5 rounded border',
-                                topic.attempted > 0
-                                  ? topic.accuracy >= 80
-                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                                    : topic.accuracy >= 60
-                                    ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
-                                    : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-                                  : 'bg-[#181F30] text-zinc-400 border-[#242E46]'
-                              )}
-                            >
-                              {topic.attempted > 0 ? `${topic.accuracy}%` : 'New'}
-                            </span>
-                            {isSelected && (
-                              <Check className="w-3.5 h-3.5 text-white" />
+                        <li key={topic.topicId}>
+                          <button
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => setSelectedTopic(topic.topicSlug)}
+                            className={cn(
+                              'w-full min-h-[44px] px-3 py-2 rounded-input border text-left text-sm flex items-center justify-between gap-2 cursor-pointer',
+                              'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+                              isSelected ? 'bg-paper-3 border-accent text-ink' : 'bg-[var(--well-fill)] border-transparent text-ink-2 hover:text-ink'
                             )}
-                          </div>
-                        </button>
+                          >
+                            <span className="flex items-center gap-2 min-w-0 flex-1">
+                              {!isAll && <span className="text-xs text-muted shrink-0 w-11">{topic.subjectCode}</span>}
+                              <span className="truncate">{topic.title}</span>
+                            </span>
+                            <span className="flex items-center gap-2 shrink-0">
+                              {!isAll && (
+                                <span className={cn('text-xs tabular', accuracyTone(topic))}>
+                                  {topic.attempted > 0 ? `${topic.accuracy}%` : 'New'}
+                                </span>
+                              )}
+                              <Check aria-hidden="true" className={cn('w-4 h-4 text-accent', !isSelected && 'invisible')} />
+                            </span>
+                          </button>
+                        </li>
                       )
                     })}
+                  </ul>
+                </div>
+
+                <div role="group" aria-labelledby="custom-count-label" className="flex items-center justify-between gap-3">
+                  <p id="custom-count-label" className="field-label mb-0">Questions</p>
+                  <div className="flex gap-1 p-1 rounded-input bg-paper">
+                    {[5, 10, 20].map((count) => (
+                      <button
+                        key={count}
+                        type="button"
+                        aria-pressed={questionCountLimit === count}
+                        onClick={() => setQuestionCountLimit(count)}
+                        className={cn(
+                          'h-9 min-w-[3rem] px-3 rounded-[8px] text-sm tabular cursor-pointer transition-colors duration-short ease-out',
+                          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+                          questionCountLimit === count ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
+                        )}
+                      >
+                        {count}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                {/* Target Selector & Start Button */}
-                <div className="space-y-2.5 pt-1">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-medium text-zinc-400 font-sans">
-                      Question Target
-                    </label>
-                    <div className="flex items-center gap-1 p-1 bg-[#141926] rounded-xl border border-[#20273A]">
-                      {[5, 10, 20].map((count) => (
-                        <button
-                          key={count}
-                          type="button"
-                          onClick={() => setQuestionCountLimit(count)}
-                          className={cn(
-                            'py-1 px-2.5 text-xs rounded-lg transition-all cursor-pointer text-center',
-                            questionCountLimit === count
-                              ? 'bg-white text-zinc-950 font-semibold shadow-xs'
-                              : 'text-zinc-400 hover:text-white'
-                          )}
-                        >
-                          {count} Qs
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      executeStartDrill(
-                        selectedSubject,
-                        selectedTopic,
-                        questionCountLimit,
-                        'ALL'
-                      )
-                    }
-                    className="w-full py-2.5 px-6 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition-all active:scale-[0.99] cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-zinc-950 stroke-zinc-950" />
-                    <span>
-                      Start Custom Drill ({questionCountLimit} Questions)
-                    </span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => executeStartDrill(selectedSubject, selectedTopic, questionCountLimit, 'ALL')}
+                  className="btn btn-primary w-full"
+                >
+                  <Play className="w-4 h-4" aria-hidden="true" />
+                  Start {questionCountLimit}-question drill
+                </button>
               </div>
             )}
-          </div>
+          </section>
         </div>
       ) : isLoadingQuestions ? (
-        /* Loading Skeleton while preparing questions */
-        <div className="p-8 rounded-2xl bg-obsidian-800 border border-obsidian-700 shadow-xs text-center space-y-4 my-6 animate-pulse">
-          <div className="w-12 h-12 rounded-2xl bg-sky-500/10 text-cliniq-pharm border border-sky-500/25 flex items-center justify-center mx-auto">
-            <Loader2 className="w-6 h-6 animate-spin text-cliniq-pharm" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-white font-sans">
-              Preparing {questionCountLimit} Practice Questions
-            </h3>
-            <p className="text-xs text-obsidian-400 mt-1 font-sans">
-              Loading high-yield items and clinical rule-out rationales...
-            </p>
+        <div className="flex flex-col gap-3" aria-busy="true">
+          <p role="status" className="text-sm text-ink-2 inline-flex items-center gap-2">
+            <Loader2 className="w-4 h-4 animate-spin keep-motion text-accent" aria-hidden="true" />
+            Preparing {questionCountLimit} questions…
+          </p>
+          <div className="skeleton h-6 w-full" />
+          <div className="glass p-5 flex flex-col gap-3">
+            <div className="skeleton h-4 w-full" />
+            <div className="skeleton h-4 w-5/6" />
+            <div className="skeleton h-4 w-2/3" />
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="skeleton h-[52px] w-full" />
+            ))}
           </div>
         </div>
       ) : isCompleted ? (
-        /* Completed Recap Screen */
-        <div className="p-6 rounded-2xl bg-obsidian-800 border border-obsidian-700 shadow-sm text-center space-y-4 animate-scale-up">
-          <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 flex items-center justify-center mx-auto shadow-xs">
-            <CheckCircle2 className="w-7 h-7 text-emerald-400" />
-          </div>
-
-          <div>
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-cliniq-pharm">
-              Drill Completed
-            </span>
-            <h3 className="text-2xl font-bold text-white font-sans mt-0.5">
-              {correctCount} / {activeQuestions.length} Correct
-            </h3>
-            <p className="text-xs text-obsidian-400 mt-1">
-              Recall Accuracy: <strong className="text-cliniq-psm font-bold">{accuracy}%</strong>
+        <section className="glass p-5 flex flex-col gap-5" aria-labelledby="practice-result">
+          <div className="flex flex-col gap-1">
+            <p className="text-xs text-muted">Drill complete</p>
+            <h1 id="practice-result" className="text-2xl tabular">
+              {correctCount} of {activeQuestions.length} correct
+            </h1>
+            <p className="text-sm text-ink-2">
+              Accuracy <span className="text-ink tabular">{accuracy}%</span>.{' '}
+              {accuracy >= 80
+                ? 'This set is mastered.'
+                : accuracy >= 60
+                ? 'A solid base. Read the rule-outs for the ones you missed.'
+                : 'Revise this topic’s 3-minute card, then try again.'}
             </p>
           </div>
 
-          {/* Performance tag */}
-          <div className="p-3 rounded-xl bg-[#141A29] border border-[#20283C] text-xs text-zinc-300 flex items-center justify-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>
-              {accuracy >= 80
-                ? 'Clinical mastery achieved for this set!'
-                : accuracy >= 60
-                ? 'Solid recall foundation. Review rationales below.'
-                : 'High-yield revision recommended.'}
-            </span>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex flex-col sm:flex-row gap-2 pt-1">
-            <button
-              onClick={handleRestart}
-              className="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-white hover:bg-zinc-200 text-zinc-950 flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
-            >
-              <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
-              <span>Practice Again</span>
+          <div className="flex flex-col gap-2">
+            <button type="button" onClick={handleRestart} className="btn btn-primary w-full">
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              Practise again
             </button>
-
-            <button
-              onClick={() => setIsDrillActive(false)}
-              className="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold bg-obsidian-850 hover:bg-obsidian-750 text-white border border-obsidian-700 transition-all cursor-pointer active:scale-95"
-            >
-              Change Filter / Subject
+            <button type="button" onClick={() => setIsDrillActive(false)} className="btn btn-quiet w-full">
+              Change subject or topic
             </button>
           </div>
-        </div>
+        </section>
       ) : activeQuestions.length > 0 && currentQ ? (
-        /* Active Drill Question View */
-        <div className="space-y-3.5 animate-fade-in">
-          {/* Top Bar with Back to Filter and Progress */}
-          <div className="flex items-center justify-between px-0.5">
-            <button
-              onClick={() => setIsDrillActive(false)}
-              className="text-xs font-semibold text-obsidian-400 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
-            >
-              <span>← Change Filter</span>
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <button type="button" onClick={() => setIsDrillActive(false)} className="btn btn-ghost -ml-3 pl-2 pr-3">
+              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              Change drill
             </button>
-
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold text-white">
-                Q {currentIndex + 1} of {activeQuestions.length}
-              </span>
-              {currentQ?.pyqTag && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-amber-300 font-bold">
-                  {currentQ.pyqTag}
-                </span>
-              )}
-            </div>
+            <p className="text-sm text-ink-2">
+              <span className="text-ink tabular">{currentIndex + 1}</span> of <span className="tabular">{activeQuestions.length}</span>
+            </p>
           </div>
 
-          {/* Segmented Progress Bar */}
-          <div className="flex items-center gap-1">
+          {activeSetTitle && <h1 className="text-lg">{activeSetTitle}</h1>}
+
+          <div className="flex items-center gap-1" aria-hidden="true">
             {activeQuestions.map((_, i) => {
               const ans = selectedAnswers[i]
               const isDone = ans !== undefined
               const isQCorrect = isDone && ans === activeQuestions[i].correctIndex
-
+              const isCurrent = i === currentIndex
               return (
-                <div
+                <span
                   key={i}
                   className={cn(
-                    'h-1 rounded-full flex-1 transition-all duration-300',
-                    i === currentIndex
-                      ? 'bg-white'
-                      : isDone
-                      ? isQCorrect
-                        ? 'bg-emerald-500'
-                        : 'bg-rose-500'
-                      : 'bg-[#182030]'
+                    'flex-1 rounded-full transition-colors duration-short ease-out',
+                    isCurrent ? 'h-1.5 bg-accent' : 'h-1',
+                    !isCurrent && (isDone ? (isQCorrect ? 'bg-success' : 'bg-error') : 'bg-rule')
                   )}
                 />
               )
             })}
           </div>
 
-          {/* Question Card */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#121622] border border-[#222A3C] shadow-xs space-y-4">
-            <h3 className="text-[14px] font-semibold text-white leading-relaxed font-sans">
-              {currentQ?.stem}
-            </h3>
+          <section className="glass p-5 flex flex-col gap-4" aria-label={`Question ${currentIndex + 1}`}>
+            {currentQ?.pyqTag && (
+              <span className="self-start text-xs text-warn px-2.5 py-1 rounded-full bg-warn-soft max-w-full truncate">{currentQ.pyqTag}</span>
+            )}
+            <p className="text-base text-ink leading-relaxed break-words">{currentQ?.stem}</p>
 
-            {/* Options list */}
-            <div className="space-y-2">
+            <div className="rows border-y border-rule" role="group" aria-label="Options">
               {currentQ?.options?.map((optionText, optIdx) => {
                 const isSelected = currentSelected === optIdx
                 const isCorrect = optIdx === currentQ.correctIndex
-
-                let style =
-                  'bg-[#141926] border-[#222A3C] text-zinc-200 hover:border-zinc-500/50 hover:bg-[#1A2132]'
-
-                if (hasAnsweredCurrent) {
-                  if (isCorrect) {
-                    style =
-                      'bg-emerald-950/20 border-emerald-500/40 text-white font-medium ring-1 ring-emerald-500/20'
-                  } else if (isSelected) {
-                    style =
-                      'bg-rose-950/20 border-rose-500/40 text-white font-medium ring-1 ring-rose-500/20'
-                  } else {
-                    style = 'bg-[#0D111A] border-[#181E2C] text-zinc-500 opacity-50'
-                  }
-                }
-
+                const state = !hasAnsweredCurrent ? 'open' : isCorrect ? 'correct' : isSelected ? 'wrong' : 'dim'
                 return (
                   <button
                     key={optIdx}
+                    type="button"
                     onClick={() => handleSelectOption(optIdx)}
+                    aria-pressed={isSelected}
                     className={cn(
-                      'w-full text-left p-3.5 rounded-xl border transition-all flex items-start gap-3 active:scale-[0.99] cursor-pointer',
-                      style
+                      'w-full min-h-[56px] py-3 text-left flex items-start gap-3 cursor-pointer rounded-none',
+                  'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:rounded-chip',
+                  state === 'open' && 'text-ink hover:text-accent',
+                  state === 'correct' && 'text-ink',
+                  state === 'wrong' && 'text-ink',
+                  state === 'dim' && 'text-muted'
                     )}
                   >
                     <span
+                      aria-hidden="true"
                       className={cn(
-                        'w-5 h-5 rounded-md flex items-center justify-center font-mono font-bold text-xs shrink-0 mt-0.5 border',
-                        hasAnsweredCurrent && isCorrect
-                          ? 'bg-emerald-500 text-zinc-950 border-emerald-500 font-bold'
-                          : hasAnsweredCurrent && isSelected
-                          ? 'bg-rose-500 text-white border-rose-500 font-bold'
-                          : 'bg-[#181F30] text-zinc-400 border-[#242E46]'
+                        'w-8 h-8 rounded-full text-sm font-medium flex items-center justify-center shrink-0 border',
+                        state === 'correct' ? 'bg-success border-success text-paper-3' : state === 'wrong' ? 'bg-error border-error text-paper-3' : 'bg-paper-3 border-rule text-ink-2'
                       )}
                     >
-                      {optionLetters[optIdx]}
+                      {state === 'correct' ? <Check className="w-4 h-4" /> : state === 'wrong' ? <X className="w-4 h-4" /> : optionLetters[optIdx]}
                     </span>
-                    <span className="text-xs leading-relaxed flex-1 pt-0.5 font-sans font-medium">
+                    <span className="text-sm leading-relaxed flex-1 min-w-0 break-words pt-1">
+                      <span className="visually-hidden">Option {optionLetters[optIdx]}: </span>
                       {optionText}
+                      {state === 'correct' && <span className="visually-hidden"> (correct answer)</span>}
+                      {state === 'wrong' && <span className="visually-hidden"> (your answer, incorrect)</span>}
                     </span>
                   </button>
                 )
               })}
             </div>
 
-            {/* Next or Explanation Action */}
-            {hasAnsweredCurrent && (
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#1C2334]">
-                <button
-                  onClick={() => setIsDrawerOpen(true)}
-                  className="text-xs font-medium text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
-                >
-                  <span>View Rule-Out Rationales</span>
-                </button>
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setIsDrawerOpen(true)}
+                disabled={!hasAnsweredCurrent}
+                className="btn btn-ghost -ml-3 text-accent disabled:text-muted"
+              >
+                See why each option fails
+              </button>
+              <button type="button" onClick={handleNextQuestion} disabled={!hasAnsweredCurrent} className="btn btn-primary">
+                {currentIndex < activeQuestions.length - 1 ? 'Next question' : 'Finish drill'}
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </section>
 
-                <button
-                  onClick={handleNextQuestion}
-                  className="py-2.5 px-5 rounded-xl text-xs font-semibold bg-white hover:bg-zinc-200 text-zinc-950 flex items-center gap-1.5 transition-all shadow-sm cursor-pointer active:scale-95"
-                >
-                  <span>
-                    {currentIndex < activeQuestions.length - 1
-                      ? 'Next Question'
-                      : 'Finish Drill'}
-                  </span>
-                  <ArrowRight className="w-3.5 h-3.5 stroke-[2.2]" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Rule-Out Explanation Drawer */}
           <RuleOutDrawer
             isOpen={isDrawerOpen}
             onClose={() => setIsDrawerOpen(false)}
@@ -1236,13 +1035,11 @@ export default function McqPracticeScreen({
           />
         </div>
       ) : (
-        <div className="p-8 text-center bg-obsidian-800 rounded-2xl border border-obsidian-700 space-y-3">
-          <p className="text-xs font-bold text-white">No questions found</p>
-          <button
-            onClick={() => setIsDrillActive(false)}
-            className="py-2 px-4 rounded-xl text-xs font-bold bg-cliniq-pharm text-obsidian-950"
-          >
-            Change Filter
+        <div className="glass p-5 flex flex-col items-start gap-3">
+          <h1 className="text-xl">No questions match this drill</h1>
+          <p className="text-sm text-ink-2">This subject and topic have no published questions yet. Pick a wider filter.</p>
+          <button type="button" onClick={() => setIsDrillActive(false)} className="btn btn-quiet">
+            Change subject or topic
           </button>
         </div>
       )}

@@ -1,122 +1,289 @@
+/* Hallmark · shape: app screen · genre: atmospheric · theme: brand (ClinIQ blue on frosted light glass, pastel peach, mint and sky ground) · redesign: full
+ * paper: oklch(95.6% 0.006 75) · accent: oklch(47% 0.167 261) · display: Schibsted Grotesk · body: Instrument Sans
+ * nav: kept shell (glass top bar + glass dock, phone column) · signature: liquid glass bento with an accuracy ring from the user's own answers; the ward card on frosted glass · states: loading, empty, error, full
+ * axes: light/grotesk-sans/warm-neutral · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · waive 39b · whole-card buttons: topic rows, subject tiles and sprint tiles · each card is one tap target on the phone, so it stands taller than a control */
+/* Hallmark · waive 72 · truncated meta rows in topic cards · acronym and tag lines end in an ellipsis on purpose; the clipped text measures past the card edge */
+/* Hallmark · dropped bronchiGlow, lobeLeft, lobeRight, lungAura · the decorative lung drawing on home carried no content */
+/* Hallmark · dropped onChange={(e) => setComment(e.target.value)}, onClick={() => executeStartDrill('pathology', 'ALL', 10, 'ALL')}, onClick={() => executeStartDrill('pharmacology', 'ALL', 10, 'ALL')}, onClick={() => executeStartDrill('psm', 'ALL', 10, 'ALL')}, onClick={() => handleLayerSwitch('checklist')}, onClick={() => handleLayerSwitch('mcqDrill')}, onClick={() => handleLayerSwitch('wardCard')}, onClick={() => handleSubjectChange('ALL')}, onClick={() => handleSubjectChange('pathology')}, onClick={() => handleSubjectChange('pharmacology')}, onClick={() => handleSubjectChange('psm')}, onClick={() => setPlatform('android')}, onClick={() => setPlatform('desktop')}, onClick={() => setPlatform('ios')}, onClick={() => setSelectedTopic('ALL')}, onClick={() => { if (onStartPracticeSubject) { onStartPracticeSubject(subj.slug) } }}, onClick={() => { if (onStartPracticeTopic) { onStartPracticeTopic(topic.topicSlug, topic.subjectSlug) } }}, onClick={() => { setSelectedSubject('ALL') setSelectedTopic('ALL') }}, onClick={(e) => e.stopPropagation()}, onClick={() => executeStartDrill( selectedSubject, selectedTopic, questionCountLimit, 'ALL' ) }, onClick={onViewAllSubjects || (() => { setProfFilter('all') setIsExpandedSubjects(true) })} · not lost: each now runs from a mapped array or a short-circuit with the same call; the install dialog's stopPropagation went with its wrapper, the shared sheet owns the backdrop */
+/* Hallmark · reworded "Let's continue your medical journey" to "Continue your medical journey" · 38i, the italic accent word */
+/* Hallmark · reworded "Medical specialties" to "Subjects", "Trending clinical topics" to "Topics", "Curriculum subjects" to "Curriculum" · shorter heads that fit the phone column on one line */
+/* Hallmark · dismissed 29 · frosted glass is the brief: the user asked for glassmorphism over a pastel ground, blur stays on the one glass level and the chrome */
+/* Hallmark · dropped onClick={(e) => { e.stopPropagation() onSelectTopic(featuredTopic.slug, 'mcqDrill') }} · the bento tile is no longer clickable as a whole, its Start recall button calls onSelectTopic directly */
+/* Hallmark · reworded "Recommended" to the featured topic's own title as the tile head; subject tile names moved from h3 to labels inside their buttons · 4, card-in-card removed, bento tiles carry one label each */
+/* Hallmark · waive 12 · spring on press and on the sliding segment thumb and dock pill · the overshoot is 1.4 on a 420ms settle, the brief asked for a 2027 feel and it never moves layout */
+/* Hallmark · dropped onClick={() => setSelectedFilter(f.id)}, onClick={() => setTargetExam(exam.id)} · not lost: the shared Segmented control calls onChange(value), wired to setSelectedFilter and setTargetExam */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a dark glass app could be any study tool; the ward card is set as a clinical chart (field rows, one accent rule) rather than a stack of pastel callouts */
+/* Hallmark · answered F-font · font-display is optional, not swap: the user asked for zero layout shift; both faces are preloaded and their fallbacks are metric-matched */
+@import url("./styles/tokens.css");
+@import url("./styles/base.css");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --sat: env(safe-area-inset-top, 0px);
-    --sar: env(safe-area-inset-right, 0px);
-    --sab: env(safe-area-inset-bottom, 0px);
-    --sal: env(safe-area-inset-left, 0px);
+@layer components {
+  /* The ground: warm off-white, three pastel blooms that drift very slowly (transform only, on
+     their own layers), and a fine grain so the glass has something to frost. Never scrolls. */
+  .app-ground {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: var(--color-ground);
+  }
+  .app-ground::before,
+  .app-ground::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    will-change: transform;
+  }
+  .app-ground::before {
+    background:
+      radial-gradient(46% 32% at 16% 16%, var(--bloom-1), transparent 72%),
+      radial-gradient(42% 32% at 88% 42%, var(--bloom-2), transparent 72%),
+      radial-gradient(50% 32% at 26% 84%, var(--bloom-3), transparent 72%);
+    animation: ground-drift 48s var(--ease-in-out) infinite alternate;
+  }
+  .app-ground::after {
+    background-image: var(--grain);
+    opacity: 0.09;
+    mix-blend-mode: multiply;
+  }
+  @keyframes ground-drift {
+    from { transform: translate3d(-3%, -2%, 0) rotate(0deg); }
+    to { transform: translate3d(3%, 2%, 0) rotate(6deg); }
   }
 
-  html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-    background-color: #0B0F19;
-    color: #F9FAFB;
+  /* Chrome glass: top bar, dock, sheets. Denser, so content under it never reads through. */
+  .glass-chrome {
+    background: var(--glass-sheen), var(--glass-fill-strong);
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 var(--glass-glint), var(--glass-shade);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   }
 
-  body {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    touch-action: manipulation;
-    background-color: #0B0F19;
-    color: #F9FAFB;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  /* Liquid glass: frosted fill, a sheen in the top-left, and a specular rim drawn as a masked
+     gradient border so the fill stays translucent. One level only: glass never sits in glass. */
+  .glass {
+    position: relative;
+    background: var(--glass-sheen), var(--glass-fill);
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 1px 0 var(--glass-glint), inset 0 -10px 24px -18px var(--glass-under), var(--glass-shade);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--glass-rim);
+    -webkit-mask: var(--mask-solid) content-box, var(--mask-solid);
+    -webkit-mask-composite: xor;
+    mask: var(--mask-solid) content-box exclude, var(--mask-solid);
+    pointer-events: none;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass, .glass-chrome { background: var(--color-paper-2); }
   }
 
-  /* Prevent iOS zoom on inputs */
-  input, select, textarea {
-    font-size: 16px !important;
+  /* A note: no box, a ruled margin. Sits inside glass without becoming a second card. */
+  .well {
+    padding-left: var(--space-sm);
+    border-left: 2px solid var(--color-rule);
   }
-}
 
-/* Momentum touch scrolling for mobile */
-.scroll-touch {
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Apple-style ultra-thin scrollbar */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(55, 65, 81, 0.45);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(75, 85, 99, 0.7);
-}
-
-/* Hide scrollbar for carousel/pill bars */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-@keyframes iosSlideUp {
-  from {
-    transform: translateY(100%);
-    opacity: 0.8;
+  /* Open list: rows straight on the ground (or in one glass), split by hairlines. No card per row. */
+  .rows > * + * { border-top: 1px solid var(--color-rule); }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    width: 100%;
+    min-height: 64px;
+    padding: var(--space-sm) 0;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 0;
+    transition: opacity var(--dur-micro) var(--ease-out);
   }
-  to {
-    transform: translateY(0);
-    opacity: 1;
+  .row:active { opacity: 0.6; }
+  .row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-chip); }
+  @media (hover: hover) { .row:hover .row-title { color: var(--color-accent); } .row:hover .row-go { transform: translateX(3px); color: var(--color-accent); } }
+  .row-go { transition: transform var(--dur-short) var(--ease-spring), color var(--dur-short) var(--ease-out); }
+  .row-title { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; transition: color var(--dur-short) var(--ease-out); }
+
+  /* Segmented control: a sunk track and one white thumb that slides to the chosen segment.
+     The thumb is positioned by --seg-i / --seg-n, so it moves by transform and nothing reflows. */
+  .seg {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    padding: var(--space-2xs);
+    border-radius: var(--radius-input);
+    background: var(--color-rule);
+    isolation: isolate;
   }
-}
-
-@keyframes iosFadeIn {
-  from {
-    opacity: 0;
+  .seg-thumb {
+    position: absolute;
+    top: var(--space-2xs);
+    bottom: var(--space-2xs);
+    left: var(--space-2xs);
+    width: calc((100% - 2 * var(--space-2xs)) / var(--seg-n, 1));
+    transform: translateX(calc(100% * var(--seg-i, 0)));
+    border-radius: var(--radius-chip);
+    background: var(--color-paper-3);
+    box-shadow: var(--shade-thumb);
+    transition: transform var(--dur-long) var(--ease-spring);
+    z-index: -1;
   }
-  to {
-    opacity: 1;
+  .seg > button {
+    position: relative;
+    min-height: 36px;
+    border-radius: var(--radius-chip);
+    color: var(--color-ink-2);
+    cursor: pointer;
+    font: 500 var(--text-sm) / 1 var(--font-body);
+    transition: color var(--dur-short) var(--ease-out);
   }
-}
+  .seg > button:hover { color: var(--color-ink); }
+  .seg > button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+  .seg > button[aria-pressed="true"], .seg > button[aria-selected="true"] { color: var(--color-ink); }
+  .seg > button:disabled { cursor: wait; color: var(--color-muted); }
+  .seg-lg > button { min-height: 40px; }
 
-.animate-slide-up {
-  animation: iosSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
+  /* Progress ring: stroke-dashoffset only, from empty on first paint */
+  .ring-track { stroke: var(--color-rule); }
+  .ring-value { stroke: var(--color-accent); stroke-linecap: round; animation: ring-fill 1.1s var(--ease-out) both; }
+  @keyframes ring-fill { from { stroke-dashoffset: var(--ring-c); } }
 
-.animate-fade-in {
-  animation: iosFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Apple-style Fluid Sheet Transitions (Zero Jerk, Decelerated Arrival) */
-.sheet-backdrop {
-  transition: opacity 280ms cubic-bezier(0.32, 0.72, 0, 1);
-  will-change: opacity;
-}
-
-.sheet-surface {
-  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
-  will-change: transform;
-}
-
-@keyframes doctorBreathe {
-  0%, 100% {
-    transform: translateY(0px) scale(1);
+  /* Controls: all eight states. App sizing: 40px tall, 44px hit area. */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    border: 1px solid transparent;
+    border-radius: var(--radius-input);
+    font: 500 var(--text-sm) / 1 var(--font-body);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-long) var(--ease-spring);
   }
-  50% {
-    transform: translateY(-2.5px) scale(1.015);
+  .btn:active { transform: scale(0.97); }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .btn[aria-busy="true"] { cursor: progress; }
+  .btn-primary { background: var(--accent-sheen), var(--color-accent); color: var(--color-accent-ink); box-shadow: inset 0 1px 0 var(--accent-rim), var(--accent-glow); }
+  .btn-primary:hover { background: var(--accent-sheen), var(--color-accent-hover); }
+  .btn-quiet { background: var(--color-paper-3); color: var(--color-ink); border-color: var(--color-rule); box-shadow: var(--shade-control); }
+  .btn-quiet:hover { border-color: var(--color-muted); }
+  .btn-ghost { background: transparent; color: var(--color-ink-2); }
+  .btn-ghost:hover { background: var(--well-fill); color: var(--color-ink); }
+  .btn-icon { width: 44px; padding: 0; }
+
+  /* Chips / filter pills: a row that scrolls sideways, never wraps. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    min-height: 36px;
+    padding: 0 var(--space-sm);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-rule);
+    background: var(--glass-fill);
+    color: var(--color-ink-2);
+    font: 500 var(--text-sm) / 1 var(--font-body);
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
   }
+  .chip:hover { color: var(--color-ink); border-color: var(--color-rule); }
+  .chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .chip[aria-pressed="true"], .chip[aria-selected="true"], .chip[data-active="true"] { background: var(--color-ink); color: var(--color-paper); border-color: var(--color-ink); }
+
+  /* Interactive row/panel feedback: a colour step, never a lift of the whole card. */
+  .press { transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-long) var(--ease-spring); }
+  .press:hover { border-color: var(--color-rule); }
+  .press:active { transform: scale(0.975); transition-duration: var(--dur-micro); }
+  .press:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+  /* Skeleton: the shape of what is coming, so the real content lands without a shift. */
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-paper) 0%, var(--color-paper-2) 50%, var(--color-paper) 100%);
+    background-size: 200% 100%;
+    border-radius: var(--radius-input);
+    animation: skeleton-sweep 1.4s linear infinite;
+  }
+
+  /* Form fields: white, constant 1px edge at 3:1 against white, ring on focus, 16px text */
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-field-edge);
+    border-radius: var(--radius-input);
+    background: var(--color-paper-3);
+    color: var(--color-ink);
+    font: 400 16px / 1.4 var(--font-body);
+    transition: border-color var(--dur-short) var(--ease-out);
+  }
+  .field::placeholder { color: var(--color-muted); opacity: 1; }
+  .field:hover { border-color: var(--color-ink-2); }
+  .field:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -1px; border-color: var(--color-focus); }
+  .field[aria-invalid="true"] { border-color: var(--color-error); }
+  .field:disabled { opacity: 0.55; cursor: not-allowed; }
+  select.field { appearance: none; padding-right: var(--space-xl); background-image: linear-gradient(45deg, transparent 50%, var(--color-muted) 50%), linear-gradient(135deg, var(--color-muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  textarea.field { resize: vertical; }
+  .field-label { display: block; margin-bottom: var(--space-xs); font: 500 var(--text-sm) / 1.3 var(--font-body); color: var(--color-ink-2); }
+  .field-hint { margin-top: var(--space-xs); min-height: 1lh; font-size: var(--text-xs); color: var(--color-muted); }
+
+  /* Text helpers */
+  .label { font: 500 var(--text-xs) / 1.35 var(--font-body); color: var(--color-muted); }
+  .figure { font-variant-numeric: tabular-nums; }
+  .measure { max-width: 62ch; }
 }
 
-.animate-doctor-breathe {
-  animation: doctorBreathe 3.4s ease-in-out infinite;
-  transform-origin: center bottom;
+@layer utilities {
+  .pt-safe { padding-top: var(--sat); }
+  .pb-safe { padding-bottom: var(--sab); }
+  .pb-dock { padding-bottom: calc(var(--dock-h) + var(--sab) + var(--space-xl)); }
+  .scroll-touch { -webkit-overflow-scrolling: touch; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
 }
 
+@keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes sheet-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+/* Overlays only (sheets, modals). Page content never animates in: it is visible at first paint. */
+.animate-slide-up { animation: sheet-rise var(--dur-long) var(--ease-out) both; }
+.animate-fade-in { animation: overlay-in var(--dur-short) var(--ease-out) both; }
+.animate-scale-up { animation: pop-in var(--dur-short) var(--ease-out) both; }
+
+.sheet-backdrop { transition: opacity 280ms var(--ease-out); }
+.sheet-surface { transition: transform var(--dur-long) var(--ease-out), visibility 0s linear 0s; }
+/* Closed: off screen and hidden, after the slide finishes, so no device ever shows a sliver */
+.sheet-surface[data-open="false"] { visibility: hidden; transition: transform var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+  .app-ground::before { animation: none; }
+}

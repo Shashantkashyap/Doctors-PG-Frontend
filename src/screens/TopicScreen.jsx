@@ -15,12 +15,13 @@ import WardCard from '../components/WardCard'
 import Checklist from '../components/Checklist'
 import McqDrill from '../components/McqDrill'
 import FlagErrorDrawer from '../components/FlagErrorDrawer'
-import AnimatedDoctorGuide from '../components/AnimatedDoctorGuide'
 import GuidelinesSheet from '../components/GuidelinesSheet'
 import ErrorBoundary from '../components/ErrorBoundary'
 import { apiService } from '../api/client'
 import { resolveTopicGuidelines } from '../utils/guidelinesResolver'
+import { resolveFallbackTopic } from '../data/fallbackTopics'
 import { cn } from '../utils/cn'
+import Segmented from '../components/Segmented'
 
 export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialLayer = 'wardCard' }) {
   const [activeLayer, setActiveLayer] = useState(() => {
@@ -43,7 +44,12 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
   const [isPinned, setIsPinned] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isFlagDrawerOpen, setIsFlagDrawerOpen] = useState(false)
-  const [isGuidelinesSheetOpen, setIsGuidelinesSheetOpen] = useState(false)
+  const [isGuidelinesSheetOpen, setIsGuidelinesSheetOpen] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('sheet') === 'guidelines'
+    }
+    return false
+  })
   const [toastMessage, setToastMessage] = useState('')
 
   useEffect(() => {
@@ -56,10 +62,17 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
         if (mounted && data?.topic) {
           setTopic(data.topic)
           setIsPinned(Boolean(data.userState?.isPinnedInNotebook))
+        } else if (mounted) {
+          const fallback = resolveFallbackTopic(topicSlug)
+          if (fallback) setTopic(fallback)
         }
       })
       .catch((err) => {
-        console.error('Topic fetch error:', err)
+        console.warn('Network fetch error, using offline fallback topic:', err)
+        if (mounted) {
+          const fallback = resolveFallbackTopic(topicSlug)
+          if (fallback) setTopic(fallback)
+        }
       })
       .finally(() => {
         if (mounted) setIsLoading(false)
@@ -96,23 +109,40 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
 
   if (isLoading) {
     return (
-      <div className="py-28 text-center space-y-2.5">
-        <div className="w-5 h-5 border-2 border-obsidian-600 border-t-cliniq-pharm rounded-full animate-spin mx-auto" />
-        <p className="text-xs text-obsidian-400 font-medium">Loading clinical capsule...</p>
+      <div className="w-full min-w-0" aria-busy="true" aria-label="Loading topic">
+        <div className="-mx-[var(--gutter)] px-[var(--gutter)] pt-3 pb-3 flex flex-col gap-3">
+          <div className="flex items-center justify-between h-11">
+            <div className="skeleton h-9 w-28 rounded-full" />
+            <div className="flex gap-2">
+              <div className="skeleton h-9 w-9 rounded-full" />
+              <div className="skeleton h-9 w-9 rounded-full" />
+            </div>
+          </div>
+          <div className="skeleton h-6 w-2/3" />
+          <div className="skeleton h-11 w-full" />
+        </div>
+        <div className="flex flex-col gap-3 pt-3">
+          <div className="skeleton h-[84px] w-full rounded-card" />
+          <div className="skeleton h-[148px] w-full rounded-card" />
+          <div className="skeleton h-[148px] w-full rounded-card" />
+        </div>
       </div>
     )
   }
 
   if (!topic) {
     return (
-      <div className="py-16 text-center space-y-4">
-        <p className="text-sm font-semibold text-obsidian-300">Topic not found.</p>
-        <button
-          onClick={onBack}
-          className="px-4 py-2 bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-semibold rounded-xl shadow-sm transition-all cursor-pointer"
-        >
-          &larr; Return to Explore
-        </button>
+      <div className="pt-16">
+        <div className="glass p-6 flex flex-col items-start gap-3">
+          <h1 className="text-xl">Topic not found</h1>
+          <p className="text-sm text-ink-2">
+            This capsule is not on the server or saved on this phone. Go back and pick another topic.
+          </p>
+          <button type="button" onClick={onBack} className="btn btn-quiet">
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            Back to curriculum
+          </button>
+        </div>
       </div>
     )
   }
@@ -122,170 +152,138 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
-  // Subject theme styling
-  const subjectCode = topic.subject?.code || 'PHARM'
-  const subjectAccentClass =
-    subjectCode === 'PHARM'
-      ? 'bg-sky-500/10 text-sky-400 border-sky-500/25'
-      : subjectCode === 'PATH'
-      ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/25'
-      : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25'
+  const layers = [
+    { id: 'wardCard', label: '3-min rapid', icon: Zap },
+    { id: 'checklist', label: '10-min deep', icon: BookOpen },
+    { id: 'mcqDrill', label: '10 MCQs', icon: Target },
+  ]
 
-  // Tier 3 Guidelines & Controversy Alert data (guaranteed authoritative guidelines & exam controversy resolver)
+  // Tier 3 Guidelines & Controversy Alert data
   const guidelines = resolveTopicGuidelines(topic, topicSlug)
 
   return (
-    <div className="space-y-3.5 animate-fade-in relative pb-8">
-      {/* Toast Alert */}
+    <div className="relative w-full min-w-0">
+      {/* Toast: fixed, takes no layout space */}
       {toastMessage && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-obsidian-800 text-white border border-obsidian-600 text-xs font-semibold shadow-float flex items-center gap-2 animate-fade-in">
-          <CheckCircle2 className="w-4 h-4 text-cliniq-psm" />
+        <div
+          role="status"
+          className="fixed left-1/2 -translate-x-1/2 z-toast glass-chrome rounded-full px-4 py-2 text-sm text-ink flex items-center gap-2 animate-scale-up"
+          style={{ top: 'calc(var(--sat) + 12px)' }}
+        >
+          <CheckCircle2 className="w-4 h-4 text-success" aria-hidden="true" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Sticky Header */}
-      <header className="sticky top-0 z-30 bg-obsidian-900/95 backdrop-blur-xl border-b border-obsidian-700/80 -mx-4 px-4 pt-2 pb-2.5 space-y-2 shadow-xs transition-all">
-        {/* Top Action Row: Back Button & Actions */}
-        <div className="flex items-center justify-between">
-          <button
-            onClick={onBack}
-            className="flex items-center gap-1 py-1 px-2 -ml-1 rounded-xl text-xs font-semibold text-obsidian-300 hover:text-white hover:bg-obsidian-800 transition-all active:scale-95 cursor-pointer"
-          >
-            <ChevronLeft className="w-4 h-4 stroke-[2.2]" />
-            <span>Explore</span>
+      {/* Sticky glass header: back, actions, title and the three layers */}
+      <header
+        className="sticky top-0 z-sticky -mx-[var(--gutter)] px-[var(--gutter)] pb-3 flex flex-col gap-2 glass-chrome border-x-0 border-t-0 rounded-none"
+        style={{ marginTop: 'calc(-1 * var(--sat))', paddingTop: 'calc(var(--sat) + 8px)' }}
+      >
+        <div className="flex items-center justify-between gap-2 h-11">
+          <button type="button" onClick={onBack} className="btn btn-ghost -ml-3 pl-2 pr-3">
+            <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+            Curriculum
           </button>
 
-          <div className="flex items-center gap-1.5">
-            <span
-              className={cn(
-                'text-[10px] font-mono font-bold px-2 py-0.5 rounded-md uppercase tracking-wider border',
-                subjectAccentClass
-              )}
-            >
+          <div className="flex items-center gap-1 min-w-0">
+            <span className="text-xs text-ink-2 px-2.5 py-1 rounded-full bg-paper-3 truncate max-w-[9rem]">
               {topic.subject?.name || 'Medical'}
             </span>
-
             <button
+              type="button"
               onClick={handleTogglePin}
-              title={isPinned ? 'Remove from Notebook' : 'Save to Notebook'}
-              className={cn(
-                'w-8 h-8 rounded-xl border flex items-center justify-center transition-all active:scale-95 shadow-xs cursor-pointer',
-                isPinned
-                  ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                  : 'bg-obsidian-800 text-obsidian-400 border-obsidian-700 hover:text-white'
-              )}
+              aria-pressed={isPinned}
+              aria-label={isPinned ? 'Remove from notebook' : 'Save to notebook'}
+              className={cn('btn btn-ghost btn-icon rounded-full', isPinned && 'text-accent')}
             >
-              <Bookmark className={cn('w-3.5 h-3.5', isPinned && 'fill-amber-400 text-amber-400')} />
+              <Bookmark className={cn('w-5 h-5', isPinned && 'fill-current')} aria-hidden="true" />
             </button>
-
             <button
+              type="button"
               onClick={() => setIsFlagDrawerOpen(true)}
-              title="Flag Discrepancy"
-              className="w-8 h-8 rounded-xl bg-obsidian-800 border border-obsidian-700 shadow-xs flex items-center justify-center text-obsidian-400 hover:text-white transition-all active:scale-95 cursor-pointer"
+              aria-label="Report a mistake in this topic"
+              className="btn btn-ghost btn-icon rounded-full -mr-3"
             >
-              <Flag className="w-3.5 h-3.5 stroke-[1.8]" />
+              <Flag className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        {/* Topic Title */}
-        <div className="px-0.5">
-          <h1 className="text-base sm:text-lg font-bold font-sans text-white tracking-tight leading-snug line-clamp-1">
-            {topic.title}
-          </h1>
-        </div>
+        <h1 className="text-xl max-w-none line-clamp-2">{topic.title}</h1>
 
-        {/* 3-Mode Segmented Floating Toggle */}
-        <div className="grid grid-cols-3 gap-1 p-1 bg-obsidian-800/90 rounded-xl border border-obsidian-700/80">
-          <button
-            onClick={() => handleLayerSwitch('wardCard')}
-            className={cn(
-              'py-1.5 px-1 rounded-lg text-xs font-semibold transition-all duration-150 text-center touch-manipulation cursor-pointer flex items-center justify-center gap-1',
-              activeLayer === 'wardCard'
-                ? 'bg-obsidian-700 text-white shadow-xs font-bold border border-obsidian-600'
-                : 'text-obsidian-400 hover:text-white'
-            )}
-          >
-            <Zap className="w-3.5 h-3.5 text-cliniq-trap" />
-            <span>3-Min Rapid</span>
-          </button>
-
-          <button
-            onClick={() => handleLayerSwitch('checklist')}
-            className={cn(
-              'py-1.5 px-1 rounded-lg text-xs font-semibold transition-all duration-150 text-center touch-manipulation cursor-pointer flex items-center justify-center gap-1',
-              activeLayer === 'checklist'
-                ? 'bg-obsidian-700 text-white shadow-xs font-bold border border-obsidian-600'
-                : 'text-obsidian-400 hover:text-white'
-            )}
-          >
-            <BookOpen className="w-3.5 h-3.5 text-cliniq-pharm" />
-            <span>10-Min Deep</span>
-          </button>
-
-          <button
-            onClick={() => handleLayerSwitch('mcqDrill')}
-            className={cn(
-              'py-1.5 px-1 rounded-lg text-xs font-semibold transition-all duration-150 text-center touch-manipulation cursor-pointer flex items-center justify-center gap-1',
-              activeLayer === 'mcqDrill'
-                ? 'bg-obsidian-700 text-white shadow-xs font-bold border border-obsidian-600'
-                : 'text-obsidian-400 hover:text-white'
-            )}
-          >
-            <Target className="w-3.5 h-3.5 text-cliniq-psm" />
-            <span>10 MCQs</span>
-          </button>
-        </div>
+        <Segmented
+          tabs
+          size="lg"
+          label="Study mode"
+          value={activeLayer}
+          onChange={(id) => handleLayerSwitch(id)}
+          options={layers.map((layer) => ({ value: layer.id, label: layer.label, icon: layer.icon }))}
+        />
       </header>
 
-      {/* Active Layer View */}
-      <div className="pt-0.5">
+      <div className="flex flex-col gap-3 pt-4">
+        {/* Guidelines banner: opens the guidelines sheet */}
+        <button
+          type="button"
+          onClick={() => setIsGuidelinesSheetOpen(true)}
+          className="glass press w-full p-4 text-left flex items-center gap-3 cursor-pointer"
+        >
+          <span className="relative w-12 h-12 flex items-center justify-center shrink-0">
+            <img src="/modern_3d_doctor_chatbot.svg" alt="" width="40" height="40" className="w-10 h-10 object-contain" />
+          </span>
+          <span className="flex-1 min-w-0 flex flex-col gap-1">
+            <span className="flex items-center gap-1.5 flex-wrap text-xs">
+              <span className="text-accent">2024-25 guidelines</span>
+              {guidelines?.examControversyAlert && (
+                <span className="inline-flex items-center gap-1 text-warn">
+                  <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                  Controversy resolved
+                </span>
+              )}
+            </span>
+            <span className="font-display text-sm text-ink">
+              {guidelines?.program || 'Active National Health Protocol'}
+            </span>
+            <span className="text-xs text-muted line-clamp-1">Official NBE answer key protocol and WHO updates</span>
+          </span>
+          <span className="btn btn-quiet h-9 min-h-0 px-3 shrink-0" aria-hidden="true">View</span>
+        </button>
+
         <ErrorBoundary>
           {activeLayer === 'wardCard' && <WardCard topic={topic} />}
           {activeLayer === 'checklist' && <Checklist checklist={topic.completeChecklist} />}
           {activeLayer === 'mcqDrill' && (
-            <McqDrill
-              topic={topic}
-              topicSlug={topicSlug}
-              onAttemptDone={onAttemptDone}
-            />
+            <McqDrill topic={topic} topicSlug={topicSlug} onAttemptDone={onAttemptDone} />
           )}
         </ErrorBoundary>
       </div>
 
-      {/* Floating Clinical Doctor Guide (Permanently Fixed to Viewport Right Corner like Chatbot) */}
-      <div className="fixed bottom-6 left-0 right-0 z-40 pointer-events-none select-none">
-        <div className="w-full max-w-[430px] mx-auto px-4 relative flex justify-end">
+      {/* Floating doctor: opens the guidelines sheet. Fixed, so it never moves the page. */}
+      <div
+        className="fixed inset-x-0 z-nav pointer-events-none"
+        style={{ bottom: 'calc(var(--sab) + 16px)' }}
+      >
+        <div className="mx-auto w-full max-w-[var(--container)] px-[var(--gutter)] flex justify-end">
           <button
             type="button"
             onClick={() => setIsGuidelinesSheetOpen(true)}
-            className="pointer-events-auto relative flex items-center justify-center w-14 h-16 rounded-2xl bg-[#0D1220]/95 hover:bg-[#141C30] backdrop-blur-md border border-[#222E48] hover:border-amber-500/60 shadow-[0_10px_35px_rgba(0,0,0,0.7)] hover:shadow-amber-500/15 transition-all duration-200 cursor-pointer active:scale-90 group"
-            title="Clinical Guidelines & Controversy Sheet"
-            aria-label="Open Clinical Guidelines"
+            aria-label={guidelines?.examControversyAlert ? 'Open guidelines, controversy resolved' : 'Open guidelines'}
+            className="pointer-events-auto relative w-14 h-14 rounded-card glass-chrome flex items-center justify-center cursor-pointer press"
           >
-            {/* Live amber controversy indicator dot at top-right */}
+            <img src="/modern_3d_doctor_chatbot.svg" alt="" width="44" height="44" className="w-11 h-11 object-contain" />
             {guidelines?.examControversyAlert && (
-              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 z-10 pointer-events-none">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-                <span className="relative inline-flex items-center justify-center rounded-full h-3.5 w-3.5 bg-amber-500 text-[8.5px] font-bold text-obsidian-950 border border-obsidian-900 shadow-sm">
-                  ⚡
-                </span>
+              <span
+                aria-hidden="true"
+                className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-warn text-paper flex items-center justify-center"
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
               </span>
             )}
-
-            {/* Animated Doctor Character */}
-            <div className="w-12 h-14 pointer-events-none">
-              <AnimatedDoctorGuide
-                className="w-full h-full"
-                hasAlert={Boolean(guidelines?.examControversyAlert)}
-              />
-            </div>
           </button>
         </div>
       </div>
 
-      {/* Guidelines Bottom Sheet */}
       <GuidelinesSheet
         isOpen={isGuidelinesSheetOpen}
         onClose={() => setIsGuidelinesSheetOpen(false)}
@@ -295,12 +293,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
         onStartMcqs={() => handleLayerSwitch('mcqDrill')}
       />
 
-      {/* Flag Drawer */}
-      <FlagErrorDrawer
-        isOpen={isFlagDrawerOpen}
-        onClose={() => setIsFlagDrawerOpen(false)}
-        topic={topic}
-      />
+      <FlagErrorDrawer isOpen={isFlagDrawerOpen} onClose={() => setIsFlagDrawerOpen(false)} topic={topic} />
     </div>
   )
 }

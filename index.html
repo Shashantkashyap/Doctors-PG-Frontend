@@ -1,26 +1,28 @@
 <!doctype html>
-<html lang="en" class="dark h-full bg-[#0B0F19]">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ClinIQ" />
     <meta name="application-name" content="ClinIQ" />
-    <meta name="theme-color" content="#0B0F19" />
-    <title>ClinIQ (MedRecall) · Pocket Clinical Revision & Instant Search</title>
-    <!-- Medical Typography: Plus Jakarta Sans, Inter, Newsreader & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#f3f1ee" />
+    <meta name="description" content="Revise NEET PG topics in three minutes and drill clinical MCQs on your phone." />
+    <title>ClinIQ: NEET PG clinical revision and MCQ drills</title>
+    <!-- Self-hosted faces, preloaded so they are ready before first paint (no font swap shift) -->
+    <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
   </head>
-  <body class="h-full bg-[#0B0F19] text-[#F9FAFB] antialiased selection:bg-[#38BDF8]/30 selection:text-white font-sans">
-    <div id="root" class="h-full"></div>
+  <body>
+    <div id="root"></div>
+    <noscript>ClinIQ needs JavaScript to run. Turn it on and reload the page.</noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

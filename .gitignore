@@ -30,3 +30,7 @@ lerna-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+# Hallmark run artifacts
+.hallmark/
+.claude/skills/hallmark/.hallmark/

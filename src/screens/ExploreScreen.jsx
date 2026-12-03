@@ -1,35 +1,316 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import {
   ChevronRight,
   ChevronLeft,
-  ArrowRight,
-  Clock,
+  ChevronDown,
+  ChevronUp,
+  ArrowUpRight,
+  Play,
   RotateCcw,
+  Bookmark,
   Target,
+  Sparkles,
+  Clock,
+  Dna,
+  Brain,
+  Activity,
+  Heart,
+  Pill,
+  ShieldCheck,
+  Stethoscope,
+  Syringe,
+  Baby,
+  Atom,
+  Microscope,
+  Scale,
+  Eye,
+  Ear,
+  Bone,
+  Sun,
+  Radio,
+  Gauge,
 } from 'lucide-react'
 import TopNavbar from '../components/TopNavbar'
 import { apiService } from '../api/client'
 import { cn } from '../utils/cn'
+import { analyticsStore } from '../utils/analyticsStore'
+import Segmented from '../components/Segmented'
+
+// All 19 authoritative NEET PG / NMC Medical Curriculum Subjects
+const ALL_19_SUBJECTS = [
+  // 1. Live in DB - Para-Clinical
+  {
+    id: 'pharmacology',
+    name: 'Pharmacology',
+    shortName: 'Pharma',
+    code: 'PHARM',
+    prof: 'para',
+    profLabel: 'Para-Clinical',
+    count: 78,
+    isLive: true,
+    icon: Pill,
+    gradient: 'from-sky-500 via-cyan-500 to-teal-400',
+    pearl: 'DOCs, Antidotes & KDT 9e',
+  },
+  {
+    id: 'pathology',
+    name: 'Pathology',
+    shortName: 'Pathology',
+    code: 'PATH',
+    prof: 'para',
+    profLabel: 'Para-Clinical',
+    count: 86,
+    isLive: true,
+    icon: Brain,
+    gradient: 'from-violet-600 via-purple-500 to-fuchsia-400',
+    pearl: 'Stains, Staging & Robbins 11e',
+  },
+  {
+    id: 'psm',
+    name: 'Community Medicine',
+    shortName: 'PSM',
+    code: 'PSM',
+    prof: 'clinical',
+    profLabel: 'Clinical Part 1',
+    count: 70,
+    isLive: true,
+    icon: ShieldCheck,
+    gradient: 'from-emerald-600 via-teal-500 to-lime-400',
+    pearl: 'UIP, Biostats & Park 27e',
+  },
+  // 2. Clinical Core
+  {
+    id: 'medicine',
+    name: 'General Medicine',
+    shortName: 'Medicine',
+    code: 'MED',
+    prof: 'clinical',
+    profLabel: 'Clinical Core',
+    count: 140,
+    isLive: false,
+    icon: Stethoscope,
+    gradient: 'from-blue-600 via-indigo-600 to-sky-400',
+    pearl: 'Harrison Protocols & Triads',
+  },
+  {
+    id: 'surgery',
+    name: 'General Surgery',
+    shortName: 'Surgery',
+    code: 'SURG',
+    prof: 'clinical',
+    profLabel: 'Clinical Core',
+    count: 110,
+    isLive: false,
+    icon: Syringe,
+    gradient: 'from-rose-600 via-pink-600 to-amber-400',
+    pearl: 'Trauma, Scopes & Bailey 28e',
+  },
+  {
+    id: 'obg',
+    name: 'Obstetrics & Gynae',
+    shortName: 'OBGYN',
+    code: 'OBG',
+    prof: 'clinical',
+    profLabel: 'Clinical Core',
+    count: 95,
+    isLive: false,
+    icon: Heart,
+    gradient: 'from-pink-600 via-rose-500 to-purple-400',
+    pearl: 'CTG, Labor & Dutta 10e',
+  },
+  {
+    id: 'pediatrics',
+    name: 'Pediatrics',
+    shortName: 'Paeds',
+    code: 'PAED',
+    prof: 'clinical',
+    profLabel: 'Clinical Core',
+    count: 65,
+    isLive: false,
+    icon: Baby,
+    gradient: 'from-amber-500 via-orange-500 to-yellow-400',
+    pearl: 'Milestones, IMNCI & OP Ghai',
+  },
+  // 3. Pre-Clinical (1st Prof)
+  {
+    id: 'anatomy',
+    name: 'Anatomy',
+    shortName: 'Anat',
+    code: 'ANAT',
+    prof: 'pre',
+    profLabel: 'Pre-Clinical',
+    count: 120,
+    isLive: false,
+    icon: Dna,
+    gradient: 'from-cyan-600 via-blue-500 to-indigo-400',
+    pearl: 'Embryo, Neuro & Vishram Singh',
+  },
+  {
+    id: 'physiology',
+    name: 'Physiology',
+    shortName: 'Physio',
+    code: 'PHYS',
+    prof: 'pre',
+    profLabel: 'Pre-Clinical',
+    count: 90,
+    isLive: false,
+    icon: Activity,
+    gradient: 'from-teal-600 via-emerald-500 to-cyan-400',
+    pearl: 'Action Potentials & Guyton 14e',
+  },
+  {
+    id: 'biochemistry',
+    name: 'Biochemistry',
+    shortName: 'Biochem',
+    code: 'BIO',
+    prof: 'pre',
+    profLabel: 'Pre-Clinical',
+    count: 75,
+    isLive: false,
+    icon: Atom,
+    gradient: 'from-indigo-600 via-violet-500 to-purple-400',
+    pearl: 'Inborn Errors & Harper 32e',
+  },
+  // 4. Para-Clinical Remaining
+  {
+    id: 'microbiology',
+    name: 'Microbiology',
+    shortName: 'Micro',
+    code: 'MICRO',
+    prof: 'para',
+    profLabel: 'Para-Clinical',
+    count: 80,
+    isLive: false,
+    icon: Microscope,
+    gradient: 'from-emerald-600 via-teal-600 to-cyan-500',
+    pearl: 'Cultures, Parasites & Apurba',
+  },
+  {
+    id: 'fmt',
+    name: 'Forensic Medicine',
+    shortName: 'FMT',
+    code: 'FMT',
+    prof: 'para',
+    profLabel: 'Para-Clinical',
+    count: 55,
+    isLive: false,
+    icon: Scale,
+    gradient: 'from-slate-700 via-zinc-600 to-neutral-400',
+    pearl: 'Thanatology, Poisons & Reddy 36e',
+  },
+  // 5. Clinical Part 1 & Allied Short Specialties
+  {
+    id: 'ophthalmology',
+    name: 'Ophthalmology',
+    shortName: 'Eye',
+    code: 'OPHTH',
+    prof: 'clinical',
+    profLabel: 'Clinical Short',
+    count: 60,
+    isLive: false,
+    icon: Eye,
+    gradient: 'from-sky-600 via-cyan-500 to-blue-400',
+    pearl: 'Fundus, Glaucoma & Khurana 8e',
+  },
+  {
+    id: 'ent',
+    name: 'ENT',
+    shortName: 'ENT',
+    code: 'ENT',
+    prof: 'clinical',
+    profLabel: 'Clinical Short',
+    count: 50,
+    isLive: false,
+    icon: Ear,
+    gradient: 'from-blue-600 via-indigo-500 to-violet-400',
+    pearl: 'Audiograms, Stridor & Dhingra 8e',
+  },
+  {
+    id: 'orthopedics',
+    name: 'Orthopedics',
+    shortName: 'Ortho',
+    code: 'ORTHO',
+    prof: 'clinical',
+    profLabel: 'Clinical Short',
+    count: 50,
+    isLive: false,
+    icon: Bone,
+    gradient: 'from-amber-600 via-orange-500 to-rose-400',
+    pearl: 'Splints, Fractures & Maheshwari',
+  },
+  {
+    id: 'dermatology',
+    name: 'Dermatology',
+    shortName: 'Derma',
+    code: 'DERMA',
+    prof: 'clinical',
+    profLabel: 'Clinical Short',
+    count: 45,
+    isLive: false,
+    icon: Sun,
+    gradient: 'from-rose-500 via-pink-500 to-amber-400',
+    pearl: 'Lesions, STIs & Neena Khanna',
+  },
+  {
+    id: 'psychiatry',
+    name: 'Psychiatry',
+    shortName: 'Psych',
+    code: 'PSYCH',
+    prof: 'clinical',
+    profLabel: 'Clinical Short',
+    count: 40,
+    isLive: false,
+    icon: Sparkles,
+    gradient: 'from-purple-600 via-indigo-600 to-pink-500',
+    pearl: 'DSM-5, Psychopharm & Ahuja',
+  },
+  {
+    id: 'radiology',
+    name: 'Radiology',
+    shortName: 'Radio',
+    code: 'RADIO',
+    prof: 'clinical',
+    profLabel: 'Clinical Short',
+    count: 45,
+    isLive: false,
+    icon: Radio,
+    gradient: 'from-cyan-700 via-blue-600 to-slate-500',
+    pearl: 'CT/MRI signs, X-rays & Barium',
+  },
+  {
+    id: 'anesthesia',
+    name: 'Anesthesiology',
+    shortName: 'Anesth',
+    code: 'ANESTH',
+    prof: 'clinical',
+    profLabel: 'Clinical Short',
+    count: 35,
+    isLive: false,
+    icon: Gauge,
+    gradient: 'from-teal-600 via-cyan-600 to-blue-500',
+    pearl: 'Airway, Spinal blocks & Ajay Yadav',
+  },
+]
 
 const ITEMS_PER_PAGE = 8
 
-// Curated pool of high-yield topics across Pharma, Pathology & PSM for daily challenge rotation (Verified with Backend DB & 10 MCQs)
+// Curated high-yield topics with clinical depth
 const FEATURED_CAPSULES_POOL = [
+  {
+    slug: 'pharm-anti-tb-drugs-ntep-regimens',
+    title: 'COPD vs Asthma Key Differences',
+    subtitle: 'Reversibility criteria, DLCO, eosinophils & ICS guidelines',
+    subject: 'MED',
+    subjectName: 'Pulmonology',
+    category: 'Respiratory · High Yield',
+  },
   {
     slug: 'pharm-warfarin-doacs-reversal-agents',
     title: 'Warfarin & DOAC Protocols',
     subtitle: 'Reversal agents, INR targets & high-yield differentiators',
     subject: 'PHARM',
     subjectName: 'Pharmacology',
-    color: '#38BDF8',
-  },
-  {
-    slug: 'pharm-anti-tb-drugs-ntep-regimens',
-    title: 'Anti-TB Drugs & NTEP Regimens',
-    subtitle: 'First-line 2HRZE+4HRE, BPaLM regimen & adverse toxicities',
-    subject: 'PHARM',
-    subjectName: 'Pharmacology',
-    color: '#38BDF8',
+    category: 'Cardiology · High Yield',
   },
   {
     slug: 'path-hodgkin-lymphoma',
@@ -37,7 +318,7 @@ const FEATURED_CAPSULES_POOL = [
     subtitle: 'Reed-Sternberg variants, Ann Arbor staging & CD15/CD30 markers',
     subject: 'PATH',
     subjectName: 'Pathology',
-    color: '#818CF8',
+    category: 'Hematology · High Yield',
   },
   {
     slug: 'psm-vaccines-uip-cold-chain',
@@ -45,125 +326,21 @@ const FEATURED_CAPSULES_POOL = [
     subtitle: 'Zero-dose schedule, open vial policy & ILR temperature cutoffs',
     subject: 'PSM',
     subjectName: 'Community Medicine',
-    color: '#34D399',
-  },
-  {
-    slug: 'pharm-teratogenic-drugs-antidotes-master-list',
-    title: 'Teratogenic Drugs & Antidotes Master List',
-    subtitle: 'FDA categories, fetal anomalies & classic toxicity antidotes',
-    subject: 'PHARM',
-    subjectName: 'Pharmacology',
-    color: '#38BDF8',
-  },
-  {
-    slug: 'path-nephrotic-syndrome',
-    title: 'Nephrotic vs Nephritic Syndromes',
-    subtitle: 'Minimal change, FSGS, Membranous & Post-strep GN pathology',
-    subject: 'PATH',
-    subjectName: 'Pathology',
-    color: '#818CF8',
-  },
-  {
-    slug: 'psm-study-designs-case-control-cohort-rct',
-    title: 'Study Designs: Case-Control, Cohort & RCT',
-    subtitle: 'Odds ratio, relative risk, recall bias & randomization protocols',
-    subject: 'PSM',
-    subjectName: 'Community Medicine',
-    color: '#34D399',
-  },
-  {
-    slug: 'pharm-ophthalmic-drugs-glaucoma-mydriatics-dermatological-drugs',
-    title: 'Glaucoma & Ophthalmic Therapeutics',
-    subtitle: 'Prostaglandin analogues, beta-blockers & acute angle-closure DOC',
-    subject: 'PHARM',
-    subjectName: 'Pharmacology',
-    color: '#38BDF8',
-  },
-  {
-    slug: 'path-multiple-myeloma-plasma-cell-disorders',
-    title: 'Multiple Myeloma & Plasma Cell Dyscrasias',
-    subtitle: 'CRAB criteria, Bence Jones protein & serum electrophoresis',
-    subject: 'PATH',
-    subjectName: 'Pathology',
-    color: '#818CF8',
-  },
-  {
-    slug: 'psm-screening-tests',
-    title: 'Screening Tests & Biostatistics',
-    subtitle: 'Sensitivity, Specificity, PPV/NPV & ROC curve cutoffs',
-    subject: 'PSM',
-    subjectName: 'Community Medicine',
-    color: '#34D399',
-  },
-  {
-    slug: 'pharm-antimalarials',
-    title: 'Anti-Malarial Regimens & ACT Guidelines',
-    subtitle: 'Artemisinin combination therapies, radical cure & G6PD precautions',
-    subject: 'PHARM',
-    subjectName: 'Pharmacology',
-    color: '#38BDF8',
-  },
-  {
-    slug: 'path-amyloidosis',
-    title: 'Amyloidosis Classification & Stains',
-    subtitle: 'Apple-green birefringence, Congo Red & AL vs AA pathogenesis',
-    subject: 'PATH',
-    subjectName: 'Pathology',
-    color: '#818CF8',
-  },
-  {
-    slug: 'psm-rabies-pep',
-    title: 'Rabies Post-Exposure Prophylaxis',
-    subtitle: 'WHO bite classification (Category I-III), Essen schedule & RIG',
-    subject: 'PSM',
-    subjectName: 'Community Medicine',
-    color: '#34D399',
-  },
-  {
-    slug: 'pharm-antiepileptics',
-    title: 'Antiepileptic Drugs & Protocols',
-    subtitle: 'Valproate teratogenicity, status epilepticus DOC & drug levels',
-    subject: 'PHARM',
-    subjectName: 'Pharmacology',
-    color: '#38BDF8',
-  },
-  {
-    slug: 'psm-biomedical-waste-management',
-    title: 'Biomedical Waste Management (BMWM)',
-    subtitle: 'Yellow/Red/White/Blue color coding rules & autoclave disposal',
-    subject: 'PSM',
-    subjectName: 'Community Medicine',
-    color: '#34D399',
-  },
-  {
-    slug: 'path-acute-leukemias-all-aml',
-    title: 'Acute Leukemias: ALL vs AML',
-    subtitle: 'Auer rods, MPO, t(15;17) PML-RARA & flow cytometry markers',
-    subject: 'PATH',
-    subjectName: 'Pathology',
-    color: '#818CF8',
-  },
-  {
-    slug: 'psm-ntep',
-    title: 'NTEP National TB Elimination Program',
-    subtitle: 'Nikshay portal, diagnostic algorithms, CBNAAT/Truenat & BPaLM',
-    subject: 'PSM',
-    subjectName: 'Community Medicine',
-    color: '#34D399',
+    category: 'Immunization · High Yield',
   },
 ]
 
-export default function ExploreScreen({ onSelectTopic, onOpenSearch }) {
-  const [subjects] = useState([
-    { id: 'pharm', name: 'Pharmacology', slug: 'pharmacology', code: 'PHARM' },
-    { id: 'path', name: 'Pathology', slug: 'pathology', code: 'PATH' },
-    { id: 'psm', name: 'PSM', slug: 'psm', code: 'PSM' },
-  ])
+const RING_C = 2 * Math.PI * 50
+
+export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSubjects, onOpenTab, savedCount = 0 }) {
+  const [activeFilter, setActiveFilter] = useState('trending')
   const [selectedSubjectSlug, setSelectedSubjectSlug] = useState('pharmacology')
   const [subjectTopics, setSubjectTopics] = useState([])
   const [trending, setTrending] = useState([])
   const [isLoadingTopics, setIsLoadingTopics] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
+  const [profFilter, setProfFilter] = useState('all') // 'all' | 'clinical' | 'para' | 'pre'
+  const [isExpandedSubjects, setIsExpandedSubjects] = useState(false)
 
   // Rotating logic for featured topic: changes daily + user can shuffle
   const [featuredOffset, setFeaturedOffset] = useState(() => {
@@ -206,7 +383,7 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch }) {
     }
   }, [])
 
-  // Fetch subject topics
+  // Fetch subject topics when selected subject changes
   useEffect(() => {
     if (!selectedSubjectSlug) return
 
@@ -229,237 +406,363 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch }) {
     }
   }, [selectedSubjectSlug])
 
-  const totalTopics = subjectTopics.length
+  // Determine list to display based on active filter
+  const displayedTopics = activeFilter === 'trending' ? (trending.length > 0 ? trending : subjectTopics) : subjectTopics
+  const totalTopics = displayedTopics.length
   const totalPages = Math.ceil(totalTopics / ITEMS_PER_PAGE) || 1
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE
-  const paginatedTopics = subjectTopics.slice(startIndex, startIndex + ITEMS_PER_PAGE)
+  const paginatedTopics = displayedTopics.slice(startIndex, startIndex + ITEMS_PER_PAGE)
 
-  const activeSubjects = subjects
-  const selectedSubjectIndex = Math.max(
-    0,
-    activeSubjects.findIndex((s) => s.slug === selectedSubjectSlug)
-  )
+  const handleFilterSelect = (filterId) => {
+    setActiveFilter(filterId)
+    setCurrentPage(1)
+    if (filterId === 'pharmacology' || filterId === 'pathology' || filterId === 'psm') {
+      setSelectedSubjectSlug(filterId)
+    }
+  }
+
+  const filteredSubjects = profFilter === 'all'
+    ? ALL_19_SUBJECTS
+    : ALL_19_SUBJECTS.filter((s) => s.prof === profFilter)
+
+  const displayedSubjects = profFilter === 'all' && !isExpandedSubjects
+    ? filteredSubjects.slice(0, 6)
+    : filteredSubjects
+
+  const handleSelectSubject = (sub) => {
+    setActiveFilter(sub.id)
+    setSelectedSubjectSlug(sub.id)
+    setCurrentPage(1)
+    const element = document.getElementById('clinical-topics-section')
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
+  const handleSelectHighYieldConcept = (subjectSlug) => {
+    setActiveFilter(subjectSlug)
+    setSelectedSubjectSlug(subjectSlug)
+    setCurrentPage(1)
+    const element = document.getElementById('clinical-topics-section')
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
+
+  const progress = useMemo(() => {
+    const o = analyticsStore.getAnalyticsSummary()?.overall || {}
+    return { accuracy: o.overallAccuracy || 0, attempted: o.totalAttempted || 0, correct: o.totalCorrect || 0 }
+  }, [])
+
+  const topicListTitle =
+    activeFilter === 'trending'
+      ? 'Trending topics'
+      : `${selectedSubjectSlug.charAt(0).toUpperCase() + selectedSubjectSlug.slice(1)} topics`
+
+  const scrollToTopics = () => {
+    const element = document.getElementById('clinical-topics-section')
+    if (element) element.scrollIntoView({ behavior: 'smooth' })
+  }
 
   return (
-    <div className="space-y-4 pb-24 animate-fade-in">
-      {/* 1. Sticky Professional Navbar with ClinIQ Branding */}
+    <div className="w-full min-w-0">
       <TopNavbar onOpenSearch={onOpenSearch} />
 
-      {/* 2. Trending High-Yield Topics */}
-      {trending && trending.length > 0 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <span className="text-[11px] font-mono font-medium text-zinc-400 shrink-0 px-1">
-            High-Yield:
-          </span>
-          {trending.slice(0, 6).map((topic) => {
-            const shortTitle = topic.title.split(':')[0].split(',')[0]
-            return (
+      <div className="flex flex-col gap-9 pt-5">
+        <h1 className="text-3xl">Continue your medical journey</h1>
+
+        {/* Bento: one large tile for today's topic, two small tiles for the other ways in */}
+        <section aria-label="Start studying" className="grid grid-cols-2 gap-[var(--gap-columns)]">
+          <article className="glass col-span-2 p-5 flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-sm text-accent">{featuredTopic.subjectName}, today’s topic</p>
               <button
-                key={topic.id}
                 type="button"
-                onClick={() => onSelectTopic(topic.slug)}
-                className="px-2.5 py-1 rounded-full bg-[#121622] hover:bg-[#182030] border border-[#20283C] hover:border-[#38435E] text-[11px] font-medium text-zinc-300 hover:text-white shrink-0 shadow-xs transition-all active:scale-[0.98] cursor-pointer"
+                onClick={handleShuffleFeatured}
+                aria-label="Show another topic"
+                className="btn btn-ghost btn-icon -mt-3 -mr-3 rounded-full"
               >
-                {shortTitle}
+                <RotateCcw className="w-[18px] h-[18px]" aria-hidden="true" />
               </button>
-            )
-          })}
-        </div>
-      )}
-
-      {/* 3. Daily Clinical MCQ Challenge (Rotates Daily + Direct 10 MCQs Launch) */}
-      <div
-        onClick={() => onSelectTopic(featuredTopic.slug, 'mcqDrill')}
-        className="relative overflow-hidden rounded-2xl bg-[#121622] hover:bg-[#161C2C] border border-[#242C3E] hover:border-[#38435E] p-4 shadow-sm transition-all cursor-pointer group active:scale-[0.99] space-y-2.5"
-      >
-        {/* Top Header Row: Badges & Shuffle Button */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-400 text-[10.5px] font-semibold border border-blue-500/20">
-              Daily Challenge
-            </span>
-            <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded bg-[#182030] text-zinc-300 border border-[#252E44]">
-              {featuredTopic.subject}
-            </span>
-            <span className="text-[11px] text-zinc-400 font-medium">
-              · 10 MCQs
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleShuffleFeatured}
-            title="Shuffle to another high-yield topic"
-            className="w-7 h-7 rounded-lg bg-[#181F30] hover:bg-[#20293E] text-zinc-400 hover:text-white border border-[#283550] flex items-center justify-center transition-all cursor-pointer shrink-0"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* Title & Subtitle - Full Width Breathing Room */}
-        <div className="space-y-1">
-          <h2 className="text-[15px] font-bold text-white tracking-tight leading-snug group-hover:text-blue-300 transition-colors">
-            {featuredTopic.title}
-          </h2>
-          <p className="text-[12px] text-zinc-400 line-clamp-1">
-            {featuredTopic.subtitle}
-          </p>
-        </div>
-
-        {/* Bottom CTA Row */}
-        <div className="flex items-center justify-between pt-1 border-t border-[#1C2334]">
-          <span className="text-[11px] text-zinc-400 font-medium">
-            Standard Exam Pattern · 4 Options
-          </span>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              onSelectTopic(featuredTopic.slug, 'mcqDrill')
-            }}
-            className="py-1.5 px-3.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-xs transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer"
-          >
-            <span>Solve MCQs</span>
-            <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-          </button>
-        </div>
-      </div>
-
-      {/* 4. 3-Subject Segmented Switcher */}
-      <div className="relative p-1 bg-obsidian-800/90 rounded-2xl flex items-center border border-obsidian-700/80">
-        {/* Sliding Pill */}
-        {activeSubjects.length > 0 && (
-          <div
-            className="absolute top-1 bottom-1 rounded-xl bg-obsidian-700 shadow-xs transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none border border-obsidian-600"
-            style={{
-              width: `calc((100% - 8px) / ${activeSubjects.length})`,
-              left: '4px',
-              transform: `translateX(${selectedSubjectIndex * 100}%)`,
-            }}
-          />
-        )}
-
-        {activeSubjects.map((subj) => {
-          const isSelected = selectedSubjectSlug === subj.slug
-          const name = subj.name.split('/')[0].trim()
-
-          return (
-            <button
-              key={subj.id}
-              type="button"
-              onClick={() => {
-                setSelectedSubjectSlug(subj.slug)
-                setCurrentPage(1)
-              }}
-              className={cn(
-                'relative z-10 flex-1 py-2 text-center text-xs font-semibold transition-colors duration-200 cursor-pointer select-none rounded-xl active:scale-[0.98]',
-                isSelected
-                  ? 'text-white font-bold'
-                  : 'text-obsidian-400 hover:text-white'
-              )}
-            >
-              {name}
+            </div>
+            <div className="flex flex-col gap-2 -mt-3">
+              <h2 className="text-2xl">{featuredTopic.title}</h2>
+              <p className="text-sm text-ink-2 measure">{featuredTopic.subtitle}</p>
+            </div>
+            <dl className="flex items-baseline gap-5 text-sm">
+              {[
+                { value: '3 min', label: 'recall' },
+                { value: '10 min', label: 'deep read' },
+                { value: '10', label: 'MCQs' },
+              ].map((fact) => (
+                <div key={fact.label} className="flex items-baseline gap-1.5">
+                  <dd className="font-display text-ink tabular">{fact.value}</dd>
+                  <dt className="text-muted">{fact.label}</dt>
+                </div>
+              ))}
+            </dl>
+            <button type="button" onClick={() => onSelectTopic(featuredTopic.slug, 'mcqDrill')} className="btn btn-primary w-full">
+              <Play className="w-4 h-4" aria-hidden="true" />
+              Start recall
             </button>
-          )
-        })}
-      </div>
+          </article>
 
-      {/* 5. Topics List */}
-      <div className="space-y-2 pt-1">
-        {isLoadingTopics ? (
-          <div className="py-16 text-center space-y-2">
-            <div className="w-5 h-5 border-2 border-obsidian-600 border-t-cliniq-pharm rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-obsidian-400 font-medium">Loading clinical topics...</p>
+          {/* Your accuracy, from your own answers on this device. Empty ring until the first answer. */}
+          <button
+            type="button"
+            onClick={() => onOpenTab && onOpenTab('profile')}
+            aria-label={`Your accuracy ${progress.accuracy} percent, ${progress.attempted} questions answered. Open your progress`}
+            className="glass press row-span-2 p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
+          >
+            <span className="text-sm text-ink-2">Your accuracy</span>
+            <span className="relative self-center w-[120px] h-[120px]" aria-hidden="true">
+              <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+                <circle cx="60" cy="60" r="50" fill="none" strokeWidth="10" className="ring-track" />
+                <circle
+                  cx="60"
+                  cy="60"
+                  r="50"
+                  fill="none"
+                  strokeWidth="10"
+                  className="ring-value"
+                  strokeDasharray={RING_C}
+                  strokeDashoffset={RING_C * (1 - progress.accuracy / 100)}
+                  style={{ '--ring-c': RING_C }}
+                />
+              </svg>
+              <span className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="font-display font-bold text-3xl text-ink tabular leading-none tracking-tight">
+                  {progress.accuracy}
+                  <span className="text-base text-muted">%</span>
+                </span>
+              </span>
+            </span>
+            <span className="text-xs text-muted tabular">
+              {progress.attempted > 0 ? `${progress.correct} of ${progress.attempted} correct` : 'Answer a question to start'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => (onOpenTab ? onOpenTab('mcqs') : onSelectTopic(featuredTopic.slug, 'mcqDrill'))}
+            className="glass press min-h-[120px] p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
+          >
+            <span className="flex items-start justify-between">
+              <span aria-hidden="true" className="w-10 h-10 rounded-full bg-accent text-accent-ink flex items-center justify-center shadow-[var(--accent-glow)]">
+                <Target className="w-5 h-5" />
+              </span>
+              <ChevronRight className="w-5 h-5 text-muted" aria-hidden="true" />
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-display font-bold text-base text-ink">Questions</span>
+              <span className="text-xs text-muted">Sprints and drills</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenTab && onOpenTab('notebook')}
+            className="glass press min-h-[120px] p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
+          >
+            <span className="flex items-start justify-between">
+              <Bookmark className="w-6 h-6 text-ink" aria-hidden="true" />
+              <span className="font-display font-bold text-2xl text-ink tabular leading-none">{savedCount}</span>
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-display font-bold text-base text-ink">Saved</span>
+              <span className="text-xs text-muted">Your notebook</span>
+            </span>
+          </button>
+        </section>
+
+        {/* Subjects: tiles straight on the ground, one level of glass */}
+        <section className="flex flex-col gap-3" aria-labelledby="subjects-title">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="subjects-title">
+              Subjects <span className="text-muted font-body font-normal text-sm tabular">19</span>
+            </h2>
+            <button
+              type="button"
+              onClick={
+                onViewAllSubjects ||
+                (() => {
+                  setProfFilter('all')
+                  setIsExpandedSubjects(true)
+                })
+              }
+              className="btn btn-ghost -mr-3 text-accent"
+            >
+              View all
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
-        ) : (
-          <div key={`${selectedSubjectSlug}-${currentPage}`} className="space-y-2 animate-fade-in">
-            {/* Paginated Topics */}
-            <div className="space-y-1.5">
-              {paginatedTopics.map((topic) => (
+
+          <Segmented
+            label="Filter subjects by phase"
+            value={profFilter}
+            onChange={(id) => {
+              setProfFilter(id)
+              setIsExpandedSubjects(false)
+            }}
+            options={[
+              { value: 'all', label: 'All' },
+              { value: 'clinical', label: 'Clinical' },
+              { value: 'para', label: 'Para' },
+              { value: 'pre', label: 'Pre' },
+            ]}
+          />
+
+          <div className="grid grid-cols-2 gap-[var(--gap-columns)]">
+            {displayedSubjects.map((sub) => {
+              const isSelected = selectedSubjectSlug === sub.id && activeFilter === sub.id
+              const Icon = sub.icon
+              return (
                 <button
-                  key={topic.id}
-                  onClick={() => onSelectTopic(topic.slug)}
-                  className="w-full p-3.5 rounded-xl bg-[#121622] hover:bg-[#161C2C] border border-[#20283C] hover:border-[#38435E] shadow-xs text-left flex items-center justify-between gap-3 group transition-all duration-150 active:scale-[0.99] cursor-pointer"
+                  key={sub.id}
+                  type="button"
+                  onClick={() => handleSelectSubject(sub)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'glass press text-left p-4 min-h-[120px] flex flex-col justify-between gap-3 min-w-0 cursor-pointer',
+                    isSelected && 'border-accent'
+                  )}
                 >
-                  <div className="min-w-0 flex-1">
-                    {/* Meta row: Subtopic Tag + 3-Min Rapid Capsule */}
-                    <div className="flex items-center gap-2 mb-1.5 text-[11px]">
-                      <span className="font-semibold text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-md border border-blue-500/20 truncate max-w-[200px]">
-                        {topic.subtopic || 'General'}
-                      </span>
-                      <span className="text-zinc-400 flex items-center gap-1 font-normal">
-                        <Clock className="w-3 h-3 text-zinc-500" />
-                        3-Min Capsule
-                      </span>
-                    </div>
+                  <span className="flex items-center justify-between gap-2">
+                    <Icon className={cn('w-6 h-6', sub.isLive ? 'text-accent' : 'text-muted')} aria-hidden="true" />
+                    <span className={cn('text-xs tabular', sub.isLive ? 'text-success' : 'text-muted')}>
+                      {sub.isLive ? `${sub.count} ready` : 'Soon'}
+                    </span>
+                  </span>
+                  <span className="min-w-0 flex flex-col gap-0.5">
+                    <span className="font-display font-bold text-sm text-ink truncate">{sub.name}</span>
+                    <span className="text-xs text-muted truncate">{sub.pearl}</span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
 
-                    {/* Topic Title */}
-                    <h3 className="text-[14px] font-bold text-white group-hover:text-blue-300 transition-colors leading-snug">
-                      {topic.title}
-                    </h3>
+          {profFilter === 'all' && (
+            <button
+              type="button"
+              onClick={() => setIsExpandedSubjects(!isExpandedSubjects)}
+              aria-expanded={isExpandedSubjects}
+              className="btn btn-ghost w-full text-accent"
+            >
+              {isExpandedSubjects ? 'Show fewer subjects' : 'Show all 19 subjects'}
+              {isExpandedSubjects ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
+            </button>
+          )}
+        </section>
 
-                    {/* Acronyms */}
-                    {topic.acronyms && topic.acronyms.length > 0 && (
-                      <p className="text-[11px] font-mono text-zinc-400 truncate mt-1">
-                        {topic.acronyms.slice(0, 4).join('  ·  ')}
-                      </p>
-                    )}
-                  </div>
+        {/* Topics: an open list on the ground, hairlines between rows */}
+        <section id="clinical-topics-section" className="flex flex-col gap-3 scroll-mt-20" aria-labelledby="topics-title">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="topics-title">{topicListTitle}</h2>
+            <span className="text-sm text-muted tabular">{totalTopics} topics</span>
+          </div>
 
-                  <div className="w-7 h-7 rounded-full bg-[#181F30] group-hover:bg-blue-500/15 text-zinc-400 group-hover:text-white flex items-center justify-center transition-colors shrink-0 border border-[#242E42]">
-                    <ChevronRight className="w-3.5 h-3.5 stroke-[2]" />
-                  </div>
+          <div className="-mx-[var(--gutter)] overflow-x-auto no-scrollbar" role="toolbar" aria-label="Filter topics">
+            <div className="flex items-center gap-2 px-[var(--gutter)] w-max">
+              {[
+                { id: 'trending', label: 'Trending' },
+                { id: 'cardiology', label: 'Cardiology' },
+                { id: 'anatomy', label: 'Anatomy' },
+                { id: 'pharmacology', label: 'Pharmacology' },
+                { id: 'pathology', label: 'Pathology' },
+              ].map((chip) => (
+                <button key={chip.id} type="button" onClick={() => handleFilterSelect(chip.id)} aria-pressed={activeFilter === chip.id} className="chip">
+                  {chip.label}
                 </button>
               ))}
             </div>
-
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between pt-2.5 pb-1 px-1">
-                <span className="text-xs text-obsidian-400 font-medium">
-                  Showing <span className="font-semibold text-white">{startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, totalTopics)}</span> of <span className="font-semibold text-white">{totalTopics}</span>
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (currentPage > 1) {
-                        setCurrentPage((p) => p - 1)
-                        window.scrollTo({ top: 160, behavior: 'smooth' })
-                      }
-                    }}
-                    disabled={currentPage === 1}
-                    className="p-1.5 rounded-lg bg-obsidian-800 border border-obsidian-700 text-obsidian-300 disabled:opacity-30 disabled:pointer-events-none hover:bg-obsidian-750 transition-all active:scale-95 shadow-xs cursor-pointer"
-                    aria-label="Previous Page"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-
-                  <span className="px-2.5 py-1 rounded-lg bg-obsidian-800 border border-obsidian-700 text-[11px] font-semibold text-white shadow-xs">
-                    {currentPage} / {totalPages}
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (currentPage < totalPages) {
-                        setCurrentPage((p) => p + 1)
-                        window.scrollTo({ top: 160, behavior: 'smooth' })
-                      }
-                    }}
-                    disabled={currentPage === totalPages}
-                    className="p-1.5 rounded-lg bg-obsidian-800 border border-obsidian-700 text-obsidian-300 disabled:opacity-30 disabled:pointer-events-none hover:bg-obsidian-750 transition-all active:scale-95 shadow-xs cursor-pointer"
-                    aria-label="Next Page"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
-        )}
+
+          {isLoadingTopics ? (
+            <ul className="rows" aria-busy="true" aria-label="Loading topics">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <li key={i} className="py-4 flex flex-col gap-2.5">
+                  <div className="skeleton h-3 w-24" />
+                  <div className="skeleton h-4 w-3/4" />
+                </li>
+              ))}
+            </ul>
+          ) : paginatedTopics.length === 0 ? (
+            <div className="py-6 flex flex-col items-start gap-3 border-t border-rule">
+              <p className="font-display font-bold text-base text-ink">No topics here yet</p>
+              <p className="text-sm text-ink-2">This subject has no published capsules. Trending topics are ready to revise now.</p>
+              <button type="button" onClick={() => handleFilterSelect('trending')} className="btn btn-quiet">
+                Show trending topics
+              </button>
+            </div>
+          ) : (
+            <>
+              <ul className="rows border-t border-rule">
+                {paginatedTopics.map((topic, i) => (
+                  <li key={topic.id}>
+                    <button type="button" onClick={() => onSelectTopic(topic.slug)} className="row">
+                      <span aria-hidden="true" className="w-7 text-sm text-muted tabular shrink-0 self-start pt-0.5">
+                        {String(startIndex + i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="min-w-0 flex-1 flex flex-col gap-1">
+                        <span className="row-title font-display text-base text-ink">{topic.title}</span>
+                        <span className="flex items-center gap-2 text-xs min-w-0 overflow-hidden">
+                          <span className="text-accent truncate min-w-0">{topic.subtopic || 'High yield'}</span>
+                          <span className="inline-flex items-center gap-1 text-muted shrink-0">
+                            <Clock className="w-3.5 h-3.5" aria-hidden="true" />3 min
+                          </span>
+                        </span>
+                      </span>
+                      <ChevronRight className="row-go w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              {totalPages > 1 && (
+                <nav className="flex items-center justify-between gap-3" aria-label="Topic pages">
+                  <p className="text-sm text-muted tabular">
+                    {startIndex + 1} to {Math.min(startIndex + ITEMS_PER_PAGE, totalTopics)} of {totalTopics}
+                  </p>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (currentPage > 1) {
+                          setCurrentPage((p) => p - 1)
+                          scrollToTopics()
+                        }
+                      }}
+                      disabled={currentPage === 1}
+                      className="btn btn-quiet btn-icon"
+                      aria-label="Previous page"
+                    >
+                      <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                    <span className="min-w-[56px] text-center text-sm tabular text-ink-2">
+                      {currentPage} / {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (currentPage < totalPages) {
+                          setCurrentPage((p) => p + 1)
+                          scrollToTopics()
+                        }
+                      }}
+                      disabled={currentPage === totalPages}
+                      className="btn btn-quiet btn-icon"
+                      aria-label="Next page"
+                    >
+                      <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </nav>
+              )}
+            </>
+          )}
+        </section>
       </div>
     </div>
   )

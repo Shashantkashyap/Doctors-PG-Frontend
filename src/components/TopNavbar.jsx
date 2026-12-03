@@ -1,44 +1,47 @@
 import React from 'react'
-import { Search } from 'lucide-react'
-import { LogoIcon, LogoFull } from './Logo'
+import { Search, Bell } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 import { cn } from '../utils/cn'
 
-export default function TopNavbar({
-  onOpenSearch,
-  className,
-}) {
+export default function TopNavbar({ onOpenSearch, className }) {
+  const { user } = useAuth()
+  const hour = new Date().getHours()
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  const rawName = user?.name || ''
+  const stripped = rawName.replace(/^(dr\.?\s*)+/i, '').trim()
+  const firstName = stripped ? stripped.split(' ')[0] : 'Resident'
+  const initial = firstName.charAt(0).toUpperCase()
+
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 -mx-4 px-4 py-2.5 bg-obsidian-900/95 backdrop-blur-xl border-b border-obsidian-700/80 transition-all duration-200 flex items-center justify-between gap-3',
+        'sticky top-0 z-sticky -mx-[var(--gutter)] px-[var(--gutter)] flex items-center justify-between gap-3',
+        'glass-chrome border-x-0 border-t-0 rounded-none',
         className
       )}
+      style={{ marginTop: 'calc(-1 * var(--sat))', paddingTop: 'var(--sat)', height: 'calc(var(--topbar-h) + var(--sat))' }}
     >
-      {/* Brand & ClinIQ Logo Lockup */}
-      <a
-        href="/"
-        className="flex items-center gap-2.5 shrink-0 group active:scale-[0.98] transition-transform"
-      >
-        <LogoFull className="h-8 w-auto" />
-      </a>
-
-      {/* Spacious, Professional Titanium Search Trigger */}
-      <button
-        type="button"
-        onClick={onOpenSearch}
-        className="flex-1 max-w-[240px] pl-3 pr-2.5 py-1.5 bg-[#121622] hover:bg-[#181E2E] border border-[#232B40] hover:border-[#333E5C] rounded-xl text-left flex items-center justify-between gap-2 shadow-xs transition-all active:scale-[0.98] cursor-pointer group"
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <Search className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-200 transition-colors shrink-0 stroke-[2]" />
-          <span className="text-xs text-zinc-300 font-normal truncate">
-            Search 234 topics, DOCs...
-          </span>
+      <div className="flex items-center gap-3 min-w-0">
+        <div
+          aria-hidden="true"
+          className="w-10 h-10 rounded-full bg-brand text-accent-ink font-display text-base flex items-center justify-center shrink-0 ring-2 ring-paper-3 shadow-[var(--accent-glow)]"
+        >
+          {initial}
         </div>
+        <p className="min-w-0 leading-tight">
+          <span className="block text-xs text-muted">{greeting},</span>
+          <span className="block font-display text-base text-ink truncate">Dr. {firstName}</span>
+        </p>
+      </div>
 
-        <kbd className="text-[9px] font-mono text-zinc-400 bg-[#1A2234] px-1.5 py-0.5 rounded border border-[#26334D] hidden sm:inline shrink-0">
-          ⌘K
-        </kbd>
-      </button>
+      <div className="flex items-center gap-1 shrink-0">
+        <button type="button" onClick={onOpenSearch} aria-label="Search topics" className="btn btn-ghost btn-icon rounded-full">
+          <Search className="w-5 h-5" aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Notifications" className="btn btn-ghost btn-icon rounded-full">
+          <Bell className="w-5 h-5" aria-hidden="true" />
+        </button>
+      </div>
     </header>
   )
 }
