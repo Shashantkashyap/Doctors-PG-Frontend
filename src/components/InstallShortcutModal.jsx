@@ -90,7 +90,7 @@ export default function InstallShortcutModal({ isOpen, onClose }) {
       title="Add ClinIQ to your home screen"
       description="Open it in one tap, full screen"
       icon={
-        <span aria-hidden="true" className="w-10 h-10 rounded-input bg-accent-soft text-accent flex items-center justify-center shrink-0">
+        <span aria-hidden="true" className="w-10 h-10 text-accent flex items-center justify-center shrink-0">
           <Smartphone className="w-5 h-5" />
         </span>
       }

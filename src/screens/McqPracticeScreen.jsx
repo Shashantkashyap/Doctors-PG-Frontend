@@ -746,8 +746,8 @@ export default function McqPracticeScreen({
                     aria-label={`Start 10 ${tile.name} questions`}
                     className="glass press p-3 min-h-[112px] flex flex-col justify-between gap-2 text-left min-w-0 cursor-pointer"
                   >
-                    <span aria-hidden="true" className="w-9 h-9 rounded-input bg-accent-soft text-accent flex items-center justify-center">
-                      <Icon className="w-5 h-5" />
+                    <span aria-hidden="true" className="w-9 h-9 -ml-1.5 text-accent flex items-center justify-start">
+                      <Icon className="w-6 h-6" />
                     </span>
                     <span className="min-w-0">
                       <span className="block font-display text-sm text-ink truncate">{tile.short}</span>
@@ -770,7 +770,7 @@ export default function McqPracticeScreen({
                 className="w-full min-h-[64px] px-5 py-4 flex items-center justify-between gap-3 text-left cursor-pointer rounded-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2"
               >
                 <span className="flex items-center gap-3 min-w-0">
-                  <span aria-hidden="true" className="w-9 h-9 rounded-input bg-paper-3 text-ink-2 flex items-center justify-center shrink-0">
+                  <span aria-hidden="true" className="w-9 h-9 text-ink-2 flex items-center justify-center shrink-0">
                     <Filter className="w-[18px] h-[18px]" />
                   </span>
                   <span className="min-w-0">
@@ -969,7 +969,7 @@ export default function McqPracticeScreen({
             )}
             <p className="text-base text-ink leading-relaxed break-words">{currentQ?.stem}</p>
 
-            <div className="flex flex-col gap-2" role="group" aria-label="Options">
+            <div className="rows border-y border-rule" role="group" aria-label="Options">
               {currentQ?.options?.map((optionText, optIdx) => {
                 const isSelected = currentSelected === optIdx
                 const isCorrect = optIdx === currentQ.correctIndex
@@ -981,19 +981,19 @@ export default function McqPracticeScreen({
                     onClick={() => handleSelectOption(optIdx)}
                     aria-pressed={isSelected}
                     className={cn(
-                      'w-full min-h-[52px] p-3 rounded-input border text-left flex items-start gap-3 cursor-pointer',
-                      'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
-                      state === 'open' && 'bg-[var(--well-fill)] border-glass-edge text-ink hover:border-rule hover:bg-paper-3',
-                      state === 'correct' && 'bg-success-soft border-success text-ink',
-                      state === 'wrong' && 'bg-error-soft border-error text-ink',
-                      state === 'dim' && 'bg-transparent border-glass-edge text-muted'
+                      'w-full min-h-[56px] py-3 text-left flex items-start gap-3 cursor-pointer rounded-none',
+                  'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:rounded-chip',
+                  state === 'open' && 'text-ink hover:text-accent',
+                  state === 'correct' && 'text-ink',
+                  state === 'wrong' && 'text-ink',
+                  state === 'dim' && 'text-muted'
                     )}
                   >
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'w-7 h-7 rounded-[8px] text-sm font-medium flex items-center justify-center shrink-0',
-                        state === 'correct' ? 'bg-success text-paper' : state === 'wrong' ? 'bg-error text-paper' : 'bg-paper-3 text-ink-2'
+                        'w-8 h-8 rounded-full text-sm font-medium flex items-center justify-center shrink-0 border',
+                        state === 'correct' ? 'bg-success border-success text-paper-3' : state === 'wrong' ? 'bg-error border-error text-paper-3' : 'bg-paper-3 border-rule text-ink-2'
                       )}
                     >
                       {state === 'correct' ? <Check className="w-4 h-4" /> : state === 'wrong' ? <X className="w-4 h-4" /> : optionLetters[optIdx]}
@@ -1009,7 +1009,7 @@ export default function McqPracticeScreen({
               })}
             </div>
 
-            <div className="pt-3 flex items-center justify-between gap-2 border-t border-rule">
+            <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setIsDrawerOpen(true)}

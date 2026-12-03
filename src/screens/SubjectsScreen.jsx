@@ -196,7 +196,7 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
         </div>
 
         {/* Reference books for the current view */}
-        <section className="glass p-4 flex items-start justify-between gap-3">
+        <section className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex flex-col gap-1">
             <h2 className="text-base">{selectedSubjectSlug === 'ALL' ? 'All 3 live subjects' : currentMeta.name}</h2>
             <p className="text-sm text-ink-2 flex items-start gap-1.5">
@@ -257,14 +257,10 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
           </div>
 
           {filteredTopics.length > 0 ? (
-            <ul className="flex flex-col gap-2">
+            <ul className="rows border-t border-rule">
               {filteredTopics.map((topic) => (
                 <li key={topic.id}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectTopic(topic.slug)}
-                    className="glass press w-full min-h-[92px] p-4 text-left flex items-center gap-3 cursor-pointer"
-                  >
+                  <button type="button" onClick={() => onSelectTopic(topic.slug)} className="row">
                     <div className="min-w-0 flex-1 flex flex-col gap-1">
                       <p className="flex items-center gap-2 text-xs min-w-0 overflow-hidden">
                         <span className="text-muted shrink-0">{topic.subjectCode || 'PHARM'}</span>
@@ -276,7 +272,7 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
                           </span>
                         )}
                       </p>
-                      <h3 className="text-base">{topic.title}</h3>
+                      <h3 className="row-title text-base">{topic.title}</h3>
                       <p className="flex items-center gap-2 text-xs text-muted min-w-0 overflow-hidden">
                         <span className="inline-flex items-center gap-1 shrink-0">
                           <Clock className="w-3.5 h-3.5" aria-hidden="true" />3 min
@@ -293,7 +289,7 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
               ))}
             </ul>
           ) : (
-            <div className="glass p-5 flex flex-col items-start gap-3">
+            <div className="py-6 border-t border-rule flex flex-col items-start gap-3">
               <p className="font-display text-base text-ink">No topics match</p>
               <p className="text-sm text-ink-2">Nothing in this subject matches “{searchQuery || selectedSubtopic}”. Clear the filters to see every topic.</p>
               <button

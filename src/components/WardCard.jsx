@@ -170,7 +170,7 @@ export default function WardCard({ topic }) {
             </div>
 
             {(currentTwin.discriminator || currentTwin.differentiator) && (
-              <div className="rounded-input bg-accent-soft p-3 flex flex-col gap-1">
+              <div className="border-l-2 border-accent pl-3 flex flex-col gap-1">
                 <p className="text-xs text-accent inline-flex items-center gap-1">
                   <Zap className="w-3.5 h-3.5" aria-hidden="true" />
                   Key discriminator

@@ -245,6 +245,7 @@ export default function App() {
                 window.history.pushState({ tab: 'subjects' }, '', '/subjects')
               }}
               savedCount={notebookCount}
+              onOpenTab={handleTabChange}
             />
           ) : activeTab === 'subjects' ? (
             <SubjectsScreen

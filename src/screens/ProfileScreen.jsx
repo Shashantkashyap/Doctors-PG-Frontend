@@ -359,15 +359,13 @@ export default function ProfileScreen({
       {/* Subjects */}
       <section aria-labelledby="profile-subjects-title" className="flex flex-col gap-3">
         <h2 id="profile-subjects-title">By subject</h2>
-        <ul className="flex flex-col gap-2">
+        <ul className="glass px-4 rows">
           {analytics.subjectBreakdown.map((subj) => {
             const Icon = SUBJECT_ICONS[subj.code] || Activity
             return (
-              <li key={subj.code} className="glass p-4 flex flex-col gap-3">
+              <li key={subj.code} className="py-4 flex flex-col gap-3">
                 <div className="flex items-center gap-3">
-                  <span aria-hidden="true" className="w-10 h-10 rounded-input bg-paper-3 text-accent flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5" />
-                  </span>
+                  <Icon className="w-6 h-6 text-accent shrink-0" aria-hidden="true" />
                   <div className="min-w-0 flex-1">
                     <h3 className="text-base truncate">{subj.name}</h3>
                     <p className="text-xs text-muted tabular">
@@ -377,7 +375,7 @@ export default function ProfileScreen({
                   <p className="figure text-xl text-ink tabular shrink-0">{subj.accuracy}%</p>
                 </div>
                 <div
-                  className="h-1.5 w-full rounded-full bg-paper overflow-hidden"
+                  className="h-1.5 w-full rounded-full bg-rule overflow-hidden"
                   role="progressbar"
                   aria-label={`${subj.name} accuracy`}
                   aria-valuenow={subj.accuracy}
@@ -389,9 +387,10 @@ export default function ProfileScreen({
                 <button
                   type="button"
                   onClick={() => onStartPracticeSubject && onStartPracticeSubject(subj.slug)}
-                  className="btn btn-quiet w-full"
+                  className="btn btn-ghost -ml-4 self-start text-accent"
                 >
                   Practice {subj.name}
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               </li>
             )
@@ -460,11 +459,11 @@ export default function ProfileScreen({
         </div>
 
         {paginatedTopics.length > 0 ? (
-          <ul className="flex flex-col gap-2">
+          <ul className="rows border-t border-rule">
             {paginatedTopics.map((topic) => {
               const st = statusFor(topic.accuracy, topic.attempted)
               return (
-                <li key={topic.topicId} className="glass p-4 flex flex-col gap-2">
+                <li key={topic.topicId} className="py-4 flex flex-col gap-2">
                   <button
                     type="button"
                     onClick={() => onSelectTopic(topic.topicSlug)}
@@ -474,10 +473,10 @@ export default function ProfileScreen({
                       <span className="text-muted shrink-0">{topic.subjectCode}</span>
                       <span className={cn('truncate', st.tone)}>{st.label}</span>
                     </span>
-                    <span className="font-display text-base text-ink line-clamp-2">{topic.title}</span>
+                    <span className="row-title text-base text-ink line-clamp-2">{topic.title}</span>
                   </button>
                   <div className="flex items-center gap-3">
-                    <div className="h-1.5 flex-1 rounded-full bg-paper overflow-hidden" aria-hidden="true">
+                    <div className="h-1.5 flex-1 rounded-full bg-rule overflow-hidden" aria-hidden="true">
                       <div className={cn('h-full rounded-full origin-left', st.bar)} style={{ transform: `scaleX(${Math.max(0.06, topic.accuracy / 100)})` }} />
                     </div>
                     <span className="text-xs text-muted tabular shrink-0">
@@ -497,7 +496,7 @@ export default function ProfileScreen({
             })}
           </ul>
         ) : (
-          <div className="glass p-5 flex flex-col gap-2">
+          <div className="py-6 border-t border-rule flex flex-col gap-2">
             <p className="font-display text-base text-ink">No topics here</p>
             <p className="text-sm text-ink-2">
               {topicSearch ? `Nothing matches “${topicSearch}”. Clear the search to see all topics.` : 'Pick another filter to see your topics.'}

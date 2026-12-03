@@ -213,7 +213,7 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
                   </h2>
                   <span className="text-sm text-muted tabular">{trending.length} topics</span>
                 </div>
-                <ul className="flex flex-col gap-2">
+                <ul className="rows border-t border-rule">
                   {trending.map((topic) => (
                     <li key={topic.id}>
                       <TopicRow topic={topic} onClick={() => onSelectTopic(topic.slug)} />
@@ -223,7 +223,7 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
               </section>
             )}
 
-            <section className="well p-4 flex flex-col gap-1.5">
+            <section className="well flex flex-col gap-1.5">
               <h2 className="text-sm inline-flex items-center gap-2">
                 <Zap className="w-4 h-4 text-accent" aria-hidden="true" />
                 Search everything at once
@@ -249,7 +249,7 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
             </div>
 
             {results.length > 0 ? (
-              <ul className="flex flex-col gap-2">
+              <ul className="rows border-t border-rule">
                 {results.map((topic) => (
                   <li key={topic.id}>
                     <TopicRow topic={topic} showAcronyms onClick={() => handleSelectTopic(topic)} />
@@ -257,16 +257,16 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
                 ))}
               </ul>
             ) : isLoading ? (
-              <ul className="flex flex-col gap-2" aria-hidden="true">
+              <ul className="rows border-t border-rule" aria-hidden="true">
                 {Array.from({ length: 3 }).map((_, i) => (
-                  <li key={i} className="glass p-4 min-h-[84px] flex flex-col justify-center gap-2.5">
+                  <li key={i} className="py-4 min-h-[72px] flex flex-col justify-center gap-2.5">
                     <div className="skeleton h-3 w-28" />
                     <div className="skeleton h-4 w-3/4" />
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="glass p-5 flex flex-col gap-2">
+              <div className="py-6 border-t border-rule flex flex-col gap-2">
                 <p className="font-display text-base text-ink">Nothing matches “{query}”</p>
                 <p className="text-sm text-ink-2">Search by drug name, condition or acronym, for example ATT or DOAC.</p>
               </div>
@@ -280,7 +280,7 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
 
 function TopicRow({ topic, onClick, showAcronyms = false }) {
   return (
-    <button type="button" onClick={onClick} className="glass press w-full min-h-[84px] p-4 text-left flex items-center gap-3 cursor-pointer">
+    <button type="button" onClick={onClick} className="row">
       <div className="min-w-0 flex-1 flex flex-col gap-1">
         <p className="flex items-center gap-2 text-xs min-w-0">
           <span className="text-muted shrink-0">{topic.subject?.code || 'Topic'}</span>
@@ -289,7 +289,7 @@ function TopicRow({ topic, onClick, showAcronyms = false }) {
             <Clock className="w-3.5 h-3.5" aria-hidden="true" />3-min capsule
           </span>
         </p>
-        <h3 className="text-base line-clamp-2">{topic.title}</h3>
+        <h3 className="row-title text-base line-clamp-2">{topic.title}</h3>
         {showAcronyms && topic.acronyms && topic.acronyms.length > 0 && (
           <p className="text-xs text-muted truncate">{topic.acronyms.slice(0, 4).join(', ')}</p>
         )}

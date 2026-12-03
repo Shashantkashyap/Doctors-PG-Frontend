@@ -36,7 +36,7 @@
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   /* Spacing scale (4px base) */
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
@@ -51,42 +51,49 @@
   --container: 440px; --gutter: 16px; --gap-columns: 12px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
-  /* Night paper, tinted toward the ClinIQ blue (hue 262). Elevation is lightness. */
-  --color-paper: oklch(15% 0.022 262);
-  --color-paper-2: oklch(19.5% 0.026 262);
-  --color-paper-3: oklch(24% 0.03 262);
-  --color-ink: oklch(95% 0.012 262);
-  --color-ink-2: oklch(84% 0.018 262);
-  --color-muted: oklch(71% 0.024 262);
-  --color-rule: oklch(33% 0.03 262);
+  /* Frosted light. A warm off-white ground with three pastel blooms; white glass floats over it.
+     Elevation is whiteness plus a soft offset shadow. Text is a near-black ink, never pure black. */
+  --color-ground: oklch(95.6% 0.006 75);
+  --color-paper: oklch(92.5% 0.007 75);
+  --color-paper-2: oklch(98.5% 0.003 75);
+  --color-paper-3: oklch(99.4% 0.003 75);
+  --color-ink: oklch(21% 0.012 265);
+  --color-ink-2: oklch(37% 0.012 265);
+  --color-muted: oklch(49% 0.012 265);
+  --color-rule: oklch(21% 0.012 265 / 0.1);
+  --color-field-edge: oklch(63% 0.012 265);
 
-  /* ClinIQ blue (#1D54B7 = oklch 47% 0.167 261), lifted for a dark ground */
-  --color-accent: oklch(70% 0.14 262);
-  --color-accent-deep: oklch(60% 0.15 262);
-  --color-accent-hover: oklch(76% 0.13 262);
-  --color-accent-soft: oklch(70% 0.14 262 / 0.16);
-  --color-accent-ink: oklch(17% 0.04 262);
-  --color-focus: oklch(74% 0.16 262);
+  /* ClinIQ blue #1D54B7 (oklch 47% 0.167 261) carries action, selection and state */
+  --color-accent: oklch(47% 0.167 261);
+  --color-accent-deep: oklch(40% 0.15 261);
+  --color-accent-hover: oklch(42% 0.16 261);
+  --color-accent-soft: oklch(47% 0.167 261 / 0.1);
+  --color-accent-ink: oklch(99% 0.004 261);
+  --color-focus: oklch(52% 0.19 261);
   --color-brand: oklch(47% 0.167 261);
 
   /* States: always paired with an icon or a word, never colour alone */
-  --color-success: oklch(76% 0.14 155);
-  --color-success-soft: oklch(76% 0.14 155 / 0.14);
-  --color-error: oklch(72% 0.16 25);
-  --color-error-soft: oklch(72% 0.16 25 / 0.14);
-  --color-warn: oklch(82% 0.13 80);
-  --color-warn-soft: oklch(82% 0.13 80 / 0.14);
+  --color-success: oklch(50% 0.13 155);
+  --color-success-soft: oklch(62% 0.14 155 / 0.14);
+  --color-error: oklch(53% 0.19 27);
+  --color-error-soft: oklch(62% 0.19 27 / 0.12);
+  --color-warn: oklch(54% 0.12 65);
+  --color-warn-soft: oklch(80% 0.13 75 / 0.22);
 
-  /* Glass: an overlay over the fixed night ground */
-  --glass-fill: oklch(24% 0.03 262 / 0.55);
-  --glass-fill-strong: oklch(19.5% 0.026 262 / 0.92);
-  --glass-edge: oklch(92% 0.02 262 / 0.1);
-  --glass-glint: oklch(96% 0.02 262 / 0.14);
-  --glass-blur: 18px;
-  --bloom-1: oklch(47% 0.167 261 / 0.38);
-  --bloom-2: oklch(40% 0.12 262 / 0.24);
-  --well-fill: oklch(13% 0.02 262 / 0.55);
-  --scrim: oklch(10% 0.02 262 / 0.6);
+  /* Glass: milky white over the blooms, with real blur. One level only: glass never sits in glass. */
+  --glass-fill: oklch(100% 0 0 / 0.58);
+  --glass-fill-strong: oklch(100% 0 0 / 0.74);
+  --glass-edge: oklch(100% 0 0 / 0.75);
+  --glass-glint: oklch(100% 0 0 / 0.95);
+  --glass-shade: 0 1px 2px oklch(30% 0.03 265 / 0.05), 0 10px 30px -8px oklch(30% 0.03 265 / 0.12);
+  --glass-blur: 24px;
+  --shade-control: 0 1px 2px oklch(30% 0.03 265 / 0.06);
+  --shade-thumb: 0 1px 2px oklch(30% 0.03 265 / 0.12), 0 2px 8px oklch(30% 0.03 265 / 0.06);
+  --bloom-1: oklch(86% 0.085 50 / 0.95);
+  --bloom-2: oklch(89% 0.085 165 / 0.85);
+  --bloom-3: oklch(87% 0.07 235 / 0.85);
+  --well-fill: oklch(21% 0.012 265 / 0.04);
+  --scrim: oklch(25% 0.02 265 / 0.3);
 
   /* Faces: two families, three weights (400, 500, 700) */
   --font-display: "Schibsted Grotesk", "Schibsted Grotesk Fallback", ui-sans-serif, system-ui, sans-serif;

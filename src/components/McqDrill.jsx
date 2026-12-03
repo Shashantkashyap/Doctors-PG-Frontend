@@ -267,7 +267,7 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
       <section className="glass p-5 flex flex-col gap-4" aria-label={`Question ${currentIndex + 1}`}>
         <p className="text-base text-ink leading-relaxed break-words">{currentQ.question}</p>
 
-        <div className="flex flex-col gap-2" role="group" aria-label="Options">
+        <div className="rows border-y border-rule" role="group" aria-label="Options">
           {currentQ.options?.map((optionText, optIdx) => {
             const isChosen = currentSelected === optIdx
             const isCorrectOption = optIdx === currentQ.correctIndex
@@ -286,19 +286,19 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
                 onClick={() => handleSelectOption(optIdx)}
                 aria-pressed={isChosen}
                 className={cn(
-                  'w-full min-h-[52px] p-3 rounded-input border text-left flex items-start gap-3 cursor-pointer',
-                  'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
-                  state === 'open' && 'bg-[var(--well-fill)] border-glass-edge text-ink hover:border-rule hover:bg-paper-3',
-                  state === 'correct' && 'bg-success-soft border-success text-ink',
-                  state === 'wrong' && 'bg-error-soft border-error text-ink',
-                  state === 'dim' && 'bg-transparent border-glass-edge text-muted'
+                  'w-full min-h-[56px] py-3 text-left flex items-start gap-3 cursor-pointer rounded-none',
+                  'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:rounded-chip',
+                  state === 'open' && 'text-ink hover:text-accent',
+                  state === 'correct' && 'text-ink',
+                  state === 'wrong' && 'text-ink',
+                  state === 'dim' && 'text-muted'
                 )}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'w-7 h-7 rounded-[8px] text-sm font-medium flex items-center justify-center shrink-0',
-                    state === 'correct' ? 'bg-success text-paper' : state === 'wrong' ? 'bg-error text-paper' : 'bg-paper-3 text-ink-2'
+                    'w-8 h-8 rounded-full text-sm font-medium flex items-center justify-center shrink-0 border',
+                    state === 'correct' ? 'bg-success border-success text-paper-3' : state === 'wrong' ? 'bg-error border-error text-paper-3' : 'bg-paper-3 border-rule text-ink-2'
                   )}
                 >
                   {state === 'correct' ? <Check className="w-4 h-4" /> : state === 'wrong' ? <X className="w-4 h-4" /> : optionLetters[optIdx]}
@@ -315,7 +315,7 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
         </div>
 
         {/* Action row is always rendered, so answering never shifts the layout */}
-        <div className="pt-3 flex items-center justify-between gap-2 border-t border-rule">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => setIsDrawerOpen(true)}

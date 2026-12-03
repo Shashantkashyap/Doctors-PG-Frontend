@@ -1,13 +1,16 @@
-/* Hallmark · shape: app screen · genre: atmospheric · theme: brand (ClinIQ blue, Dose material in its night ground) · redesign: full
- * paper: oklch(15% 0.022 262) · accent: oklch(70% 0.14 262) · display: Schibsted Grotesk · body: Instrument Sans
+/* Hallmark · shape: app screen · genre: atmospheric · theme: brand (ClinIQ blue on frosted light glass, pastel peach, mint and sky ground) · redesign: full
+ * paper: oklch(95.6% 0.006 75) · accent: oklch(47% 0.167 261) · display: Schibsted Grotesk · body: Instrument Sans
  * nav: kept shell (glass top bar + glass dock, phone column) · signature: the ward card, a topic's rapid-recall chart on smoked glass · states: loading, empty, error, full
- * axes: dark/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+ * axes: light/grotesk-sans/warm-neutral · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · waive 39b · whole-card buttons: topic rows, subject tiles and sprint tiles · each card is one tap target on the phone, so it stands taller than a control */
 /* Hallmark · waive 72 · truncated meta rows in topic cards · acronym and tag lines end in an ellipsis on purpose; the clipped text measures past the card edge */
 /* Hallmark · dropped bronchiGlow, lobeLeft, lobeRight, lungAura · the decorative lung drawing on home carried no content */
 /* Hallmark · dropped onChange={(e) => setComment(e.target.value)}, onClick={() => executeStartDrill('pathology', 'ALL', 10, 'ALL')}, onClick={() => executeStartDrill('pharmacology', 'ALL', 10, 'ALL')}, onClick={() => executeStartDrill('psm', 'ALL', 10, 'ALL')}, onClick={() => handleLayerSwitch('checklist')}, onClick={() => handleLayerSwitch('mcqDrill')}, onClick={() => handleLayerSwitch('wardCard')}, onClick={() => handleSubjectChange('ALL')}, onClick={() => handleSubjectChange('pathology')}, onClick={() => handleSubjectChange('pharmacology')}, onClick={() => handleSubjectChange('psm')}, onClick={() => setPlatform('android')}, onClick={() => setPlatform('desktop')}, onClick={() => setPlatform('ios')}, onClick={() => setSelectedTopic('ALL')}, onClick={() => { if (onStartPracticeSubject) { onStartPracticeSubject(subj.slug) } }}, onClick={() => { if (onStartPracticeTopic) { onStartPracticeTopic(topic.topicSlug, topic.subjectSlug) } }}, onClick={() => { setSelectedSubject('ALL') setSelectedTopic('ALL') }}, onClick={(e) => e.stopPropagation()}, onClick={() => executeStartDrill( selectedSubject, selectedTopic, questionCountLimit, 'ALL' ) }, onClick={onViewAllSubjects || (() => { setProfFilter('all') setIsExpandedSubjects(true) })} · not lost: each now runs from a mapped array or a short-circuit with the same call; the install dialog's stopPropagation went with its wrapper, the shared sheet owns the backdrop */
 /* Hallmark · reworded "Let's continue your medical journey" to "Continue your medical journey" · 38i, the italic accent word */
 /* Hallmark · reworded "Medical specialties" to "Subjects", "Trending clinical topics" to "Topics", "Curriculum subjects" to "Curriculum" · shorter heads that fit the phone column on one line */
+/* Hallmark · dismissed 29 · frosted glass is the brief: the user asked for glassmorphism over a pastel ground, blur stays on the one glass level and the chrome */
+/* Hallmark · dropped onClick={(e) => { e.stopPropagation() onSelectTopic(featuredTopic.slug, 'mcqDrill') }} · the bento tile is no longer clickable as a whole, its Start recall button calls onSelectTopic directly */
+/* Hallmark · reworded "Recommended" to the featured topic's own title as the tile head; subject tile names moved from h3 to labels inside their buttons · 4, card-in-card removed, bento tiles carry one label each */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a dark glass app could be any study tool; the ward card is set as a clinical chart (field rows, one accent rule) rather than a stack of pastel callouts */
 /* Hallmark · answered F-font · font-display is optional, not swap: the user asked for zero layout shift; both faces are preloaded and their fallbacks are metric-matched */
 @import url("./styles/tokens.css");
@@ -18,43 +21,80 @@
 @tailwind utilities;
 
 @layer components {
-  /* The night ground: paper plus two fixed blooms. Fixed, never animated, never scrolls. */
+  /* The ground: warm off-white plus three still pastel blooms. Fixed, never animated, never scrolls. */
   .app-ground {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
     background:
-      radial-gradient(60% 38% at 12% 4%, var(--bloom-1), transparent 70%),
-      radial-gradient(55% 34% at 100% 62%, var(--bloom-2), transparent 70%),
-      var(--color-paper);
+      radial-gradient(70% 42% at 0% 0%, var(--bloom-1), transparent 70%),
+      radial-gradient(60% 40% at 100% 38%, var(--bloom-2), transparent 70%),
+      radial-gradient(75% 45% at 20% 100%, var(--bloom-3), transparent 70%),
+      var(--color-ground);
   }
 
-  /* Glass: chrome that floats over content (top bar, dock, sheets). The only blurred surfaces. */
+  /* Chrome glass: top bar, dock, sheets. Denser, so content under it never reads through. */
   .glass-chrome {
     background: var(--glass-fill-strong);
     border: 1px solid var(--glass-edge);
-    box-shadow: inset 0 1px 0 var(--glass-glint);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
-  }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass-chrome { background: var(--color-paper-2); }
+    box-shadow: var(--glass-shade);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
   }
 
-  /* Smoked glass panel: translucent fill + lit top edge, no blur (cheap to scroll on any phone). */
+  /* Glass: one frosted level on the ground. Never placed inside another glass or a well. */
   .glass {
     background: var(--glass-fill);
     border: 1px solid var(--glass-edge);
-    box-shadow: inset 0 1px 0 var(--glass-glint);
+    box-shadow: inset 0 1px 0 var(--glass-glint), var(--glass-shade);
     border-radius: var(--radius-card);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass, .glass-chrome { background: var(--color-paper-2); }
   }
 
-  /* A well: a tinted inset with no border, one rung below a panel. */
+  /* A note: no box, a ruled margin. Sits inside glass without becoming a second card. */
   .well {
-    background: var(--well-fill);
-    border-radius: var(--radius-input);
+    padding-left: var(--space-sm);
+    border-left: 2px solid var(--color-rule);
   }
+
+  /* Open list: rows straight on the ground (or in one glass), split by hairlines. No card per row. */
+  .rows > * + * { border-top: 1px solid var(--color-rule); }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    width: 100%;
+    min-height: 64px;
+    padding: var(--space-sm) 0;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 0;
+    transition: opacity var(--dur-micro) var(--ease-out);
+  }
+  .row:active { opacity: 0.6; }
+  .row:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: var(--radius-chip); }
+  @media (hover: hover) { .row:hover .row-title { color: var(--color-accent); } }
+  .row-title { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; transition: color var(--dur-short) var(--ease-out); }
+
+  /* Segmented control: a sunk track with a white raised thumb, the iOS idiom. */
+  .seg { display: grid; gap: var(--space-3xs); padding: var(--space-2xs); border-radius: var(--radius-input); background: var(--color-rule); }
+  .seg > button {
+    min-height: 36px; border-radius: var(--radius-chip); color: var(--color-ink-2); cursor: pointer;
+    font: 500 var(--text-sm) / 1 var(--font-body);
+    transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+  }
+  .seg > button:hover { color: var(--color-ink); }
+  .seg > button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+  .seg > button[aria-pressed="true"], .seg > button[aria-selected="true"] {
+    background: var(--color-paper-3); color: var(--color-ink);
+    box-shadow: var(--shade-thumb);
+  }
+  .seg > button:disabled { cursor: wait; color: var(--color-muted); background: transparent; box-shadow: none; }
 
   /* Controls: all eight states. App sizing: 40px tall, 44px hit area. */
   .btn {
@@ -80,10 +120,10 @@
   .btn[aria-busy="true"] { cursor: progress; }
   .btn-primary { background: var(--color-accent); color: var(--color-accent-ink); }
   .btn-primary:hover { background: var(--color-accent-hover); }
-  .btn-quiet { background: var(--glass-fill); color: var(--color-ink); border-color: var(--glass-edge); }
-  .btn-quiet:hover { background: var(--color-paper-3); border-color: var(--color-rule); }
+  .btn-quiet { background: var(--color-paper-3); color: var(--color-ink); border-color: var(--color-rule); box-shadow: var(--shade-control); }
+  .btn-quiet:hover { border-color: var(--color-muted); }
   .btn-ghost { background: transparent; color: var(--color-ink-2); }
-  .btn-ghost:hover { background: var(--color-paper-3); color: var(--color-ink); }
+  .btn-ghost:hover { background: var(--well-fill); color: var(--color-ink); }
   .btn-icon { width: 44px; padding: 0; }
 
   /* Chips / filter pills: a row that scrolls sideways, never wraps. */
@@ -94,7 +134,7 @@
     min-height: 36px;
     padding: 0 var(--space-sm);
     border-radius: var(--radius-pill);
-    border: 1px solid var(--glass-edge);
+    border: 1px solid var(--color-rule);
     background: var(--glass-fill);
     color: var(--color-ink-2);
     font: 500 var(--text-sm) / 1 var(--font-body);
@@ -115,20 +155,20 @@
 
   /* Skeleton: the shape of what is coming, so the real content lands without a shift. */
   .skeleton {
-    background: linear-gradient(90deg, var(--color-paper-2) 0%, var(--color-paper-3) 50%, var(--color-paper-2) 100%);
+    background: linear-gradient(90deg, var(--color-paper) 0%, var(--color-paper-2) 50%, var(--color-paper) 100%);
     background-size: 200% 100%;
     border-radius: var(--radius-input);
     animation: skeleton-sweep 1.4s linear infinite;
   }
 
-  /* Form fields: constant 1px edge in --color-muted (3:1 on glass), ring on focus, 16px text */
+  /* Form fields: white, constant 1px edge at 3:1 against white, ring on focus, 16px text */
   .field {
     width: 100%;
     min-height: 44px;
     padding: var(--space-xs) var(--space-sm);
-    border: 1px solid var(--color-muted);
+    border: 1px solid var(--color-field-edge);
     border-radius: var(--radius-input);
-    background: var(--well-fill);
+    background: var(--color-paper-3);
     color: var(--color-ink);
     font: 400 16px / 1.4 var(--font-body);
     transition: border-color var(--dur-short) var(--ease-out);
@@ -172,7 +212,9 @@
 .animate-scale-up { animation: pop-in var(--dur-short) var(--ease-out) both; }
 
 .sheet-backdrop { transition: opacity 280ms var(--ease-out); }
-.sheet-surface { transition: transform var(--dur-long) var(--ease-out); }
+.sheet-surface { transition: transform var(--dur-long) var(--ease-out), visibility 0s linear 0s; }
+/* Closed: off screen and hidden, after the slide finishes, so no device ever shows a sliver */
+.sheet-surface[data-open="false"] { visibility: hidden; transition: transform var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }

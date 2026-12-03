@@ -41,6 +41,7 @@ export default function Sheet({ isOpen, onClose, title, description, icon, foote
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
+        data-open={isOpen ? 'true' : 'false'}
         className={cn(
           'relative w-full max-w-[var(--container)] mx-auto glass-chrome rounded-t-sheet rounded-b-none border-b-0',
           'flex flex-col max-h-[85dvh] overflow-hidden sheet-surface outline-none',

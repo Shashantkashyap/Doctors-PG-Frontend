@@ -28,7 +28,7 @@ export default function GuidelinesSheet({
       title={programName}
       description={`Tier 3 protocol, ${subjectCode}`}
       icon={
-        <span className="w-11 h-11 rounded-input bg-paper-3 flex items-center justify-center shrink-0">
+        <span className="w-11 h-11 flex items-center justify-center shrink-0">
           <img src="/modern_3d_doctor_chatbot.svg" alt="" width="36" height="36" className="w-9 h-9 object-contain" />
         </span>
       }
@@ -66,7 +66,7 @@ export default function GuidelinesSheet({
         </section>
 
         {controversy && (
-          <section className="rounded-input bg-warn-soft p-4 flex flex-col gap-2" aria-labelledby="controversy-title">
+          <section className="border-l-2 border-warn pl-3 flex flex-col gap-2" aria-labelledby="controversy-title">
             <h3 id="controversy-title" className="text-base text-warn inline-flex items-center gap-2">
               <AlertTriangle className="w-4 h-4" aria-hidden="true" />
               NBE exam controversy, resolved

@@ -115,7 +115,7 @@ export default function NotebookScreen({ onSelectTopic, onUpdateCounts }) {
         </ul>
       ) : bookmarks.length === 0 ? (
         <div className="glass p-6 flex flex-col items-start gap-3">
-          <span aria-hidden="true" className="w-10 h-10 rounded-input bg-accent-soft text-accent flex items-center justify-center">
+          <span aria-hidden="true" className="text-accent">
             <Bookmark className="w-5 h-5" />
           </span>
           <p className="font-display text-lg text-ink">Nothing saved yet</p>

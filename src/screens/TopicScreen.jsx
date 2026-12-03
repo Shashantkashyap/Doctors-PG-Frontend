@@ -244,7 +244,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
           onClick={() => setIsGuidelinesSheetOpen(true)}
           className="glass press w-full p-4 text-left flex items-center gap-3 cursor-pointer"
         >
-          <span className="relative w-12 h-12 rounded-input bg-paper-3 flex items-center justify-center shrink-0">
+          <span className="relative w-12 h-12 flex items-center justify-center shrink-0">
             <img src="/modern_3d_doctor_chatbot.svg" alt="" width="40" height="40" className="w-10 h-10 object-contain" />
           </span>
           <span className="flex-1 min-w-0 flex flex-col gap-1">

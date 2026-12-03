@@ -9,6 +9,7 @@ export default {
       colors: {
         // Design tokens (src/styles/tokens.css). Use these names in every new class.
         paper: { DEFAULT: 'var(--color-paper)', 2: 'var(--color-paper-2)', 3: 'var(--color-paper-3)' },
+        ground: 'var(--color-ground)',
         ink: { DEFAULT: 'var(--color-ink)', 2: 'var(--color-ink-2)' },
         muted: 'var(--color-muted)',
         rule: 'var(--color-rule)',

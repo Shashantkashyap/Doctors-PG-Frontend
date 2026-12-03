@@ -8,6 +8,7 @@ import {
   Play,
   RotateCcw,
   Bookmark,
+  Target,
   Sparkles,
   Clock,
   Dna,
@@ -327,7 +328,7 @@ const FEATURED_CAPSULES_POOL = [
   },
 ]
 
-export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSubjects, savedCount = 0 }) {
+export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSubjects, onOpenTab, savedCount = 0 }) {
   const [activeFilter, setActiveFilter] = useState('trending')
   const [selectedSubjectSlug, setSelectedSubjectSlug] = useState('pharmacology')
   const [subjectTopics, setSubjectTopics] = useState([])
@@ -459,103 +460,80 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
     <div className="w-full min-w-0">
       <TopNavbar onOpenSearch={onOpenSearch} />
 
-      <div className="flex flex-col gap-8 pt-6">
-        {/* Greeting headline: one style, one weight */}
-        <section className="flex flex-col gap-4" aria-labelledby="explore-title">
-          <h1 id="explore-title" className="text-2xl">Continue your medical journey</h1>
+      <div className="flex flex-col gap-9 pt-5">
+        <h1 className="text-3xl">Continue your medical journey</h1>
 
-          {/* Filter chips: a row that scrolls sideways, never wraps */}
-          <div className="-mx-[var(--gutter)] overflow-x-auto no-scrollbar" role="toolbar" aria-label="Filter topics">
-            <div className="flex items-center gap-2 px-[var(--gutter)] w-max">
-              {[
-                { id: 'trending', label: 'Trending' },
-                { id: 'cardiology', label: 'Cardiology' },
-                { id: 'anatomy', label: 'Anatomy' },
-                { id: 'pharmacology', label: 'Pharmacology' },
-                { id: 'pathology', label: 'Pathology' },
-              ].map((chip) => (
-                <button
-                  key={chip.id}
-                  type="button"
-                  onClick={() => handleFilterSelect(chip.id)}
-                  aria-pressed={activeFilter === chip.id}
-                  className="chip"
-                >
-                  {chip.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Signature: today's topic, set as a ward chart on smoked glass */}
-        <section className="flex flex-col gap-3" aria-labelledby="recommended-title">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="recommended-title">Recommended</h2>
-            <button type="button" onClick={() => handleFilterSelect('trending')} className="btn btn-ghost -mr-3 text-accent">
-              View all
-            </button>
-          </div>
-
-          <article
-            onClick={() => onSelectTopic(featuredTopic.slug, 'mcqDrill')}
-            className="glass relative overflow-hidden cursor-pointer press"
-          >
-            {/* One accent rule down the chart's left edge */}
-            <span aria-hidden="true" className="absolute left-0 top-5 bottom-5 w-[3px] rounded-r-full bg-accent" />
-
-            <div className="p-5 pl-6 flex flex-col gap-4">
-              <div className="flex items-start justify-between gap-3">
-                <p className="label text-ink-2">
-                  {featuredTopic.subjectName}, today’s topic
-                </p>
-                <button
-                  type="button"
-                  onClick={handleShuffleFeatured}
-                  aria-label="Show another topic"
-                  className="btn btn-ghost btn-icon -mt-2.5 -mr-2.5 rounded-full"
-                >
-                  <RotateCcw className="w-[18px] h-[18px]" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="flex flex-col gap-2 -mt-2">
-                <h3 className="text-xl">{featuredTopic.title}</h3>
-                <p className="text-sm text-ink-2 measure">{featuredTopic.subtitle}</p>
-              </div>
-
-              {/* The three ways into every topic */}
-              <dl className="grid grid-cols-3 border-t border-rule pt-3">
-                {[
-                  { value: '3 min', label: 'Rapid recall' },
-                  { value: '10 min', label: 'Deep read' },
-                  { value: '10', label: 'MCQs' },
-                ].map((fact, i) => (
-                  <div key={fact.label} className={cn('flex flex-col gap-0.5 min-w-0', i > 0 && 'border-l border-rule pl-3')}>
-                    <dt className="text-xs text-muted order-2">{fact.label}</dt>
-                    <dd className="font-display text-base text-ink tabular order-1">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-
+        {/* Bento: one large tile for today's topic, two small tiles for the other ways in */}
+        <section aria-label="Start studying" className="grid grid-cols-2 gap-[var(--gap-columns)]">
+          <article className="glass col-span-2 p-5 flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-sm text-accent">{featuredTopic.subjectName}, today’s topic</p>
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onSelectTopic(featuredTopic.slug, 'mcqDrill')
-                }}
-                className="btn btn-primary w-full"
+                onClick={handleShuffleFeatured}
+                aria-label="Show another topic"
+                className="btn btn-ghost btn-icon -mt-3 -mr-3 rounded-full"
               >
-                <Play className="w-4 h-4" aria-hidden="true" />
-                Start recall
+                <RotateCcw className="w-[18px] h-[18px]" aria-hidden="true" />
               </button>
             </div>
+            <div className="flex flex-col gap-2 -mt-3">
+              <h2 className="text-2xl">{featuredTopic.title}</h2>
+              <p className="text-sm text-ink-2 measure">{featuredTopic.subtitle}</p>
+            </div>
+            <dl className="flex items-baseline gap-5 text-sm">
+              {[
+                { value: '3 min', label: 'recall' },
+                { value: '10 min', label: 'deep read' },
+                { value: '10', label: 'MCQs' },
+              ].map((fact) => (
+                <div key={fact.label} className="flex items-baseline gap-1.5">
+                  <dd className="font-display text-ink tabular">{fact.value}</dd>
+                  <dt className="text-muted">{fact.label}</dt>
+                </div>
+              ))}
+            </dl>
+            <button type="button" onClick={() => onSelectTopic(featuredTopic.slug, 'mcqDrill')} className="btn btn-primary w-full">
+              <Play className="w-4 h-4" aria-hidden="true" />
+              Start recall
+            </button>
           </article>
+
+          <button
+            type="button"
+            onClick={() => (onOpenTab ? onOpenTab('mcqs') : onSelectTopic(featuredTopic.slug, 'mcqDrill'))}
+            className="glass press min-h-[136px] p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
+          >
+            <span aria-hidden="true" className="w-10 h-10 rounded-full bg-accent text-accent-ink flex items-center justify-center">
+              <Target className="w-5 h-5" />
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-display font-bold text-base text-ink">Questions</span>
+              <span className="text-xs text-muted">Sprints and custom drills</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpenTab && onOpenTab('notebook')}
+            className="glass press min-h-[136px] p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
+          >
+            <span className="flex items-start justify-between">
+              <span aria-hidden="true" className="w-10 h-10 rounded-full bg-paper-3 text-ink flex items-center justify-center">
+                <Bookmark className="w-5 h-5" />
+              </span>
+              <span className="figure text-2xl text-ink tabular">{savedCount}</span>
+            </span>
+            <span className="flex flex-col gap-0.5">
+              <span className="font-display font-bold text-base text-ink">Saved</span>
+              <span className="text-xs text-muted">Your notebook</span>
+            </span>
+          </button>
         </section>
 
-        {/* Subjects */}
+        {/* Subjects: tiles straight on the ground, one level of glass */}
         <section className="flex flex-col gap-3" aria-labelledby="subjects-title">
-          <div className="flex items-baseline justify-between gap-3">
+          <div className="flex items-center justify-between gap-3">
             <h2 id="subjects-title">
               Subjects <span className="text-muted font-body font-normal text-sm tabular">19</span>
             </h2>
@@ -575,29 +553,25 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
             </button>
           </div>
 
-          <div className="-mx-[var(--gutter)] overflow-x-auto no-scrollbar" role="toolbar" aria-label="Filter subjects by phase">
-            <div className="flex items-center gap-2 px-[var(--gutter)] w-max">
-              {[
-                { id: 'all', label: 'All', count: 19 },
-                { id: 'clinical', label: 'Clinical', count: 12 },
-                { id: 'para', label: 'Para-clinical', count: 4 },
-                { id: 'pre', label: 'Pre-clinical', count: 3 },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    setProfFilter(tab.id)
-                    setIsExpandedSubjects(false)
-                  }}
-                  aria-pressed={profFilter === tab.id}
-                  className="chip"
-                >
-                  {tab.label}
-                  <span className="tabular opacity-70">{tab.count}</span>
-                </button>
-              ))}
-            </div>
+          <div role="group" aria-label="Filter subjects by phase" className="seg grid-cols-4">
+            {[
+              { id: 'all', label: 'All' },
+              { id: 'clinical', label: 'Clinical' },
+              { id: 'para', label: 'Para' },
+              { id: 'pre', label: 'Pre' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setProfFilter(tab.id)
+                  setIsExpandedSubjects(false)
+                }}
+                aria-pressed={profFilter === tab.id}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
           <div className="grid grid-cols-2 gap-[var(--gap-columns)]">
@@ -611,28 +585,20 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
                   onClick={() => handleSelectSubject(sub)}
                   aria-pressed={isSelected}
                   className={cn(
-                    'glass press text-left p-4 min-h-[124px] flex flex-col justify-between gap-3 min-w-0 cursor-pointer',
+                    'glass press text-left p-4 min-h-[120px] flex flex-col justify-between gap-3 min-w-0 cursor-pointer',
                     isSelected && 'border-accent'
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'w-9 h-9 rounded-input flex items-center justify-center',
-                        sub.isLive ? 'bg-accent-soft text-accent' : 'bg-paper-3 text-muted'
-                      )}
-                    >
-                      <Icon className="w-5 h-5" />
+                  <span className="flex items-center justify-between gap-2">
+                    <Icon className={cn('w-6 h-6', sub.isLive ? 'text-accent' : 'text-muted')} aria-hidden="true" />
+                    <span className={cn('text-xs tabular', sub.isLive ? 'text-success' : 'text-muted')}>
+                      {sub.isLive ? `${sub.count} ready` : 'Soon'}
                     </span>
-                    <span className="text-xs text-muted tabular">
-                      {sub.isLive ? `${sub.count} ready` : sub.code}
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm truncate">{sub.name}</h3>
-                    <p className="text-xs text-muted truncate mt-0.5">{sub.pearl}</p>
-                  </div>
+                  </span>
+                  <span className="min-w-0 flex flex-col gap-0.5">
+                    <span className="font-display font-bold text-sm text-ink truncate">{sub.name}</span>
+                    <span className="text-xs text-muted truncate">{sub.pearl}</span>
+                  </span>
                 </button>
               )
             })}
@@ -643,68 +609,48 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
               type="button"
               onClick={() => setIsExpandedSubjects(!isExpandedSubjects)}
               aria-expanded={isExpandedSubjects}
-              className="btn btn-quiet w-full"
+              className="btn btn-ghost w-full text-accent"
             >
-              {isExpandedSubjects ? 'Show fewer subjects' : `Show all 19 subjects`}
-              {isExpandedSubjects ? (
-                <ChevronUp className="w-4 h-4" aria-hidden="true" />
-              ) : (
-                <ChevronDown className="w-4 h-4" aria-hidden="true" />
-              )}
+              {isExpandedSubjects ? 'Show fewer subjects' : 'Show all 19 subjects'}
+              {isExpandedSubjects ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
             </button>
           )}
         </section>
 
-        {/* Questions */}
-        <section
-          onClick={() => onSelectTopic(featuredTopic.slug, 'mcqDrill')}
-          className="glass press p-5 flex flex-col gap-4 cursor-pointer"
-          aria-labelledby="questions-title"
-        >
-          <div className="flex flex-col gap-2">
-            <h2 id="questions-title">Questions</h2>
-            <p className="text-sm text-ink-2 measure">
-              View your question queues, track progress or build a custom quiz to focus on your key topics.
-            </p>
-          </div>
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-1.5 text-sm text-ink-2">
-              <Bookmark className="w-4 h-4 text-muted" aria-hidden="true" />
-              <span className="tabular">{savedCount}</span> saved
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onSelectTopic(featuredTopic.slug, 'mcqDrill')
-              }}
-              className="btn btn-quiet"
-            >
-              Open questions
-              <ChevronRight className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </section>
-
-        {/* Topic list */}
+        {/* Topics: an open list on the ground, hairlines between rows */}
         <section id="clinical-topics-section" className="flex flex-col gap-3 scroll-mt-20" aria-labelledby="topics-title">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="topics-title">{topicListTitle}</h2>
             <span className="text-sm text-muted tabular">{totalTopics} topics</span>
           </div>
 
+          <div className="-mx-[var(--gutter)] overflow-x-auto no-scrollbar" role="toolbar" aria-label="Filter topics">
+            <div className="flex items-center gap-2 px-[var(--gutter)] w-max">
+              {[
+                { id: 'trending', label: 'Trending' },
+                { id: 'cardiology', label: 'Cardiology' },
+                { id: 'anatomy', label: 'Anatomy' },
+                { id: 'pharmacology', label: 'Pharmacology' },
+                { id: 'pathology', label: 'Pathology' },
+              ].map((chip) => (
+                <button key={chip.id} type="button" onClick={() => handleFilterSelect(chip.id)} aria-pressed={activeFilter === chip.id} className="chip">
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {isLoadingTopics ? (
-            <ul className="flex flex-col gap-2" aria-busy="true" aria-label="Loading topics">
+            <ul className="rows" aria-busy="true" aria-label="Loading topics">
               {Array.from({ length: 4 }).map((_, i) => (
-                <li key={i} className="glass p-4 min-h-[92px] flex flex-col justify-center gap-2.5">
+                <li key={i} className="py-4 flex flex-col gap-2.5">
                   <div className="skeleton h-3 w-24" />
                   <div className="skeleton h-4 w-3/4" />
-                  <div className="skeleton h-3 w-1/2" />
                 </li>
               ))}
             </ul>
           ) : paginatedTopics.length === 0 ? (
-            <div className="glass p-5 flex flex-col items-start gap-3">
+            <div className="py-6 flex flex-col items-start gap-3 border-t border-rule">
               <p className="font-display text-base">No topics here yet</p>
               <p className="text-sm text-ink-2">This subject has no published capsules. Trending topics are ready to revise now.</p>
               <button type="button" onClick={() => handleFilterSelect('trending')} className="btn btn-quiet">
@@ -712,27 +658,23 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
               </button>
             </div>
           ) : (
-            <div className="flex flex-col gap-2">
-              <ul className="flex flex-col gap-2">
-                {paginatedTopics.map((topic) => (
+            <>
+              <ul className="rows border-t border-rule">
+                {paginatedTopics.map((topic, i) => (
                   <li key={topic.id}>
-                    <button
-                      type="button"
-                      onClick={() => onSelectTopic(topic.slug)}
-                      className="glass press w-full min-h-[92px] p-4 text-left flex items-center gap-3 cursor-pointer"
-                    >
-                      <div className="min-w-0 flex-1 flex flex-col gap-1">
-                        <p className="flex items-center gap-2 text-xs min-w-0">
-                          <span className="text-accent truncate">{topic.subtopic || 'High yield'}</span>
+                    <button type="button" onClick={() => onSelectTopic(topic.slug)} className="row">
+                      <span aria-hidden="true" className="w-7 text-sm text-muted tabular shrink-0 self-start pt-0.5">
+                        {String(startIndex + i + 1).padStart(2, '0')}
+                      </span>
+                      <span className="min-w-0 flex-1 flex flex-col gap-1">
+                        <span className="row-title font-display text-base text-ink">{topic.title}</span>
+                        <span className="flex items-center gap-2 text-xs min-w-0 overflow-hidden">
+                          <span className="text-accent truncate min-w-0">{topic.subtopic || 'High yield'}</span>
                           <span className="inline-flex items-center gap-1 text-muted shrink-0">
-                            <Clock className="w-3.5 h-3.5" aria-hidden="true" />3-min capsule
+                            <Clock className="w-3.5 h-3.5" aria-hidden="true" />3 min
                           </span>
-                        </p>
-                        <h3 className="text-base">{topic.title}</h3>
-                        {topic.acronyms && topic.acronyms.length > 0 && (
-                          <p className="text-xs text-muted truncate">{topic.acronyms.slice(0, 4).join(', ')}</p>
-                        )}
-                      </div>
+                        </span>
+                      </span>
                       <ChevronRight className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
                     </button>
                   </li>
@@ -740,7 +682,7 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
               </ul>
 
               {totalPages > 1 && (
-                <nav className="flex items-center justify-between gap-3 pt-2" aria-label="Topic pages">
+                <nav className="flex items-center justify-between gap-3" aria-label="Topic pages">
                   <p className="text-sm text-muted tabular">
                     {startIndex + 1} to {Math.min(startIndex + ITEMS_PER_PAGE, totalTopics)} of {totalTopics}
                   </p>
@@ -779,7 +721,7 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
                   </div>
                 </nav>
               )}
-            </div>
+            </>
           )}
         </section>
       </div>
