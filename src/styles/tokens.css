@@ -84,6 +84,7 @@
   --glass-blur: 18px;
   --bloom-1: oklch(47% 0.167 261 / 0.38);
   --bloom-2: oklch(55% 0.1 230 / 0.2);
+  --well-fill: oklch(13% 0.02 262 / 0.55);
   --scrim: oklch(10% 0.02 262 / 0.6);
 
   /* Faces: two families, three weights (400, 500, 700) */

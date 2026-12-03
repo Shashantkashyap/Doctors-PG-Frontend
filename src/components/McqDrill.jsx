@@ -1,12 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import {
-  CheckCircle2,
-  XCircle,
-  ArrowRight,
-  RotateCcw,
-  ChevronRight,
-  Target,
-} from 'lucide-react'
+import { Check, X, RotateCcw, ChevronRight } from 'lucide-react'
 import { apiService } from '../api/client'
 import { analyticsStore } from '../utils/analyticsStore'
 import { resolveFallbackQuestions } from '../data/fallbackTopics'
@@ -142,17 +135,26 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
 
   if (isLoading) {
     return (
-      <div className="py-20 text-center space-y-2.5">
-        <div className="w-6 h-6 border-2 border-slate-200 border-t-sky-500 rounded-full animate-spin mx-auto" />
-        <p className="text-xs text-slate-500 font-medium">Loading clinical vignette MCQs...</p>
+      <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading questions">
+        <div className="skeleton h-5 w-40" />
+        <div className="skeleton h-6 w-full" />
+        <div className="glass p-5 flex flex-col gap-3">
+          <div className="skeleton h-4 w-full" />
+          <div className="skeleton h-4 w-5/6" />
+          <div className="skeleton h-4 w-2/3" />
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="skeleton h-[52px] w-full" />
+          ))}
+        </div>
       </div>
     )
   }
 
   if (!questions || questions.length === 0) {
     return (
-      <div className="py-16 text-center text-slate-500 space-y-2 rounded-2xl bg-white/70 border border-white/80 p-6 shadow-sm">
-        <p className="text-xs font-medium">No questions recorded for this topic yet.</p>
+      <div className="glass p-5 flex flex-col gap-2">
+        <p className="font-display text-base text-ink">No questions for this topic yet</p>
+        <p className="text-sm text-ink-2">Revise the 3-minute card for now. Questions appear here once they are published.</p>
       </div>
     )
   }
@@ -168,183 +170,167 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
   if (isCompleted) {
     const accuracy = Math.round((correctCount / questions.length) * 100)
     return (
-      <div className="p-6 rounded-[24px] backdrop-blur-xl bg-white/85 border border-white/90 text-center space-y-5 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] my-2 animate-fade-in">
-        <div>
-          <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400">
-            Session Performance
-          </span>
-          <h3 className="text-2xl font-black text-slate-900 mt-1">
-            {correctCount} / {questions.length} Correct
-          </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Accuracy: <span className="text-emerald-600 font-bold">{accuracy}%</span>
+      <section className="glass p-5 flex flex-col gap-5" aria-labelledby="drill-result">
+        <div className="flex flex-col gap-1">
+          <h2 id="drill-result" className="text-2xl tabular">
+            {correctCount} of {questions.length} correct
+          </h2>
+          <p className="text-sm text-ink-2">
+            Accuracy <span className="text-ink tabular">{accuracy}%</span>. Tap a question to see its rule-out.
           </p>
         </div>
 
-        <div className="grid grid-cols-5 gap-2 max-w-xs mx-auto py-1">
+        <ol className="grid grid-cols-5 gap-2">
           {questions.map((q, idx) => {
             const chosen = selectedAnswers[idx]
             const isQCorrect = chosen === q.correctIndex
+            const state = chosen === undefined ? 'skipped' : isQCorrect ? 'correct' : 'wrong'
             return (
-              <button
-                key={idx}
-                onClick={() => {
-                  setCurrentIndex(idx)
-                  setIsCompleted(false)
-                  setIsDrawerOpen(true)
-                }}
-                className={cn(
-                  'h-8 rounded-lg font-mono text-xs font-semibold border flex items-center justify-center transition-all cursor-pointer',
-                  chosen === undefined
-                    ? 'bg-slate-100 text-slate-500 border-slate-200'
-                    : isQCorrect
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300 font-bold'
-                    : 'bg-rose-50 text-rose-700 border-rose-300 font-bold'
-                )}
-              >
-                {idx + 1}
-              </button>
+              <li key={idx}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCurrentIndex(idx)
+                    setIsCompleted(false)
+                    setIsDrawerOpen(true)
+                  }}
+                  aria-label={`Question ${idx + 1}, ${state}`}
+                  className={cn(
+                    'w-full h-11 rounded-input text-sm tabular flex items-center justify-center gap-1 cursor-pointer border',
+                    'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+                    state === 'skipped' && 'bg-paper text-muted border-transparent',
+                    state === 'correct' && 'bg-success-soft text-success border-success',
+                    state === 'wrong' && 'bg-error-soft text-error border-error'
+                  )}
+                >
+                  {state === 'correct' && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {state === 'wrong' && <X className="w-3.5 h-3.5" aria-hidden="true" />}
+                  {idx + 1}
+                </button>
+              </li>
             )
           })}
-        </div>
+        </ol>
 
-        <button
-          onClick={handleRestart}
-          className="w-full py-3 px-4 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer active:scale-95"
-        >
-          <RotateCcw className="w-3.5 h-3.5 stroke-[2.2]" />
-          <span>Practice Drill Again</span>
+        <button type="button" onClick={handleRestart} className="btn btn-primary w-full">
+          <RotateCcw className="w-4 h-4" aria-hidden="true" />
+          Practise again
         </button>
-      </div>
+      </section>
     )
   }
 
   const optionLetters = ['A', 'B', 'C', 'D']
 
   return (
-    <div className="space-y-3.5 pb-4 animate-fade-in">
-      {/* Progress Header */}
-      <div className="flex items-center justify-between text-xs text-slate-600 px-0.5 font-medium">
-        <span className="font-extrabold text-slate-900">
-          Question {currentIndex + 1} of {questions.length}
-        </span>
-
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <p className="text-sm text-ink-2">
+          Question <span className="text-ink tabular">{currentIndex + 1}</span> of{' '}
+          <span className="tabular">{questions.length}</span>
+        </p>
         {currentQ.pyqTag && (
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold">
-            {currentQ.pyqTag}
-          </span>
+          <span className="text-xs text-warn px-2.5 py-1 rounded-full bg-warn-soft truncate max-w-[55%]">{currentQ.pyqTag}</span>
         )}
       </div>
 
-      {/* Segmented Progress Track */}
-      <div className="flex items-center gap-1">
+      {/* Progress track: each segment is a 24px-tall tap target around a 4px bar */}
+      <nav aria-label="Questions" className="flex items-center gap-1">
         {questions.map((_, i) => {
           const ans = selectedAnswers[i]
           const isDone = ans !== undefined
           const isQCorrect = isDone && ans === questions[i].correctIndex
           const isCurrent = i === currentIndex
-
           return (
             <button
               key={i}
+              type="button"
               onClick={() => setCurrentIndex(i)}
-              className={cn(
-                'h-1.5 flex-1 rounded-full transition-all duration-150 cursor-pointer',
-                isCurrent && 'ring-2 ring-sky-400 bg-sky-500',
-                !isDone && 'bg-slate-200',
-                isDone && isQCorrect && 'bg-emerald-500',
-                isDone && !isQCorrect && 'bg-rose-500'
-              )}
-            />
+              aria-label={`Go to question ${i + 1}`}
+              aria-current={isCurrent ? 'step' : undefined}
+              className="group flex-1 h-6 flex items-center cursor-pointer rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <span
+                className={cn(
+                  'block w-full rounded-full transition-colors duration-short ease-out',
+                  isCurrent ? 'h-1.5 bg-accent' : 'h-1',
+                  !isCurrent && !isDone && 'bg-rule',
+                  !isCurrent && isDone && isQCorrect && 'bg-success',
+                  !isCurrent && isDone && !isQCorrect && 'bg-error'
+                )}
+              />
+            </button>
           )
         })}
-      </div>
+      </nav>
 
-      {/* Question Card */}
-      <div className="p-4 sm:p-5 rounded-[24px] backdrop-blur-xl bg-white/85 border border-white/90 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)] space-y-4">
-        {/* Question Stem */}
-        <p className="text-xs sm:text-sm font-bold text-slate-900 leading-relaxed break-words">
-          {currentQ.question}
-        </p>
+      <section className="glass p-5 flex flex-col gap-4" aria-label={`Question ${currentIndex + 1}`}>
+        <p className="text-base text-ink leading-relaxed break-words">{currentQ.question}</p>
 
-        {/* 4 Options */}
-        <div className="space-y-2 pt-1">
+        <div className="flex flex-col gap-2" role="group" aria-label="Options">
           {currentQ.options?.map((optionText, optIdx) => {
             const isChosen = currentSelected === optIdx
             const isCorrectOption = optIdx === currentQ.correctIndex
-
-            let optionStyle =
-              'bg-slate-50/80 hover:bg-slate-100/90 border-slate-200/80 text-slate-800'
-
-            if (hasAnsweredCurrent) {
-              if (isCorrectOption) {
-                optionStyle = 'bg-emerald-50/90 border-emerald-400 text-emerald-950 font-bold shadow-xs'
-              } else if (isChosen) {
-                optionStyle = 'bg-rose-50/90 border-rose-400 text-rose-950 font-bold shadow-xs'
-              } else {
-                optionStyle = 'bg-slate-50/40 border-slate-200/40 text-slate-400 opacity-60'
-              }
-            }
+            const state = !hasAnsweredCurrent
+              ? 'open'
+              : isCorrectOption
+              ? 'correct'
+              : isChosen
+              ? 'wrong'
+              : 'dim'
 
             return (
               <button
                 key={optIdx}
+                type="button"
                 onClick={() => handleSelectOption(optIdx)}
+                aria-pressed={isChosen}
                 className={cn(
-                  'w-full p-3.5 rounded-xl border text-left flex items-start gap-3 transition-all duration-150 active:scale-[0.99] touch-manipulation cursor-pointer',
-                  optionStyle
+                  'w-full min-h-[52px] p-3 rounded-input border text-left flex items-start gap-3 cursor-pointer',
+                  'transition-colors duration-short ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+                  state === 'open' && 'bg-[var(--well-fill)] border-glass-edge text-ink hover:border-rule hover:bg-paper-3',
+                  state === 'correct' && 'bg-success-soft border-success text-ink',
+                  state === 'wrong' && 'bg-error-soft border-error text-ink',
+                  state === 'dim' && 'bg-transparent border-glass-edge text-muted'
                 )}
               >
                 <span
+                  aria-hidden="true"
                   className={cn(
-                    'w-5 h-5 rounded-md font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border',
-                    hasAnsweredCurrent && isCorrectOption
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : hasAnsweredCurrent && isChosen
-                      ? 'bg-rose-600 text-white border-rose-600'
-                      : 'bg-white text-slate-600 border-slate-200 shadow-2xs'
+                    'w-7 h-7 rounded-[8px] text-sm font-medium flex items-center justify-center shrink-0',
+                    state === 'correct' ? 'bg-success text-paper' : state === 'wrong' ? 'bg-error text-paper' : 'bg-paper-3 text-ink-2'
                   )}
                 >
-                  {optionLetters[optIdx]}
+                  {state === 'correct' ? <Check className="w-4 h-4" /> : state === 'wrong' ? <X className="w-4 h-4" /> : optionLetters[optIdx]}
                 </span>
-
-                <span className="text-xs sm:text-sm font-medium leading-relaxed flex-1 min-w-0 break-words">
+                <span className="text-sm leading-relaxed flex-1 min-w-0 break-words pt-1">
+                  <span className="visually-hidden">Option {optionLetters[optIdx]}: </span>
                   {optionText}
+                  {state === 'correct' && <span className="visually-hidden"> (correct answer)</span>}
+                  {state === 'wrong' && <span className="visually-hidden"> (your answer, incorrect)</span>}
                 </span>
-
-                {hasAnsweredCurrent && isCorrectOption && (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                )}
-                {hasAnsweredCurrent && isChosen && !isCorrectOption && (
-                  <XCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                )}
               </button>
             )
           })}
         </div>
 
-        {/* View Rule Out Drawer trigger */}
-        {hasAnsweredCurrent && (
-          <div className="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
-            <button
-              onClick={() => setIsDrawerOpen(true)}
-              className="text-xs font-bold text-sky-700 hover:text-sky-900 cursor-pointer transition-colors"
-            >
-              View 4-Option Rule-Out &rarr;
-            </button>
+        {/* Action row is always rendered, so answering never shifts the layout */}
+        <div className="pt-3 flex items-center justify-between gap-2 border-t border-rule">
+          <button
+            type="button"
+            onClick={() => setIsDrawerOpen(true)}
+            disabled={!hasAnsweredCurrent}
+            className="btn btn-ghost -ml-3 text-accent disabled:text-muted"
+          >
+            See why each option fails
+          </button>
+          <button type="button" onClick={handleNextQuestion} disabled={!hasAnsweredCurrent} className="btn btn-primary">
+            {currentIndex < questions.length - 1 ? 'Next question' : 'Finish drill'}
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
 
-            <button
-              onClick={handleNextQuestion}
-              className="py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 active:scale-95 transition-all shadow-sm cursor-pointer"
-            >
-              <span>{currentIndex < questions.length - 1 ? 'Next' : 'Finish'}</span>
-              <ChevronRight className="w-3.5 h-3.5 stroke-[2.2]" />
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* 4-Option Rule Out Drawer */}
       <RuleOutDrawer
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}

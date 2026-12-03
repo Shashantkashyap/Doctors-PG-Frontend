@@ -223,7 +223,7 @@ export default function App() {
         )}
 
         {/* Main Content Area */}
-        <main className={`flex-1 w-full min-w-0 ${!currentTopicSlug && !isSearchOpen ? 'pb-dock' : 'pb-10'}`}>
+        <main className={`flex-1 w-full min-w-0 ${!currentTopicSlug && !isSearchOpen ? 'pb-dock' : 'pb-24'}`}>
           {isSearchOpen ? (
             <SearchScreen
               onClose={handleCloseSearch}

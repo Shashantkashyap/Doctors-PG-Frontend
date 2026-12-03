@@ -1,10 +1,8 @@
 import React, { useState } from 'react'
 import {
   ChevronDown,
-  ChevronUp,
   CheckCircle2,
   Circle,
-  BookOpen,
 } from 'lucide-react'
 import { cn } from '../utils/cn'
 
@@ -51,18 +49,18 @@ function MarkdownDomainRenderer({ content = '' }) {
   }
 
   return (
-    <div className="space-y-2 text-xs text-slate-700 leading-relaxed font-sans">
+    <div className="flex flex-col gap-3 text-sm text-ink-2 leading-relaxed">
       {blocks.map((block, i) => {
         if (block.type === 'h2') {
           return (
-            <h3 key={i} className="text-xs sm:text-sm font-bold text-slate-900 pt-2 border-b border-slate-100 pb-1">
+            <h3 key={i} className="text-sm text-ink pt-2 pb-1 border-b border-rule">
               {block.text}
             </h3>
           )
         }
         if (block.type === 'h3') {
           return (
-            <h4 key={i} className="text-xs font-bold text-blue-700 pt-1">
+            <h4 key={i} className="text-sm text-accent pt-1">
               {block.text}
             </h4>
           )
@@ -70,24 +68,24 @@ function MarkdownDomainRenderer({ content = '' }) {
         if (block.type === 'table') {
           const [header, ...bodyRows] = block.rows
           return (
-            <div key={i} className="overflow-x-auto my-2 rounded-xl border border-slate-200/80 bg-slate-50/70 shadow-2xs">
-              <table className="w-full text-left border-collapse text-xs">
+            <div key={i} className="-mx-5 overflow-x-auto no-scrollbar">
+              <table className="min-w-full text-left border-collapse text-sm mx-5" style={{ width: 'max-content', maxWidth: 'none' }}>
                 {header && (
                   <thead>
-                    <tr className="bg-slate-100/80 border-b border-slate-200/70 text-slate-900">
+                    <tr className="border-b border-rule">
                       {header.map((col, cIdx) => (
-                        <th key={cIdx} className="p-2.5 font-bold border-r border-slate-200/70 last:border-r-0">
+                        <th key={cIdx} scope="col" className="py-2 pr-4 font-medium text-ink whitespace-nowrap align-bottom">
                           {col}
                         </th>
                       ))}
                     </tr>
                   </thead>
                 )}
-                <tbody className="divide-y divide-slate-200/60 text-slate-800">
+                <tbody className="divide-y divide-rule">
                   {bodyRows.map((row, rIdx) => (
-                    <tr key={rIdx} className="hover:bg-white transition-colors">
+                    <tr key={rIdx}>
                       {row.map((cell, cIdx) => (
-                        <td key={cIdx} className="p-2.5 border-r border-slate-200/60 last:border-r-0">
+                        <td key={cIdx} className={cn('py-2.5 pr-4 align-top min-w-[8rem] max-w-[14rem]', cIdx === 0 ? 'text-ink' : 'text-ink-2')}>
                           {cell}
                         </td>
                       ))}
@@ -100,14 +98,14 @@ function MarkdownDomainRenderer({ content = '' }) {
         }
         if (block.type === 'bullet') {
           return (
-            <div key={i} className="flex items-start gap-2 pl-1">
-              <span className="text-blue-600 font-bold mt-0.5">•</span>
-              <span className="flex-1">{block.text}</span>
-            </div>
+            <p key={i} className="flex items-start gap-2.5">
+              <span aria-hidden="true" className="mt-[0.6em] w-1.5 h-1.5 rounded-full bg-muted shrink-0" />
+              <span className="flex-1 break-words">{block.text}</span>
+            </p>
           )
         }
         return (
-          <p key={i} className="text-slate-700">
+          <p key={i} className="break-words">
             {block.text}
           </p>
         )
@@ -122,8 +120,9 @@ export default function Checklist({ checklist = [] }) {
 
   if (!checklist || checklist.length === 0) {
     return (
-      <div className="py-16 text-center text-slate-400 font-medium">
-        <p className="text-xs">Clinical knowledge base is in editorial preparation.</p>
+      <div className="glass p-5 flex flex-col gap-2">
+        <p className="font-display text-base text-ink">Deep notes are not ready yet</p>
+        <p className="text-sm text-ink-2">This topic’s 10-minute checklist is still being written. The 3-minute card and MCQs are ready now.</p>
       </div>
     )
   }
@@ -156,114 +155,86 @@ export default function Checklist({ checklist = [] }) {
   }
 
   return (
-    <div className="space-y-3 pb-4 animate-fade-in font-sans">
-      {/* Controls & Domain Progress Header */}
-      <div className="p-3.5 rounded-[22px] backdrop-blur-xl bg-white/80 border border-white/90 shadow-[0_4px_18px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.95)] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <BookOpen className="w-4 h-4 text-blue-600 stroke-[2] shrink-0" />
-          <div>
-            <h3 className="text-xs font-bold text-slate-900">
-              10-Minute Knowledge Base ({checklist.length} Domains)
-            </h3>
-            <span className="text-[10.5px] text-slate-500 font-medium">
-              Structured clinical checklist & comparative tables
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={expandAll}
-            className="text-slate-500 hover:text-slate-900 transition-colors text-[11px] font-semibold cursor-pointer"
-          >
-            Expand
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <p className="text-sm text-ink-2">
+          <span className="text-ink tabular">{checklist.length}</span> domains, tables and checkpoints
+        </p>
+        <div className="flex items-center -mr-3">
+          <button type="button" onClick={expandAll} className="btn btn-ghost px-3">
+            Expand all
           </button>
-          <span className="text-slate-300">·</span>
-          <button
-            onClick={collapseAll}
-            className="text-slate-500 hover:text-slate-900 transition-colors text-[11px] font-semibold cursor-pointer"
-          >
+          <button type="button" onClick={collapseAll} className="btn btn-ghost px-3">
             Collapse
           </button>
         </div>
       </div>
 
-      {/* Accordion Cards for Domains */}
-      <div className="space-y-2.5">
+      <div className="flex flex-col gap-2">
         {checklist.map((section, idx) => {
           const isOpen = Boolean(openSections[idx])
           const bullets = section.bullets || []
           const hasMarkdown = Boolean(section.contentMarkdown || section.content)
           const domainName = section.domain || section.title || `Domain ${idx + 1}`
+          const panelId = `checklist-panel-${idx}`
 
           return (
-            <div
-              key={idx}
-              className={cn(
-                'rounded-[22px] border transition-all duration-150 overflow-hidden',
-                isOpen
-                  ? 'backdrop-blur-xl bg-white/90 border-blue-500/40 shadow-xs ring-1 ring-blue-500/10'
-                  : 'backdrop-blur-xl bg-white/75 hover:bg-white/90 border-white/85 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04)]'
-              )}
-            >
-              {/* Accordion Header */}
-              <button
-                onClick={() => toggleSection(idx)}
-                className="w-full p-3.5 flex items-center justify-between text-left transition-colors gap-2 cursor-pointer"
-              >
-                <div className="min-w-0 flex-1">
-                  <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 leading-snug break-words">
-                    {domainName}
-                  </h4>
-                </div>
+            <section key={idx} className={cn('glass overflow-hidden', isOpen && 'border-rule')}>
+              <h3 className="m-0">
+                <button
+                  type="button"
+                  onClick={() => toggleSection(idx)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="w-full min-h-[56px] px-5 py-3 flex items-center justify-between gap-3 text-left cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 rounded-card"
+                >
+                  <span className="font-display text-base text-ink break-words min-w-0">{domainName}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={cn('w-5 h-5 text-muted shrink-0 transition-transform duration-short ease-out', isOpen && 'rotate-180')}
+                  />
+                </button>
+              </h3>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-slate-400" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-slate-400" />
-                  )}
-                </div>
-              </button>
-
-              {/* Accordion Body */}
               {isOpen && (
-                <div className="px-4 pb-4 pt-1 space-y-2 border-t border-slate-100">
-                  {hasMarkdown && (
-                    <MarkdownDomainRenderer content={section.contentMarkdown || section.content} />
+                <div id={panelId} className="px-5 pb-5 pt-1 flex flex-col gap-3">
+                  {section.title && section.domain && section.title !== section.domain && (
+                    <p className="text-sm text-ink">{section.title}</p>
                   )}
+                  {hasMarkdown && <MarkdownDomainRenderer content={section.contentMarkdown || section.content} />}
 
                   {bullets && bullets.length > 0 && (
-                    <div className="space-y-1.5 pt-1">
+                    <ul className="flex flex-col gap-1">
                       {bullets.map((bullet, bIdx) => {
                         const isChecked = Boolean(checkedMap[`${idx}-${bIdx}`])
                         return (
-                          <div
-                            key={bIdx}
-                            onClick={() => toggleBullet(idx, bIdx)}
-                            className={cn(
-                              'p-2 rounded-xl flex items-start gap-2.5 text-xs leading-relaxed transition-all cursor-pointer select-none active:scale-[0.99]',
-                              isChecked
-                                ? 'bg-emerald-50 text-slate-400 line-through'
-                                : 'hover:bg-slate-50 text-slate-700 font-medium'
-                            )}
-                          >
-                            <div className="mt-0.5 shrink-0">
-                              {isChecked ? (
-                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                              ) : (
-                                <Circle className="w-4 h-4 text-slate-400 hover:text-blue-600 transition-colors" />
+                          <li key={bIdx}>
+                            <button
+                              type="button"
+                              role="checkbox"
+                              aria-checked={isChecked}
+                              onClick={() => toggleBullet(idx, bIdx)}
+                              className={cn(
+                                'w-full min-h-[44px] -mx-2 px-2 py-2 rounded-input flex items-start gap-3 text-left text-sm cursor-pointer',
+                                'transition-colors duration-short ease-out hover:bg-paper-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+                                isChecked ? 'text-muted' : 'text-ink-2'
                               )}
-                            </div>
-                            <span className="flex-1 break-words">{bullet}</span>
-                          </div>
+                            >
+                              {isChecked ? (
+                                <CheckCircle2 className="w-5 h-5 text-success shrink-0" aria-hidden="true" />
+                              ) : (
+                                <Circle className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+                              )}
+                              <span className={cn('flex-1 break-words', isChecked && 'line-through decoration-muted')}>{bullet}</span>
+                            </button>
+                          </li>
                         )
                       })}
-                    </div>
+                    </ul>
                   )}
                 </div>
               )}
-            </div>
+            </section>
           )
         })}
       </div>
