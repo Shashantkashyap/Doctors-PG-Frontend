@@ -186,12 +186,13 @@ export default function App() {
   // 1. Initial Session Verification Screen
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#F0F5FA] flex flex-col items-center justify-center p-4">
-        <div className="w-12 h-12 rounded-2xl bg-white border border-[#E2ECF5] flex items-center justify-center shadow-sm mb-4 animate-pulse">
-          <LogoIcon className="w-8 h-8" />
+      <div className="relative min-h-dvh flex flex-col items-center justify-center gap-4 p-4">
+        <div className="app-ground" aria-hidden="true" />
+        <div className="relative glass w-14 h-14 flex items-center justify-center">
+          <LogoIcon className="w-9 h-9" />
         </div>
-        <div className="w-5 h-5 border-2 border-[#E2ECF5] border-t-[#1D54B7] rounded-full animate-spin" />
-        <p className="text-xs font-semibold text-[#4B5E71] mt-3">Restoring resident session...</p>
+        <div className="relative w-5 h-5 border-2 border-rule border-t-accent rounded-full animate-spin keep-motion" aria-hidden="true" />
+        <p className="relative text-sm text-muted" role="status">Restoring your session…</p>
       </div>
     )
   }
@@ -203,24 +204,26 @@ export default function App() {
 
   // 3. Authenticated App Experience
   return (
-    <div className="min-h-screen bg-[#EBF2F9] text-[#0F172A] flex flex-col items-center justify-start selection:bg-blue-600/20 selection:text-slate-900 font-sans antialiased w-full overflow-x-hidden">
-      {/* Mobile-First App Shell (Max 430px iPhone 16 Pro width) */}
-      <div className="w-full max-w-[430px] min-w-0 min-h-screen bg-gradient-to-b from-[#F3F8FD] via-[#ECF4FB] to-[#E1EDF7] sm:border-x sm:border-[#DDE8F3] sm:shadow-[0_20px_50px_-15px_rgba(29,84,183,0.08)] flex flex-col relative px-4 scroll-touch overflow-x-hidden">
-        {/* Ambient Luminous Color Spots for Frosted Glass Refraction */}
-        <div className="absolute top-16 -left-16 w-64 h-64 bg-sky-300/35 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-[420px] -right-20 w-72 h-72 bg-blue-300/30 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute top-[800px] -left-20 w-64 h-64 bg-indigo-200/30 rounded-full blur-3xl pointer-events-none" />
+    <div className="relative min-h-dvh w-full text-ink">
+      {/* Fixed night ground with two still blooms: the glass reads against it */}
+      <div className="app-ground" aria-hidden="true" />
 
-        {/* Offline Subtle Floating Alert */}
+      {/* Phone column: 440px max, centred; gutters grow on wider screens */}
+      <div className="relative z-base mx-auto w-full max-w-[var(--container)] min-w-0 min-h-dvh flex flex-col px-[var(--gutter)] pt-safe">
+        {/* Offline notice: fixed above the dock, takes no layout space */}
         {!isOnline && (
-          <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 py-1 px-3 bg-slate-900/90 text-white rounded-full text-[10.5px] font-semibold flex items-center justify-center gap-1.5 shadow-lg backdrop-blur-md animate-fade-in pointer-events-none border border-slate-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-            <span>Offline cached mode</span>
+          <div
+            role="status"
+            className="fixed left-1/2 -translate-x-1/2 z-toast glass-chrome rounded-full px-3 py-1.5 text-xs text-ink-2 flex items-center gap-1.5 pointer-events-none"
+            style={{ bottom: 'calc(var(--dock-h) + var(--sab) + 20px)' }}
+          >
+            <WifiOff className="w-3.5 h-3.5 text-warn" aria-hidden="true" />
+            <span>Offline: showing saved topics</span>
           </div>
         )}
 
         {/* Main Content Area */}
-        <main className="flex-1 w-full min-w-0">
+        <main className={`flex-1 w-full min-w-0 ${!currentTopicSlug && !isSearchOpen ? 'pb-dock' : 'pb-10'}`}>
           {isSearchOpen ? (
             <SearchScreen
               onClose={handleCloseSearch}

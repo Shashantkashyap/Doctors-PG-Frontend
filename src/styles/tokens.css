@@ -1,0 +1,106 @@
+/* ClinIQ dark glass — design tokens. Every colour and font in the app comes from here. */
+
+/* Self-hosted variable faces. `optional` + preload in index.html: the face is used only if it is
+   ready before first paint, so text never re-flows after it appears (zero layout shift). The
+   fallbacks below are metric-matched to Arial/Liberation Sans for the first, uncached visit. */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("/fonts/schibsted-grotesk.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Instrument Sans Fallback";
+  src: local("Arial"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 106.48%;
+  ascent-override: 91.1%;
+  descent-override: 23.48%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  src: local("Arial Bold"), local("Liberation Sans Bold"), local("Helvetica Bold"), local("Arial");
+  font-weight: 700;
+  size-adjust: 107.18%;
+  ascent-override: 91.12%;
+  descent-override: 24.05%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Spacing scale (4px base) */
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+
+  /* App type scale, ratio 1.2 from a 16px body */
+  --text-2xs: 0.6875rem; --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+
+  --container: 440px; --gutter: 16px; --gap-columns: 12px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Night paper, tinted toward the ClinIQ blue (hue 262). Elevation is lightness. */
+  --color-paper: oklch(15% 0.022 262);
+  --color-paper-2: oklch(19.5% 0.026 262);
+  --color-paper-3: oklch(24% 0.03 262);
+  --color-ink: oklch(95% 0.012 262);
+  --color-ink-2: oklch(84% 0.018 262);
+  --color-muted: oklch(71% 0.024 262);
+  --color-rule: oklch(33% 0.03 262);
+
+  /* ClinIQ blue (#1D54B7 = oklch 47% 0.167 261), lifted for a dark ground */
+  --color-accent: oklch(70% 0.14 262);
+  --color-accent-deep: oklch(60% 0.15 262);
+  --color-accent-soft: oklch(70% 0.14 262 / 0.16);
+  --color-accent-ink: oklch(17% 0.04 262);
+  --color-focus: oklch(74% 0.16 262);
+  --color-brand: oklch(47% 0.167 261);
+
+  /* States: always paired with an icon or a word, never colour alone */
+  --color-success: oklch(76% 0.14 155);
+  --color-success-soft: oklch(76% 0.14 155 / 0.14);
+  --color-error: oklch(72% 0.16 25);
+  --color-error-soft: oklch(72% 0.16 25 / 0.14);
+  --color-warn: oklch(82% 0.13 80);
+  --color-warn-soft: oklch(82% 0.13 80 / 0.14);
+
+  /* Glass: an overlay over the fixed night ground */
+  --glass-fill: oklch(24% 0.03 262 / 0.55);
+  --glass-fill-strong: oklch(19.5% 0.026 262 / 0.86);
+  --glass-edge: oklch(92% 0.02 262 / 0.1);
+  --glass-glint: oklch(96% 0.02 262 / 0.14);
+  --glass-blur: 18px;
+  --bloom-1: oklch(47% 0.167 261 / 0.38);
+  --bloom-2: oklch(55% 0.1 230 / 0.2);
+  --scrim: oklch(10% 0.02 262 / 0.6);
+
+  /* Faces: two families, three weights (400, 500, 700) */
+  --font-display: "Schibsted Grotesk", "Schibsted Grotesk Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Instrument Sans Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+  --display-weight: 700;
+  --tracking-display: -0.02em;
+
+  /* Radii, one per nesting level: sheet > card > control > chip */
+  --radius-sheet: 28px; --radius-card: 20px; --radius-input: 12px; --radius-chip: 8px; --radius-pill: 999px;
+  --rule-hair: 1px;
+  --shadow-card: none;
+
+  /* Fixed chrome heights, reserved up front so nothing shifts */
+  --topbar-h: 56px;
+  --dock-h: 64px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}

@@ -7,6 +7,25 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Design tokens (src/styles/tokens.css). Use these names in every new class.
+        paper: { DEFAULT: 'var(--color-paper)', 2: 'var(--color-paper-2)', 3: 'var(--color-paper-3)' },
+        ink: { DEFAULT: 'var(--color-ink)', 2: 'var(--color-ink-2)' },
+        muted: 'var(--color-muted)',
+        rule: 'var(--color-rule)',
+        accent: {
+          DEFAULT: 'var(--color-accent)',
+          deep: 'var(--color-accent-deep)',
+          soft: 'var(--color-accent-soft)',
+          ink: 'var(--color-accent-ink)',
+        },
+        focus: 'var(--color-focus)',
+        brand: 'var(--color-brand)',
+        success: { DEFAULT: 'var(--color-success)', soft: 'var(--color-success-soft)' },
+        error: { DEFAULT: 'var(--color-error)', soft: 'var(--color-error-soft)' },
+        warn: { DEFAULT: 'var(--color-warn)', soft: 'var(--color-warn-soft)' },
+        glass: { DEFAULT: 'var(--glass-fill)', strong: 'var(--glass-fill-strong)', edge: 'var(--glass-edge)' },
+        scrim: 'var(--scrim)',
+        // ---- legacy palettes below: removed once every screen is migrated ----
         med: {
           canvas: '#F0F5FA',
           surface: '#FFFFFF',
@@ -104,45 +123,32 @@ export default {
         },
       },
       fontFamily: {
-        serif: [
-          '"Newsreader"',
-          'Georgia',
-          '"Times New Roman"',
-          'serif',
-        ],
-        editorial: [
-          '"Newsreader"',
-          'Georgia',
-          'serif',
-        ],
-        sans: [
-          '"Plus Jakarta Sans"',
-          '"Inter"',
-          '-apple-system',
-          'BlinkMacSystemFont',
-          '"SF Pro Text"',
-          'sans-serif',
-        ],
-        outfit: [
-          '"Plus Jakarta Sans"',
-          '"Inter"',
-          '-apple-system',
-          'sans-serif',
-        ],
-        inter: [
-          '"Inter"',
-          '-apple-system',
-          'sans-serif',
-        ],
-        mono: [
-          '"JetBrains Mono"',
-          '"SF Mono"',
-          'Menlo',
-          'Monaco',
-          'Consolas',
-          'monospace',
-        ],
+        // Two families only. Legacy aliases point at the body face until every screen is migrated.
+        sans: ['var(--font-body)'],
+        body: ['var(--font-body)'],
+        display: ['var(--font-display)'],
+        serif: ['var(--font-body)'],
+        editorial: ['var(--font-body)'],
+        outfit: ['var(--font-body)'],
+        inter: ['var(--font-body)'],
+        mono: ['var(--font-body)'],
       },
+      fontSize: {
+        '2xs': ['var(--text-2xs)', { lineHeight: '1.35' }],
+        xs: ['var(--text-xs)', { lineHeight: '1.4' }],
+        sm: ['var(--text-sm)', { lineHeight: '1.45' }],
+        base: ['var(--text-md)', { lineHeight: '1.55' }],
+        lg: ['var(--text-lg)', { lineHeight: '1.4' }],
+        xl: ['var(--text-xl)', { lineHeight: '1.25' }],
+        '2xl': ['var(--text-2xl)', { lineHeight: '1.12' }],
+        '3xl': ['var(--text-3xl)', { lineHeight: '1.08' }],
+      },
+      zIndex: { base: '1', raised: '10', dropdown: '100', sticky: '200', nav: '300', modal: '400', toast: '500' },
+      transitionTimingFunction: { out: 'var(--ease-out)', in: 'var(--ease-in)', 'in-out': 'var(--ease-in-out)' },
+      transitionDuration: { micro: '120ms', short: '220ms', long: '420ms' },
+      height: { topbar: 'var(--topbar-h)', dock: 'var(--dock-h)' },
+      minHeight: { tap: '44px' },
+      minWidth: { tap: '44px' },
       boxShadow: {
         'xs': '0 1px 2px 0 rgba(0, 0, 0, 0.03)',
         'card': '0 1px 3px 0 rgba(0, 0, 0, 0.02), 0 3px 10px -1px rgba(0, 0, 0, 0.03)',
@@ -151,6 +157,10 @@ export default {
         'spotlight': '0 16px 40px -6px rgba(0, 0, 0, 0.10), 0 6px 16px -2px rgba(0, 0, 0, 0.05)',
       },
       borderRadius: {
+        sheet: 'var(--radius-sheet)',
+        card: 'var(--radius-card)',
+        input: 'var(--radius-input)',
+        chip: 'var(--radius-chip)',
         'xl': '12px',
         '2xl': '16px',
         '3xl': '20px',
