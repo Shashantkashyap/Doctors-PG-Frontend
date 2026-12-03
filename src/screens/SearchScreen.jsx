@@ -6,9 +6,9 @@ import {
   ChevronRight,
   TrendingUp,
   Clock,
+  Zap,
 } from 'lucide-react'
 import { apiService } from '../api/client'
-import { cn } from '../utils/cn'
 
 const DEFAULT_TRENDING_TOPICS = [
   {
@@ -160,220 +160,141 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
     if (inputRef.current) inputRef.current.focus()
   }
 
-  const getSubjectBadgeStyle = (code) => {
-    switch (code) {
-      case 'PHARM':
-        return 'text-blue-700 bg-blue-50/90 border-blue-200/60'
-      case 'PATH':
-        return 'text-purple-700 bg-purple-50/90 border-purple-200/60'
-      case 'PSM':
-        return 'text-emerald-700 bg-emerald-50/90 border-emerald-200/60'
-      case 'ANAT':
-        return 'text-cyan-700 bg-cyan-50/90 border-cyan-200/60'
-      default:
-        return 'text-slate-700 bg-slate-100/90 border-slate-200/60'
-    }
-  }
-
   return (
-    <div className="space-y-4 pb-28 pt-1 font-sans w-full min-w-0">
-      {/* Top Search Bar Row */}
-      <div className="sticky top-0 z-30 -mx-4 px-4 py-3 bg-white/65 backdrop-blur-xl border-b border-white/60 shadow-[0_4px_20px_-10px_rgba(15,23,42,0.04)] flex items-center gap-2.5">
-        <button
-          onClick={onClose}
-          className="w-9 h-9 rounded-full bg-white/75 hover:bg-white backdrop-blur-md border border-white/90 shadow-[0_2px_8px_-2px_rgba(15,23,42,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)] flex items-center justify-center text-slate-600 hover:text-slate-950 transition-all active:scale-95 shrink-0 cursor-pointer"
-          title="Back"
-        >
-          <ChevronLeft className="w-5 h-5 stroke-[2.2]" />
+    <div className="w-full min-w-0">
+      <header
+        className="sticky top-0 z-sticky -mx-[var(--gutter)] px-[var(--gutter)] flex items-center gap-2 glass-chrome border-x-0 border-t-0 rounded-none"
+        style={{ marginTop: 'calc(-1 * var(--sat))', paddingTop: 'var(--sat)', height: 'calc(var(--topbar-h) + var(--sat) + 8px)' }}
+      >
+        <button type="button" onClick={onClose} aria-label="Close search" className="btn btn-ghost btn-icon rounded-full -ml-3 shrink-0">
+          <ChevronLeft className="w-5 h-5" aria-hidden="true" />
         </button>
-
-        {/* Input Field */}
-        <div className="relative flex-1 flex items-center">
-          <div className="absolute left-3.5 text-slate-400 pointer-events-none flex items-center">
-            <Search className="w-4 h-4 stroke-[2.2]" />
-          </div>
-
+        <div className="relative flex-1 min-w-0" role="search">
+          <label htmlFor="global-search" className="visually-hidden">
+            Search topics, drugs and conditions
+          </label>
+          <Search className="w-5 h-5 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
           <input
+            id="global-search"
+            name="q"
             ref={inputRef}
-            type="text"
+            type="search"
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
             value={query}
             onChange={handleInputChange}
-            placeholder="Search topics, drugs, conditions..."
-            className="w-full pl-9 pr-9 py-2.5 bg-white/80 hover:bg-white/95 focus:bg-white text-slate-900 placeholder-slate-400 text-[12.5px] sm:text-[13px] font-medium rounded-full border border-white/90 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 transition-all shadow-[0_2px_12px_-4px_rgba(15,23,42,0.06),inset_0_1px_1px_rgba(255,255,255,0.9)]"
+            placeholder="Topics, drugs, conditions"
+            className="field pl-11 pr-11 rounded-full"
             autoFocus
           />
-
-          <div className="absolute right-3 flex items-center gap-1.5">
-            {isLoading && (
-              <div className="w-3.5 h-3.5 border-2 border-slate-200 border-t-blue-600 rounded-full animate-spin" />
-            )}
-
-            {query && !isLoading && (
-              <button
-                onClick={handleClear}
-                className="p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
+          {/* Spinner and clear share one fixed 44px slot, so the field never changes width */}
+          <span className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center">
+            {isLoading ? (
+              <span className="w-4 h-4 border-2 border-rule border-t-accent rounded-full animate-spin keep-motion" aria-hidden="true" />
+            ) : query ? (
+              <button type="button" onClick={handleClear} aria-label="Clear search" className="btn btn-ghost btn-icon rounded-full">
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
-            )}
-          </div>
+            ) : null}
+          </span>
         </div>
-      </div>
+      </header>
 
-      {/* Main Content Area */}
-      {!query ? (
-        /* Empty Query State: High-Yield Trending */
-        <div className="space-y-4 pt-1">
-          {trending.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between px-0.5">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 tracking-tight">
-                  <div className="w-5 h-5 rounded-md bg-blue-500/10 text-blue-600 flex items-center justify-center">
-                    <TrendingUp className="w-3.5 h-3.5 stroke-[2.2]" />
-                  </div>
-                  <span className="text-[13px] font-extrabold text-slate-900 tracking-tight">
-                    High-Yield Trending Topics
-                  </span>
+      <div className="pt-5 flex flex-col gap-5">
+        {!query ? (
+          <>
+            {trending.length > 0 && (
+              <section className="flex flex-col gap-3" aria-labelledby="search-trending-title">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 id="search-trending-title" className="inline-flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5 text-accent" aria-hidden="true" />
+                    Trending topics
+                  </h2>
+                  <span className="text-sm text-muted tabular">{trending.length} topics</span>
                 </div>
-                <span className="text-[11px] font-semibold text-slate-400">
-                  {trending.length} topics
-                </span>
-              </div>
-
-              <div className="space-y-2">
-                {trending.map((topic) => (
-                  <button
-                    key={topic.id}
-                    onClick={() => onSelectTopic(topic.slug)}
-                    className="w-full p-4 rounded-[22px] backdrop-blur-xl bg-white/70 hover:bg-white/90 border border-white/80 hover:border-white shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.9)] text-left flex items-center justify-between gap-3 group transition-all duration-150 active:scale-[0.99] cursor-pointer"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 mb-1.5 text-[11px]">
-                        <span
-                          className={cn(
-                            'font-bold px-2 py-0.5 rounded-md border text-[10px] tracking-wide',
-                            getSubjectBadgeStyle(topic.subject?.code)
-                          )}
-                        >
-                          {topic.subject?.code || 'TOPIC'}
-                        </span>
-                        {topic.subtopic && (
-                          <span className="text-slate-500 font-medium truncate max-w-[150px]">
-                            {topic.subtopic}
-                          </span>
-                        )}
-                        <span className="text-slate-300">·</span>
-                        <span className="text-slate-400 flex items-center gap-1 font-normal text-[11px]">
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          3-Min Capsule
-                        </span>
-                      </div>
-
-                      <h4 className="text-[14px] sm:text-[14.5px] font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug line-clamp-1">
-                        {topic.title}
-                      </h4>
-                    </div>
-
-                    <div className="w-7 h-7 rounded-full bg-white/85 group-hover:bg-blue-600 text-slate-400 group-hover:text-white border border-white/90 shadow-xs flex items-center justify-center transition-colors shrink-0">
-                      <ChevronRight className="w-3.5 h-3.5 stroke-[2.2]" />
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Quick Search Tip */}
-          <div className="p-4 rounded-[22px] backdrop-blur-xl bg-white/70 border border-white/80 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.9)] space-y-1.5">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center text-xs">
-                ⚡
-              </div>
-              <h4 className="font-bold text-slate-900 text-xs">
-                Instant Global Search
-              </h4>
-            </div>
-            <p className="text-slate-500 leading-relaxed text-[11.5px] pl-8">
-              Query across drug aliases (e.g. <span className="font-medium text-slate-700">Rifampicin</span>, <span className="font-medium text-slate-700">Dabigatran</span>), investigations (<span className="font-medium text-slate-700">CBNAAT</span>, <span className="font-medium text-slate-700">dTT</span>), or conditions (<span className="font-medium text-slate-700">Tuberculosis</span>, <span className="font-medium text-slate-700">Glaucoma</span>).
-            </p>
-          </div>
-        </div>
-      ) : (
-        /* Query Results State */
-        <div className="space-y-3 pt-1">
-          {/* Status line */}
-          <div className="flex items-center justify-between px-1 text-xs text-slate-500 font-medium">
-            <span>
-              Found <span className="font-bold text-slate-900">{results.length}</span> result{results.length !== 1 ? 's' : ''} for "{query}"
-            </span>
-            {latencyMs !== null && (
-              <span className="font-mono text-[11px] text-slate-400 bg-white/60 px-2 py-0.5 rounded-full border border-white/80 shadow-xs">
-                {latencyMs}ms
-              </span>
+                <ul className="flex flex-col gap-2">
+                  {trending.map((topic) => (
+                    <li key={topic.id}>
+                      <TopicRow topic={topic} onClick={() => onSelectTopic(topic.slug)} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )}
-          </div>
 
-          {/* Results List */}
-          {results.length > 0 ? (
-            <div className="space-y-2">
-              {results.map((topic) => (
-                <button
-                  key={topic.id}
-                  onClick={() => handleSelectTopic(topic)}
-                  className="w-full p-4 rounded-[22px] backdrop-blur-xl bg-white/70 hover:bg-white/90 border border-white/80 hover:border-white shadow-[0_4px_16px_-4px_rgba(15,23,42,0.04),inset_0_1px_1px_0_rgba(255,255,255,0.9)] text-left flex items-center justify-between gap-3 group transition-all duration-150 active:scale-[0.99] cursor-pointer"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 mb-1.5 text-[11px]">
-                      <span
-                        className={cn(
-                          'font-bold px-2 py-0.5 rounded-md border text-[10px] tracking-wide',
-                          getSubjectBadgeStyle(topic.subject?.code)
-                        )}
-                      >
-                        {topic.subject?.code || 'TOPIC'}
-                      </span>
-                      {topic.subtopic && (
-                        <span className="text-slate-500 font-medium truncate max-w-[150px]">
-                          {topic.subtopic}
-                        </span>
-                      )}
-                      <span className="text-slate-300">·</span>
-                      <span className="text-slate-400 flex items-center gap-1 font-normal text-[11px]">
-                        <Clock className="w-3 h-3 text-slate-400" />
-                        3-Min Capsule
-                      </span>
-                    </div>
-
-                    <h4 className="text-[14px] sm:text-[14.5px] font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug line-clamp-1">
-                      {topic.title}
-                    </h4>
-
-                    {topic.acronyms && topic.acronyms.length > 0 && (
-                      <p className="text-[11px] font-mono text-slate-400 truncate mt-1">
-                        {topic.acronyms.slice(0, 4).join('  ·  ')}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="w-7 h-7 rounded-full bg-white/85 group-hover:bg-blue-600 text-slate-400 group-hover:text-white border border-white/90 shadow-xs flex items-center justify-center transition-colors shrink-0">
-                    <ChevronRight className="w-3.5 h-3.5 stroke-[2.2]" />
-                  </div>
-                </button>
-              ))}
-            </div>
-          ) : !isLoading ? (
-            <div className="py-14 text-center p-6 backdrop-blur-xl bg-white/70 rounded-[24px] border border-white/80 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.05),inset_0_1px_1px_0_rgba(255,255,255,0.95)] space-y-2">
-              <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                <Search className="w-5 h-5 stroke-[2]" />
-              </div>
-              <p className="text-[13.5px] font-bold text-slate-900">No results found for "{query}"</p>
-              <p className="text-[12px] text-slate-400 max-w-xs mx-auto leading-relaxed">
-                Try searching by drug name, clinical condition, or acronym (e.g. ATT, DOAC).
+            <section className="well p-4 flex flex-col gap-1.5">
+              <h2 className="text-sm inline-flex items-center gap-2">
+                <Zap className="w-4 h-4 text-accent" aria-hidden="true" />
+                Search everything at once
+              </h2>
+              <p className="text-sm text-ink-2">
+                Try a drug alias (Rifampicin, Dabigatran), an investigation (CBNAAT, dTT) or a condition (Tuberculosis, Glaucoma).
               </p>
+            </section>
+          </>
+        ) : (
+          <section className="flex flex-col gap-3" aria-labelledby="search-results-title" aria-busy={isLoading}>
+            <div className="flex items-baseline justify-between gap-3 min-h-[24px]">
+              <h2 id="search-results-title" className="text-sm font-body font-normal tracking-normal text-ink-2" aria-live="polite">
+                {isLoading && results.length === 0 ? (
+                  'Searching…'
+                ) : (
+                  <>
+                    <span className="text-ink tabular">{results.length}</span> result{results.length !== 1 ? 's' : ''} for “{query}”
+                  </>
+                )}
+              </h2>
+              {latencyMs !== null && <span className="text-xs text-muted tabular">{latencyMs} ms</span>}
             </div>
-          ) : null}
-        </div>
-      )}
+
+            {results.length > 0 ? (
+              <ul className="flex flex-col gap-2">
+                {results.map((topic) => (
+                  <li key={topic.id}>
+                    <TopicRow topic={topic} showAcronyms onClick={() => handleSelectTopic(topic)} />
+                  </li>
+                ))}
+              </ul>
+            ) : isLoading ? (
+              <ul className="flex flex-col gap-2" aria-hidden="true">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <li key={i} className="glass p-4 min-h-[84px] flex flex-col justify-center gap-2.5">
+                    <div className="skeleton h-3 w-28" />
+                    <div className="skeleton h-4 w-3/4" />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="glass p-5 flex flex-col gap-2">
+                <p className="font-display text-base text-ink">Nothing matches “{query}”</p>
+                <p className="text-sm text-ink-2">Search by drug name, condition or acronym, for example ATT or DOAC.</p>
+              </div>
+            )}
+          </section>
+        )}
+      </div>
     </div>
+  )
+}
+
+function TopicRow({ topic, onClick, showAcronyms = false }) {
+  return (
+    <button type="button" onClick={onClick} className="glass press w-full min-h-[84px] p-4 text-left flex items-center gap-3 cursor-pointer">
+      <div className="min-w-0 flex-1 flex flex-col gap-1">
+        <p className="flex items-center gap-2 text-xs min-w-0">
+          <span className="text-muted shrink-0">{topic.subject?.code || 'Topic'}</span>
+          {topic.subtopic && <span className="text-accent truncate">{topic.subtopic}</span>}
+          <span className="inline-flex items-center gap-1 text-muted shrink-0">
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />3-min capsule
+          </span>
+        </p>
+        <h3 className="text-base line-clamp-2">{topic.title}</h3>
+        {showAcronyms && topic.acronyms && topic.acronyms.length > 0 && (
+          <p className="text-xs text-muted truncate">{topic.acronyms.slice(0, 4).join(', ')}</p>
+        )}
+      </div>
+      <ChevronRight className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
+    </button>
   )
 }

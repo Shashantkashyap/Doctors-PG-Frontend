@@ -7,6 +7,8 @@ export function LogoIcon({ className = 'w-8 h-8', ...props }) {
       viewBox="0 0 100 100"
       fill="none"
       className={className}
+      aria-hidden={props['aria-label'] ? undefined : 'true'}
+      focusable="false"
       {...props}
     >
       {/* Premium Medical Cobalt Container */}

@@ -1,15 +1,39 @@
 import React, { useState, useEffect } from 'react'
-import {
-  Smartphone,
-  Share2,
-  PlusSquare,
-  MoreVertical,
-  Laptop,
-  CheckCircle2,
-  X,
-  Download,
-} from 'lucide-react'
+import { Smartphone, Download } from 'lucide-react'
+import Sheet from './Sheet'
 import { cn } from '../utils/cn'
+
+const PLATFORMS = [
+  { id: 'android', label: 'Android' },
+  { id: 'ios', label: 'iPhone' },
+  { id: 'desktop', label: 'Laptop' },
+]
+
+const STEPS = {
+  android: {
+    intro: 'In Chrome, Brave or Samsung Internet',
+    steps: [
+      ['Open the browser menu', 'The three dots at the top right of the browser.'],
+      ['Choose Add to Home screen or Install app', 'Pick ClinIQ with the blue pulse icon.'],
+      ['Tap Install', 'ClinIQ opens full screen, without the address bar.'],
+    ],
+  },
+  ios: {
+    intro: 'In Safari on iPhone or iPad',
+    steps: [
+      ['Tap the Share button', 'The square with an arrow, in the bar at the bottom of Safari.'],
+      ['Choose Add to Home Screen', 'Scroll the share sheet to find it.'],
+      ['Tap Add', 'The ClinIQ icon appears on your home screen.'],
+    ],
+  },
+  desktop: {
+    intro: 'In Chrome, Edge or Brave',
+    steps: [
+      ['Look at the address bar', 'At its right edge there is an install icon.'],
+      ['Or open the menu', 'Choose Save and share, then Install ClinIQ.'],
+    ],
+  },
+}
 
 export default function InstallShortcutModal({ isOpen, onClose }) {
   const [deferredPrompt, setDeferredPrompt] = useState(null)
@@ -57,251 +81,75 @@ export default function InstallShortcutModal({ isOpen, onClose }) {
     }
   }
 
-  if (!isOpen) return null
+  const current = STEPS[platform]
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#053F5C]/60 backdrop-blur-xs animate-fade-in">
-      <div
-        className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-[#E2E8F0] overflow-hidden animate-scale-up"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="p-4 sm:p-5 bg-[#053F5C] text-white flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center border border-white/20">
-              <Smartphone className="w-5 h-5 text-[#9FE7F5]" />
-            </div>
-            <div>
-              <h3 className="text-sm sm:text-base font-bold font-sans">
-                Add Shortcut to Device
-              </h3>
-              <p className="text-[11px] text-[#C5E6F1] font-sans">
-                Quick 1-tap clinical recall from your home screen
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <Sheet
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Add ClinIQ to your home screen"
+      description="Open it in one tap, full screen"
+      icon={
+        <span aria-hidden="true" className="w-10 h-10 rounded-input bg-accent-soft text-accent flex items-center justify-center shrink-0">
+          <Smartphone className="w-5 h-5" />
+        </span>
+      }
+      footer={
+        <button type="button" onClick={onClose} className="btn btn-quiet flex-1">
+          Done
+        </button>
+      }
+    >
+      <div className="flex flex-col gap-5">
+        {isInstalled && <p className="text-sm text-success">ClinIQ is already installed on this device.</p>}
 
-        {/* Content Body */}
-        <div className="p-4 sm:p-5 space-y-4">
-          {/* OS Switcher Tabs */}
-          <div className="grid grid-cols-3 gap-1 p-1 bg-[#E2ECF2] rounded-xl text-xs font-semibold">
-            <button
-              onClick={() => setPlatform('android')}
-              className={cn(
-                'py-1.5 rounded-lg transition-all text-center flex items-center justify-center gap-1 cursor-pointer',
-                platform === 'android'
-                  ? 'bg-white text-[#053F5C] shadow-xs'
-                  : 'text-[#5C768D] hover:text-[#053F5C]'
-              )}
-            >
-              <span>Android</span>
-            </button>
-            <button
-              onClick={() => setPlatform('ios')}
-              className={cn(
-                'py-1.5 rounded-lg transition-all text-center flex items-center justify-center gap-1 cursor-pointer',
-                platform === 'ios'
-                  ? 'bg-white text-[#053F5C] shadow-xs'
-                  : 'text-[#5C768D] hover:text-[#053F5C]'
-              )}
-            >
-              <span>iPhone / iPad</span>
-            </button>
-            <button
-              onClick={() => setPlatform('desktop')}
-              className={cn(
-                'py-1.5 rounded-lg transition-all text-center flex items-center justify-center gap-1 cursor-pointer',
-                platform === 'desktop'
-                  ? 'bg-white text-[#053F5C] shadow-xs'
-                  : 'text-[#5C768D] hover:text-[#053F5C]'
-              )}
-            >
-              <span>Laptop / PC</span>
+        {deferredPrompt && (
+          <div className="well p-3 flex items-center gap-3">
+            <p className="text-sm text-ink-2 flex-1">Your browser can install ClinIQ directly.</p>
+            <button type="button" onClick={handleNativeInstall} className="btn btn-primary shrink-0">
+              <Download className="w-4 h-4" aria-hidden="true" />
+              Install
             </button>
           </div>
+        )}
 
-          {/* Direct 1-click Install Prompt if browser supports it */}
-          {deferredPrompt && (
-            <div className="p-3 bg-[#EDF9FC] border border-[#9FE7F5] rounded-xl flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-[#053F5C]">
-                  One-Tap Fast Install Ready
-                </p>
-                <p className="text-[11px] text-[#429EBD]">
-                  Chrome detected. Install app icon immediately.
-                </p>
-              </div>
-              <button
-                onClick={handleNativeInstall}
-                className="py-1.5 px-3 rounded-lg bg-[#053F5C] hover:bg-[#084869] text-white text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Install</span>
-              </button>
-            </div>
-          )}
-
-          {/* Platform Step-by-Step Instructions */}
-          {platform === 'android' && (
-            <div className="space-y-2.5">
-              <p className="text-xs font-semibold text-[#053F5C]">
-                On Android (Chrome / Brave / Samsung Internet):
-              </p>
-              <div className="space-y-2 text-xs text-[#053F5C]">
-                <div className="flex items-start gap-2.5 p-2.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-                  <span className="w-5 h-5 rounded-full bg-[#053F5C] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    1
-                  </span>
-                  <div>
-                    <p className="font-semibold">Tap the 3 dots (⋮)</p>
-                    <p className="text-[11px] text-[#5C768D]">
-                      Located at the top-right corner of your Chrome browser.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5 p-2.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-                  <span className="w-5 h-5 rounded-full bg-[#053F5C] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    2
-                  </span>
-                  <div>
-                    <p className="font-semibold">Select "Add to Home screen" or "Install app"</p>
-                    <p className="text-[11px] text-[#5C768D]">
-                      Choose Clinical Recall with the medical shield icon.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5 p-2.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-                  <span className="w-5 h-5 rounded-full bg-[#053F5C] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    3
-                  </span>
-                  <div>
-                    <p className="font-semibold">Tap "Install" / "Add"</p>
-                    <p className="text-[11px] text-[#5C768D]">
-                      The app opens in full-screen standalone mode without any browser URL bar!
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {platform === 'ios' && (
-            <div className="space-y-2.5">
-              <p className="text-xs font-semibold text-[#053F5C]">
-                On iPhone & iPad (Apple Safari):
-              </p>
-              <div className="space-y-2 text-xs text-[#053F5C]">
-                <div className="flex items-start gap-2.5 p-2.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-                  <span className="w-5 h-5 rounded-full bg-[#053F5C] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    1
-                  </span>
-                  <div className="space-y-0.5">
-                    <p className="font-semibold flex items-center gap-1.5">
-                      Tap the Share button
-                      <Share2 className="w-3.5 h-3.5 text-[#429EBD]" />
-                    </p>
-                    <p className="text-[11px] text-[#5C768D]">
-                      Located on the bottom menu bar of Safari (Square with arrow pointing up).
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5 p-2.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-                  <span className="w-5 h-5 rounded-full bg-[#053F5C] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    2
-                  </span>
-                  <div className="space-y-0.5">
-                    <p className="font-semibold flex items-center gap-1.5">
-                      Scroll down & tap "Add to Home Screen"
-                      <PlusSquare className="w-3.5 h-3.5 text-[#429EBD]" />
-                    </p>
-                    <p className="text-[11px] text-[#5C768D]">
-                      Look for the square icon with a plus sign in the share sheet.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5 p-2.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-                  <span className="w-5 h-5 rounded-full bg-[#053F5C] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    3
-                  </span>
-                  <div>
-                    <p className="font-semibold">Tap "Add" in top-right</p>
-                    <p className="text-[11px] text-[#5C768D]">
-                      Clinical Recall icon will appear directly on your iOS home screen like an App Store app.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {platform === 'desktop' && (
-            <div className="space-y-2.5">
-              <p className="text-xs font-semibold text-[#053F5C]">
-                On Laptop / Desktop (Chrome / Edge / Brave):
-              </p>
-              <div className="space-y-2 text-xs text-[#053F5C]">
-                <div className="flex items-start gap-2.5 p-2.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-                  <span className="w-5 h-5 rounded-full bg-[#053F5C] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    1
-                  </span>
-                  <div>
-                    <p className="font-semibold">Look at the URL address bar</p>
-                    <p className="text-[11px] text-[#5C768D]">
-                      On the right edge of the address bar, look for the "Install Clinical Recall" computer icon.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5 p-2.5 bg-[#F8FAFC] rounded-xl border border-[#E2E8F0]">
-                  <span className="w-5 h-5 rounded-full bg-[#053F5C] text-white font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                    2
-                  </span>
-                  <div>
-                    <p className="font-semibold">Or tap 3 dots (⋮) &gt; "Save and share" &gt; "Install Clinical Recall"</p>
-                    <p className="text-[11px] text-[#5C768D]">
-                      Click "Install" to create a desktop window shortcut.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Benefits Callout */}
-          <div className="p-3 bg-[#F4F7F9] rounded-xl border border-[#E2E8F0] space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#053F5C]">
-              <CheckCircle2 className="w-3.5 h-3.5 text-blue-600" />
-              <span>Why install as a shortcut?</span>
-            </div>
-            <ul className="text-[11px] text-[#5C768D] space-y-0.5 pl-5 list-disc">
-              <li>1-tap instant launch during ward rounds or study sessions</li>
-              <li>No distracting browser address bars or navigation tabs</li>
-              <li>Fast offline caching for reviewed clinical cards</li>
-            </ul>
-          </div>
+        <div role="group" aria-label="Your device" className="grid grid-cols-3 gap-1 p-1 rounded-input bg-paper">
+          {PLATFORMS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={platform === p.id}
+              onClick={() => setPlatform(p.id)}
+              className={cn(
+                'h-10 rounded-[8px] text-sm cursor-pointer transition-colors duration-short ease-out',
+                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
+                platform === p.id ? 'bg-paper-3 text-ink' : 'text-muted hover:text-ink-2'
+              )}
+            >
+              {p.label}
+            </button>
+          ))}
         </div>
 
-        {/* Footer */}
-        <div className="p-3.5 bg-[#F8FAFC] border-t border-[#E2E8F0] flex justify-end">
-          <button
-            onClick={onClose}
-            className="py-1.5 px-4 rounded-xl bg-[#053F5C] hover:bg-[#084869] text-white text-xs font-semibold transition-all cursor-pointer shadow-xs active:scale-95"
-          >
-            Got It
-          </button>
-        </div>
+        <section className="flex flex-col gap-3" aria-labelledby="install-steps-title">
+          <h3 id="install-steps-title" className="text-sm font-body font-normal tracking-normal text-ink-2">
+            {current.intro}
+          </h3>
+          <ol className="flex flex-col gap-3">
+            {current.steps.map(([title, detail], i) => (
+              <li key={title} className="flex items-start gap-3">
+                <span aria-hidden="true" className="w-7 h-7 rounded-full bg-paper-3 text-ink text-sm tabular flex items-center justify-center shrink-0">
+                  {i + 1}
+                </span>
+                <div className="min-w-0 pt-0.5">
+                  <p className="text-sm text-ink">{title}</p>
+                  <p className="text-sm text-muted">{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
-    </div>
+    </Sheet>
   )
 }

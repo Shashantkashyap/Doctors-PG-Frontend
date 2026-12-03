@@ -78,7 +78,7 @@
 
   /* Glass: an overlay over the fixed night ground */
   --glass-fill: oklch(24% 0.03 262 / 0.55);
-  --glass-fill-strong: oklch(19.5% 0.026 262 / 0.86);
+  --glass-fill-strong: oklch(19.5% 0.026 262 / 0.92);
   --glass-edge: oklch(92% 0.02 262 / 0.1);
   --glass-glint: oklch(96% 0.02 262 / 0.14);
   --glass-blur: 18px;
