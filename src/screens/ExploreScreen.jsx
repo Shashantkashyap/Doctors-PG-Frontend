@@ -742,7 +742,7 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
               {totalPages > 1 && (
                 <nav className="flex items-center justify-between gap-3 pt-2" aria-label="Topic pages">
                   <p className="text-sm text-muted tabular">
-                    {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, totalTopics)} of {totalTopics}
+                    {startIndex + 1} to {Math.min(startIndex + ITEMS_PER_PAGE, totalTopics)} of {totalTopics}
                   </p>
                   <div className="flex items-center gap-1">
                     <button

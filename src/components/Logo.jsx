@@ -43,26 +43,3 @@ export function LogoIcon({ className = 'w-8 h-8', ...props }) {
     </svg>
   )
 }
-
-export function LogoFull({ className = 'h-8 w-auto', ...props }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <LogoIcon className="w-7 h-7 shrink-0" />
-      <div className="flex flex-col">
-        <div className="flex items-baseline gap-0.5">
-          <span className="text-[16px] font-extrabold font-sans tracking-tight text-[#0F172A]">
-            Clin
-          </span>
-          <span className="text-[16px] font-extrabold font-sans tracking-tight text-[#1D54B7]">
-            IQ
-          </span>
-        </div>
-        <span className="text-[8.5px] font-mono tracking-widest uppercase text-[#8FA0B3] -mt-1 font-semibold">
-          MedRecall
-        </span>
-      </div>
-    </div>
-  )
-}
-
-export default LogoFull

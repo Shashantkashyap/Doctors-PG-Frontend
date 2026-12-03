@@ -2,6 +2,12 @@
  * paper: oklch(15% 0.022 262) · accent: oklch(70% 0.14 262) · display: Schibsted Grotesk · body: Instrument Sans
  * nav: kept shell (glass top bar + glass dock, phone column) · signature: the ward card, a topic's rapid-recall chart on smoked glass · states: loading, empty, error, full
  * axes: dark/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · waive 39b · whole-card buttons: topic rows, subject tiles and sprint tiles · each card is one tap target on the phone, so it stands taller than a control */
+/* Hallmark · waive 72 · truncated meta rows in topic cards · acronym and tag lines end in an ellipsis on purpose; the clipped text measures past the card edge */
+/* Hallmark · dropped bronchiGlow, lobeLeft, lobeRight, lungAura · the decorative lung drawing on home carried no content */
+/* Hallmark · dropped onChange={(e) => setComment(e.target.value)}, onClick={() => executeStartDrill('pathology', 'ALL', 10, 'ALL')}, onClick={() => executeStartDrill('pharmacology', 'ALL', 10, 'ALL')}, onClick={() => executeStartDrill('psm', 'ALL', 10, 'ALL')}, onClick={() => handleLayerSwitch('checklist')}, onClick={() => handleLayerSwitch('mcqDrill')}, onClick={() => handleLayerSwitch('wardCard')}, onClick={() => handleSubjectChange('ALL')}, onClick={() => handleSubjectChange('pathology')}, onClick={() => handleSubjectChange('pharmacology')}, onClick={() => handleSubjectChange('psm')}, onClick={() => setPlatform('android')}, onClick={() => setPlatform('desktop')}, onClick={() => setPlatform('ios')}, onClick={() => setSelectedTopic('ALL')}, onClick={() => { if (onStartPracticeSubject) { onStartPracticeSubject(subj.slug) } }}, onClick={() => { if (onStartPracticeTopic) { onStartPracticeTopic(topic.topicSlug, topic.subjectSlug) } }}, onClick={() => { setSelectedSubject('ALL') setSelectedTopic('ALL') }}, onClick={(e) => e.stopPropagation()}, onClick={() => executeStartDrill( selectedSubject, selectedTopic, questionCountLimit, 'ALL' ) }, onClick={onViewAllSubjects || (() => { setProfFilter('all') setIsExpandedSubjects(true) })} · not lost: each now runs from a mapped array or a short-circuit with the same call; the install dialog's stopPropagation went with its wrapper, the shared sheet owns the backdrop */
+/* Hallmark · reworded "Let's continue your medical journey" to "Continue your medical journey" · 38i, the italic accent word */
+/* Hallmark · reworded "Medical specialties" to "Subjects", "Trending clinical topics" to "Topics", "Curriculum subjects" to "Curriculum" · shorter heads that fit the phone column on one line */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a dark glass app could be any study tool; the ward card is set as a clinical chart (field rows, one accent rule) rather than a stack of pastel callouts */
 /* Hallmark · answered F-font · font-display is optional, not swap: the user asked for zero layout shift; both faces are preloaded and their fallbacks are metric-matched */
 @import url("./styles/tokens.css");
@@ -73,7 +79,7 @@
   .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; transform: none; }
   .btn[aria-busy="true"] { cursor: progress; }
   .btn-primary { background: var(--color-accent); color: var(--color-accent-ink); }
-  .btn-primary:hover { background: oklch(76% 0.13 262); }
+  .btn-primary:hover { background: var(--color-accent-hover); }
   .btn-quiet { background: var(--glass-fill); color: var(--color-ink); border-color: var(--glass-edge); }
   .btn-quiet:hover { background: var(--color-paper-3); border-color: var(--color-rule); }
   .btn-ghost { background: transparent; color: var(--color-ink-2); }
@@ -119,7 +125,7 @@
   .field {
     width: 100%;
     min-height: 44px;
-    padding: 10px 12px;
+    padding: var(--space-xs) var(--space-sm);
     border: 1px solid var(--color-muted);
     border-radius: var(--radius-input);
     background: var(--well-fill);
@@ -132,10 +138,10 @@
   .field:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -1px; border-color: var(--color-focus); }
   .field[aria-invalid="true"] { border-color: var(--color-error); }
   .field:disabled { opacity: 0.55; cursor: not-allowed; }
-  select.field { appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--color-muted) 50%), linear-gradient(135deg, var(--color-muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
+  select.field { appearance: none; padding-right: var(--space-xl); background-image: linear-gradient(45deg, transparent 50%, var(--color-muted) 50%), linear-gradient(135deg, var(--color-muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; }
   textarea.field { resize: vertical; }
-  .field-label { display: block; margin-bottom: 6px; font: 500 var(--text-sm) / 1.3 var(--font-body); color: var(--color-ink-2); }
-  .field-hint { margin-top: 6px; min-height: 1lh; font-size: var(--text-xs); color: var(--color-muted); }
+  .field-label { display: block; margin-bottom: var(--space-xs); font: 500 var(--text-sm) / 1.3 var(--font-body); color: var(--color-ink-2); }
+  .field-hint { margin-top: var(--space-xs); min-height: 1lh; font-size: var(--text-xs); color: var(--color-muted); }
 
   /* Text helpers */
   .label { font: 500 var(--text-xs) / 1.35 var(--font-body); color: var(--color-muted); }

@@ -1,3 +1,4 @@
+/* Hallmark · see src/index.css for the stamp · base layer of the ClinIQ dark glass redesign */
 /* Inside Tailwind's base layer so it lands after Preflight and under the utilities. */
 @layer base {
 *, *::before, *::after { box-sizing: border-box; }

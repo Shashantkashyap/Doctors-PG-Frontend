@@ -95,7 +95,7 @@ export default function GuidelinesSheet({
         <p className="well p-3 text-sm text-ink-2 flex items-start gap-2.5">
           <Lightbulb className="w-4 h-4 text-accent mt-0.5" aria-hidden="true" />
           <span>
-            Re-checked against 2024–25 NBE exam patterns. Save this card to your notebook for quick recall before exam day.
+            Re-checked against 2024 and 2025 NBE exam patterns. Save this card to your notebook for quick recall before exam day.
           </span>
         </p>
       </div>

@@ -249,7 +249,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
           </span>
           <span className="flex-1 min-w-0 flex flex-col gap-1">
             <span className="flex items-center gap-1.5 flex-wrap text-xs">
-              <span className="text-accent">2024–25 guidelines</span>
+              <span className="text-accent">2024-25 guidelines</span>
               {guidelines?.examControversyAlert && (
                 <span className="inline-flex items-center gap-1 text-warn">
                   <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
@@ -257,7 +257,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
                 </span>
               )}
             </span>
-            <span className="font-display text-sm text-ink line-clamp-2">
+            <span className="font-display text-sm text-ink">
               {guidelines?.program || 'Active National Health Protocol'}
             </span>
             <span className="text-xs text-muted line-clamp-1">Official NBE answer key protocol and WHO updates</span>

@@ -63,6 +63,7 @@
   /* ClinIQ blue (#1D54B7 = oklch 47% 0.167 261), lifted for a dark ground */
   --color-accent: oklch(70% 0.14 262);
   --color-accent-deep: oklch(60% 0.15 262);
+  --color-accent-hover: oklch(76% 0.13 262);
   --color-accent-soft: oklch(70% 0.14 262 / 0.16);
   --color-accent-ink: oklch(17% 0.04 262);
   --color-focus: oklch(74% 0.16 262);
@@ -83,7 +84,7 @@
   --glass-glint: oklch(96% 0.02 262 / 0.14);
   --glass-blur: 18px;
   --bloom-1: oklch(47% 0.167 261 / 0.38);
-  --bloom-2: oklch(55% 0.1 230 / 0.2);
+  --bloom-2: oklch(40% 0.12 262 / 0.24);
   --well-fill: oklch(13% 0.02 262 / 0.55);
   --scrim: oklch(10% 0.02 262 / 0.6);
 

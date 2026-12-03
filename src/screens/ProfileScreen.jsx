@@ -508,7 +508,7 @@ export default function ProfileScreen({
         {totalTopicPages > 1 && (
           <nav aria-label="Topic pages" className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted tabular">
-              {topicStartIndex + 1}–{Math.min(topicStartIndex + TOPICS_PER_PAGE, filteredTopics.length)} of {filteredTopics.length}
+              {topicStartIndex + 1} to {Math.min(topicStartIndex + TOPICS_PER_PAGE, filteredTopics.length)} of {filteredTopics.length}
             </p>
             <div className="flex items-center gap-1">
               <button

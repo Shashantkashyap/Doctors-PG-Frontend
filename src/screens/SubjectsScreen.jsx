@@ -266,24 +266,24 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
                     className="glass press w-full min-h-[92px] p-4 text-left flex items-center gap-3 cursor-pointer"
                   >
                     <div className="min-w-0 flex-1 flex flex-col gap-1">
-                      <p className="flex items-center gap-2 text-xs min-w-0">
+                      <p className="flex items-center gap-2 text-xs min-w-0 overflow-hidden">
                         <span className="text-muted shrink-0">{topic.subjectCode || 'PHARM'}</span>
-                        <span className="text-accent truncate">{topic.subtopic || 'General'}</span>
+                        <span className="text-accent truncate min-w-0">{topic.subtopic || 'General'}</span>
                         {topic.highYieldTag && (
-                          <span className="text-warn inline-flex items-center gap-1 truncate">
+                          <span className="text-warn inline-flex items-center gap-1 min-w-0 overflow-hidden">
                             <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            {topic.highYieldTag}
+                            <span className="truncate">{topic.highYieldTag}</span>
                           </span>
                         )}
                       </p>
                       <h3 className="text-base">{topic.title}</h3>
-                      <p className="flex items-center gap-2 text-xs text-muted min-w-0">
+                      <p className="flex items-center gap-2 text-xs text-muted min-w-0 overflow-hidden">
                         <span className="inline-flex items-center gap-1 shrink-0">
                           <Clock className="w-3.5 h-3.5" aria-hidden="true" />3 min
                         </span>
                         {topic.pyqTag && <span className="shrink-0">{topic.pyqTag}</span>}
                         {topic.acronyms && topic.acronyms.length > 0 && (
-                          <span className="truncate">{topic.acronyms.join(', ')}</span>
+                          <span className="truncate min-w-0">{topic.acronyms.join(', ')}</span>
                         )}
                       </p>
                     </div>
