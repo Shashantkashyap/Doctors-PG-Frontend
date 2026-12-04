@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import {
   ChevronRight,
   ChevronLeft,
@@ -29,6 +29,7 @@ import {
   Sun,
   Radio,
   Gauge,
+  Lock,
 } from 'lucide-react'
 import TopNavbar from '../components/TopNavbar'
 import { apiService } from '../api/client'
@@ -341,6 +342,16 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
   const [currentPage, setCurrentPage] = useState(1)
   const [profFilter, setProfFilter] = useState('all') // 'all' | 'clinical' | 'para' | 'pre'
   const [isExpandedSubjects, setIsExpandedSubjects] = useState(false)
+  const [lockNotice, setLockNotice] = useState('')
+  const lockTimer = useRef(null)
+
+  useEffect(() => () => clearTimeout(lockTimer.current), [])
+
+  const showLockNotice = (name) => {
+    clearTimeout(lockTimer.current)
+    setLockNotice(`${name} opens soon`)
+    lockTimer.current = setTimeout(() => setLockNotice(''), 2600)
+  }
 
   // Rotating logic for featured topic: changes daily + user can shuffle
   const [featuredOffset, setFeaturedOffset] = useState(() => {
@@ -414,6 +425,11 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
   const paginatedTopics = displayedTopics.slice(startIndex, startIndex + ITEMS_PER_PAGE)
 
   const handleFilterSelect = (filterId) => {
+    const locked = ALL_19_SUBJECTS.find((s) => s.id === filterId && !s.isLive)
+    if (locked) {
+      showLockNotice(locked.name)
+      return
+    }
     setActiveFilter(filterId)
     setCurrentPage(1)
     if (filterId === 'pharmacology' || filterId === 'pathology' || filterId === 'psm') {
@@ -421,15 +437,22 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
     }
   }
 
-  const filteredSubjects = profFilter === 'all'
+  // Open subjects first, locked ones after, original order kept inside each group
+  const filteredSubjects = (profFilter === 'all'
     ? ALL_19_SUBJECTS
     : ALL_19_SUBJECTS.filter((s) => s.prof === profFilter)
+  ).slice().sort((a, b) => Number(b.isLive) - Number(a.isLive))
+  const liveCount = ALL_19_SUBJECTS.filter((s) => s.isLive).length
 
   const displayedSubjects = profFilter === 'all' && !isExpandedSubjects
     ? filteredSubjects.slice(0, 6)
     : filteredSubjects
 
   const handleSelectSubject = (sub) => {
+    if (!sub.isLive) {
+      showLockNotice(sub.name)
+      return
+    }
     setActiveFilter(sub.id)
     setSelectedSubjectSlug(sub.id)
     setCurrentPage(1)
@@ -468,6 +491,21 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
   return (
     <div className="w-full min-w-0">
       <TopNavbar onOpenSearch={onOpenSearch} />
+
+      {/* Lock notice: fixed toast, always mounted as a live region, takes no layout space */}
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed inset-x-0 z-toast flex justify-center px-[var(--gutter)] pointer-events-none"
+        style={{ top: 'calc(var(--sat) + 12px)' }}
+      >
+        {lockNotice && (
+          <p className="glass-chrome rounded-card max-w-[var(--container)] px-4 py-2.5 text-sm text-ink flex items-center gap-2 animate-scale-up">
+            <Lock className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+            <span className="min-w-0">{lockNotice}</span>
+          </p>
+        )}
+      </div>
 
       <div className="flex flex-col gap-9 pt-5">
         <h1 className="text-3xl">Continue your medical journey</h1>
@@ -580,7 +618,10 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
         <section className="flex flex-col gap-3" aria-labelledby="subjects-title">
           <div className="flex items-center justify-between gap-3">
             <h2 id="subjects-title">
-              Subjects <span className="text-muted font-body font-normal text-sm tabular">19</span>
+              Subjects{' '}
+              <span className="text-muted font-body font-normal text-sm tabular">
+                {liveCount} of {ALL_19_SUBJECTS.length} open
+              </span>
             </h2>
             <button
               type="button"
@@ -615,28 +656,39 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
 
           <div className="grid grid-cols-2 gap-[var(--gap-columns)]">
             {displayedSubjects.map((sub) => {
-              const isSelected = selectedSubjectSlug === sub.id && activeFilter === sub.id
+              const isSelected = sub.isLive && selectedSubjectSlug === sub.id && activeFilter === sub.id
               const Icon = sub.icon
+              const locked = !sub.isLive
               return (
                 <button
                   key={sub.id}
                   type="button"
                   onClick={() => handleSelectSubject(sub)}
-                  aria-pressed={isSelected}
+                  aria-pressed={locked ? undefined : isSelected}
+                  aria-disabled={locked || undefined}
+                  aria-label={locked ? `${sub.name}, locked, coming soon` : undefined}
                   className={cn(
                     'glass press text-left p-4 min-h-[120px] flex flex-col justify-between gap-3 min-w-0 cursor-pointer',
-                    isSelected && 'border-accent'
+                    isSelected && 'border-accent',
+                    locked && 'subject-locked'
                   )}
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <Icon className={cn('w-6 h-6', sub.isLive ? 'text-accent' : 'text-muted')} aria-hidden="true" />
-                    <span className={cn('text-xs tabular', sub.isLive ? 'text-success' : 'text-muted')}>
-                      {sub.isLive ? `${sub.count} ready` : 'Soon'}
-                    </span>
+                    <Icon className={cn('w-6 h-6', locked ? 'text-muted' : 'text-accent')} aria-hidden="true" />
+                    {locked ? (
+                      <span className="inline-flex items-center gap-1 text-xs text-muted">
+                        <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                        Locked
+                      </span>
+                    ) : (
+                      <span className="text-xs tabular text-success">{sub.count} ready</span>
+                    )}
                   </span>
                   <span className="min-w-0 flex flex-col gap-0.5">
-                    <span className="font-display font-bold text-sm text-ink truncate">{sub.name}</span>
-                    <span className="text-xs text-muted truncate">{sub.pearl}</span>
+                    <span className={cn('font-display font-bold text-sm truncate', locked ? 'text-ink-2' : 'text-ink')}>
+                      {sub.name}
+                    </span>
+                    <span className="text-xs text-muted truncate">{locked ? 'Coming soon' : sub.pearl}</span>
                   </span>
                 </button>
               )
@@ -668,11 +720,20 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
               {[
                 { id: 'trending', label: 'Trending' },
                 { id: 'cardiology', label: 'Cardiology' },
-                { id: 'anatomy', label: 'Anatomy' },
+                { id: 'anatomy', label: 'Anatomy', locked: true },
                 { id: 'pharmacology', label: 'Pharmacology' },
                 { id: 'pathology', label: 'Pathology' },
               ].map((chip) => (
-                <button key={chip.id} type="button" onClick={() => handleFilterSelect(chip.id)} aria-pressed={activeFilter === chip.id} className="chip">
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => handleFilterSelect(chip.id)}
+                  aria-pressed={chip.locked ? undefined : activeFilter === chip.id}
+                  aria-disabled={chip.locked || undefined}
+                  aria-label={chip.locked ? `${chip.label}, locked` : undefined}
+                  className={cn('chip', chip.locked && 'text-muted')}
+                >
+                  {chip.locked && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
                   {chip.label}
                 </button>
               ))}
