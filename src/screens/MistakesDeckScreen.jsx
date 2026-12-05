@@ -6,6 +6,7 @@ import {
   Target,
 } from 'lucide-react'
 import { apiService } from '../api/client'
+import { submitAnswer } from '../utils/useProgress'
 import RuleOutDrawer from '../components/RuleOutDrawer'
 import { cn } from '../utils/cn'
 
@@ -69,17 +70,15 @@ export default function MistakesDeckScreen({ onSelectTopic, onUpdateCounts }) {
 
     setIsDrawerOpen(true)
 
-    try {
-      await apiService.recordAttempt({
-        topicId: currentCard.topicId,
-        mcqIndex: currentCard.mcqIndex,
-        selectedOptionIndex: optionIdx,
-        isCorrect,
-        timeSpentMs: 10000,
-      })
-    } catch (err) {
-      console.warn('Telemetry error:', err)
-    }
+    await submitAnswer({
+      question: currentCard,
+      fallbackIndex: currentCard.mcqIndex,
+      topic: null,
+      optionIdx,
+      isCorrect,
+      timeSpentMs: 10000,
+      apiService,
+    })
   }
 
   const handleNext = () => {

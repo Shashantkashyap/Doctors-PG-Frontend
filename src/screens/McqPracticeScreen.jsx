@@ -24,7 +24,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { apiService } from '../api/client'
-import { analyticsStore } from '../utils/analyticsStore'
+import { useProgress, submitAnswer } from '../utils/useProgress'
 import RuleOutDrawer from '../components/RuleOutDrawer'
 import { cn } from '../utils/cn'
 
@@ -453,15 +453,47 @@ export default function McqPracticeScreen({
     }
   }, [])
 
-  const analytics = useMemo(() => analyticsStore.getAnalyticsSummary(), [isCompleted])
+  const analytics = useProgress()
 
-  // Dynamic available topics based on selected subject
+  // Topic picker: the subject's full topic list from the server, with the user's own accuracy on
+  // each. With no subject chosen, the topics the user has practised.
+  const [subjectTopics, setSubjectTopics] = useState({})
+  useEffect(() => {
+    if (selectedSubject === 'ALL' || subjectTopics[selectedSubject]) return
+    let alive = true
+    apiService
+      .getSubjectTopics(selectedSubject)
+      .then((res) => {
+        if (alive && Array.isArray(res?.topics)) {
+          setSubjectTopics((prev) => ({ ...prev, [selectedSubject]: res.topics }))
+        }
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [selectedSubject, subjectTopics])
+
   const availableTopics = useMemo(() => {
-    return analytics.topicBreakdown.filter((t) => {
-      if (selectedSubject === 'ALL') return true
-      return t.subjectSlug === selectedSubject
-    })
-  }, [analytics, selectedSubject])
+    const progressBySlug = new Map(analytics.topicBreakdown.map((t) => [t.topicSlug, t]))
+    if (selectedSubject === 'ALL') return analytics.topicBreakdown
+    const code = subjects.find((s) => s.slug === selectedSubject)?.code
+    const list = subjectTopics[selectedSubject]
+    if (!list) return analytics.topicBreakdown.filter((t) => t.subjectSlug === selectedSubject || t.subjectCode === code)
+    return list
+      .filter((t) => t.isContentReady !== false)
+      .map((t) => {
+        const p = progressBySlug.get(t.slug)
+        return {
+          topicId: t.id,
+          topicSlug: t.slug,
+          title: t.title,
+          subjectCode: code,
+          attempted: p?.attempted || 0,
+          accuracy: p?.accuracy || 0,
+        }
+      })
+  }, [analytics, selectedSubject, subjectTopics, subjects])
 
   // Start the drill and fetch questions (from API or Curated Bank)
   const executeStartDrill = useCallback(
@@ -491,6 +523,8 @@ export default function McqPracticeScreen({
             id: q.id,
             topicId: q.topicId || topicSlug,
             topicSlug: q.topicSlug || topicSlug,
+            topicTitle: q.topicTitle,
+            coreIndex: q.coreIndex,
             stem: q.question || q.stem,
             options: q.options,
             correctIndex: q.correctIndex,
@@ -569,39 +603,17 @@ export default function McqPracticeScreen({
 
     setIsDrawerOpen(true)
 
-    // Sync to local analytics store
-    analyticsStore.recordAttempt({
-      topicSlug:
-        selectedTopic !== 'ALL'
-          ? selectedTopic
-          : 'pharm-warfarin-doacs-reversal-agents',
-      subjectCode:
-        selectedSubject === 'pharmacology'
-          ? 'PHARM'
-          : selectedSubject === 'pathology'
-          ? 'PATH'
-          : selectedSubject === 'psm'
-          ? 'PSM'
-          : 'PHARM',
+    // Credit the question's own topic and index, never a placeholder topic
+    const { ok } = await submitAnswer({
+      question: currentQ,
+      fallbackIndex: currentIndex,
+      topic: selectedTopic !== 'ALL' ? { slug: selectedTopic } : null,
+      optionIdx,
       isCorrect,
+      timeSpentMs: 6000,
+      apiService,
     })
-
-    // Also attempt remote API telemetry
-    try {
-      await apiService.recordAttempt({
-        topicId:
-          selectedTopic !== 'ALL'
-            ? selectedTopic
-            : 'pharm-warfarin-doacs-reversal-agents',
-        mcqIndex: currentIndex,
-        selectedOptionIndex: optionIdx,
-        isCorrect,
-        timeSpentMs: 6000,
-      })
-      if (onUpdateCounts) onUpdateCounts()
-    } catch {
-      // offline fallback handled by analyticsStore
-    }
+    if (ok && onUpdateCounts) onUpdateCounts()
   }
 
   const handleNextQuestion = () => {

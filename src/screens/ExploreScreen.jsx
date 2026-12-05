@@ -34,7 +34,7 @@ import {
 import TopNavbar from '../components/TopNavbar'
 import { apiService } from '../api/client'
 import { cn } from '../utils/cn'
-import { analyticsStore } from '../utils/analyticsStore'
+import { useProgress } from '../utils/useProgress'
 import Segmented from '../components/Segmented'
 
 // All 19 authoritative NEET PG / NMC Medical Curriculum Subjects
@@ -473,10 +473,8 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
   }
 
 
-  const progress = useMemo(() => {
-    const o = analyticsStore.getAnalyticsSummary()?.overall || {}
-    return { accuracy: o.overallAccuracy || 0, attempted: o.totalAttempted || 0, correct: o.totalCorrect || 0 }
-  }, [])
+  const { overall } = useProgress()
+  const progress = { accuracy: overall.overallAccuracy, attempted: overall.totalAttempted, correct: overall.totalCorrect }
 
   const topicListTitle =
     activeFilter === 'trending'

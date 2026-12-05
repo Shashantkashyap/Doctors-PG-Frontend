@@ -1,288 +1,252 @@
 /**
- * Clinical Analytics & MCQ Progress Store
- * Tracks subject-wise and topic-wise accuracy, attempts, and streaks.
- * Synchronizes with localStorage and API telemetry.
+ * Progress store: the user's own subject-wise and topic-wise accuracy.
+ *
+ * The server is the source of truth (`/progress/summary`). It counts each question once per
+ * user, by topic and question index. This store keeps, per signed-in user:
+ *   - snapshot: the last summary the server sent, so the numbers show offline and at first paint
+ *   - pending:  answers given on this device that the snapshot does not include yet, one entry
+ *               per question (answering a question again replaces it, never double counts)
+ *
+ * Nothing is seeded: a new user starts at zero.
  */
+import { apiService } from '../api/client'
 
-const STORAGE_KEY = 'medrecall_analytics_v1'
+const KEY_PREFIX = 'cliniq_progress_v2:'
+const LEGACY_KEY = 'medrecall_analytics_v1' // held seeded demo numbers; removed on first read
+const EVENT = 'cliniq:progress'
 
-// Default baseline high-yield topics with initial clinical telemetry
-export const DEFAULT_TOPICS_METRICS = [
-  // Pharmacology
-  {
-    topicId: 'pharm-1',
-    topicSlug: 'pharm-warfarin-doacs-reversal-agents',
-    title: 'Warfarin & DOAC Protocols (Reversals & INR)',
-    subjectCode: 'PHARM',
-    subjectName: 'Pharmacology',
-    subjectSlug: 'pharmacology',
-    totalAvailable: 20,
-    attempted: 10,
-    correct: 8,
-    lastAttemptedAt: '2026-11-18T10:30:00.000Z',
-  },
-  {
-    topicId: 'pharm-2',
-    topicSlug: 'tuberculosis-att-pathology-ntep',
-    title: 'Tuberculosis: ATT Pharmacology & NTEP Regimens',
-    subjectCode: 'PHARM',
-    subjectName: 'Pharmacology',
-    subjectSlug: 'pharmacology',
-    totalAvailable: 20,
-    attempted: 10,
-    correct: 7,
-    lastAttemptedAt: '2026-11-17T15:20:00.000Z',
-  },
-  {
-    topicId: 'pharm-3',
-    topicSlug: 'pharm-drugs-in-pregnancy-pediatrics-geriatrics-lactation',
-    title: 'Drugs in Pregnancy, Pediatrics & Geriatrics',
-    subjectCode: 'PHARM',
-    subjectName: 'Pharmacology',
-    subjectSlug: 'pharmacology',
-    totalAvailable: 20,
-    attempted: 8,
-    correct: 6,
-    lastAttemptedAt: '2026-11-16T12:00:00.000Z',
-  },
-
-  // Pathology
-  {
-    topicId: 'path-1',
-    topicSlug: 'path-acute-leukemias-all-aml',
-    title: 'Acute Leukemias (ALL vs AML Translocations)',
-    subjectCode: 'PATH',
-    subjectName: 'Pathology',
-    subjectSlug: 'pathology',
-    totalAvailable: 20,
-    attempted: 10,
-    correct: 7,
-    lastAttemptedAt: '2026-11-18T18:00:00.000Z',
-  },
-  {
-    topicId: 'path-2',
-    topicSlug: 'path-amyloidosis',
-    title: 'Amyloidosis: Congo Red & Fibril Pathology',
-    subjectCode: 'PATH',
-    subjectName: 'Pathology',
-    subjectSlug: 'pathology',
-    totalAvailable: 20,
-    attempted: 8,
-    correct: 5,
-    lastAttemptedAt: '2026-11-17T11:10:00.000Z',
-  },
-
-  // PSM / Community Medicine
-  {
-    topicId: 'psm-1',
-    topicSlug: 'psm-biomedical-waste-management',
-    title: 'Biomedical Waste Management Color Codes',
-    subjectCode: 'PSM',
-    subjectName: 'PSM',
-    subjectSlug: 'psm',
-    totalAvailable: 20,
-    attempted: 10,
-    correct: 7,
-    lastAttemptedAt: '2026-11-18T19:30:00.000Z',
-  },
-  {
-    topicId: 'psm-2',
-    topicSlug: 'psm-contraception-spacing-terminal-emergency',
-    title: 'Contraception (Spacing, Terminal, Emergency)',
-    subjectCode: 'PSM',
-    subjectName: 'PSM',
-    subjectSlug: 'psm',
-    totalAvailable: 20,
-    attempted: 8,
-    correct: 5,
-    lastAttemptedAt: '2026-11-17T14:15:00.000Z',
-  },
+const KNOWN_SUBJECTS = [
+  { code: 'PHARM', name: 'Pharmacology', slug: 'pharmacology' },
+  { code: 'PATH', name: 'Pathology', slug: 'pathology' },
+  { code: 'PSM', name: 'PSM / Community Medicine', slug: 'psm' },
 ]
 
+function userKey() {
+  try {
+    const u = JSON.parse(localStorage.getItem('medrecall_user') || 'null')
+    return KEY_PREFIX + (u?.id || u?._id || u?.email || 'guest')
+  } catch {
+    return KEY_PREFIX + 'guest'
+  }
+}
+
+function load() {
+  try {
+    localStorage.removeItem(LEGACY_KEY)
+    const raw = localStorage.getItem(userKey())
+    if (raw) {
+      const s = JSON.parse(raw)
+      return { snapshot: s.snapshot || null, pending: s.pending || {} }
+    }
+  } catch {
+    // unreadable: start clean
+  }
+  return { snapshot: null, pending: {} }
+}
+
+function save(state) {
+  try {
+    localStorage.setItem(userKey(), JSON.stringify(state))
+  } catch (e) {
+    console.warn('Could not save progress on this device:', e)
+  }
+  window.dispatchEvent(new Event(EVENT))
+}
+
+/** "<topicId>_core_3" -> 3 */
+export function mcqIndexOf(question, fallback) {
+  if (Number.isInteger(question?.coreIndex)) return question.coreIndex
+  if (Number.isInteger(question?.mcqIndex)) return question.mcqIndex
+  const m = /_(\d+)$/.exec(String(question?.id || '').replace(/-var-\d+$/, ''))
+  return m ? Number(m[1]) : fallback
+}
+
+function normaliseSummary(res) {
+  const s = res?.summary || {}
+  const subjects = (s.subjectBreakdown || res?.subjectBreakdown || []).map((sb) => ({
+    code: sb.code,
+    name: sb.name,
+    slug: sb.slug,
+    topicsCount: sb.topicsCount || 0,
+  }))
+  const topics = (res?.topicProgressList || []).map((p) => {
+    const attempted = p.attemptedCount || 0
+    const correct = Number.isFinite(p.correctCount) ? p.correctCount : Math.max(0, attempted - (p.wrongCount || 0))
+    return {
+      topicId: p.topicId,
+      topicSlug: p.topicSlug,
+      title: p.topicTitle,
+      subjectCode: p.subject?.code || null,
+      subjectName: p.subject?.name || null,
+      subjectSlug: p.subject?.slug || null,
+      attempted,
+      correct,
+      lastAttemptedAt: p.lastPracticedAt || null,
+    }
+  })
+  return { subjects, topics }
+}
+
+function statusOf(accuracy, attempted) {
+  if (attempted === 0) return { status: 'Unattempted', statusType: 'neutral' }
+  if (accuracy >= 80) return { status: 'Mastered', statusType: 'high' }
+  if (accuracy >= 60) return { status: 'Solid', statusType: 'medium' }
+  return { status: 'Needs Revision', statusType: 'low' }
+}
+
+const pct = (correct, attempted) => (attempted > 0 ? Math.round((correct / attempted) * 100) : 0)
+
+let syncInFlight = null
+
 export const analyticsStore = {
-  // Load saved state or default
-  getAllTopicMetrics() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      if (saved) {
-        return JSON.parse(saved)
-      }
-    } catch {
-      // fallback
+  EVENT,
+
+  /**
+   * Record one answer. `questionKey` must identify the question (topic + index), so a second
+   * answer to the same question replaces the first instead of adding to the count.
+   */
+  recordAttempt({ questionKey, topicId, topicSlug, topicTitle, subject, isCorrect }) {
+    if (!questionKey || (!topicId && !topicSlug)) return
+    const state = load()
+    state.pending[questionKey] = {
+      topicId: topicId || null,
+      topicSlug: topicSlug || null,
+      title: topicTitle || null,
+      subjectCode: subject?.code || null,
+      subjectName: subject?.name || null,
+      subjectSlug: subject?.slug || null,
+      isCorrect: Boolean(isCorrect),
+      at: Date.now(),
+      sent: false,
     }
-    // Initialize with default baseline
-    this.saveAllTopicMetrics(DEFAULT_TOPICS_METRICS)
-    return DEFAULT_TOPICS_METRICS
+    save(state)
   },
 
-  saveAllTopicMetrics(metrics) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(metrics))
-    } catch (e) {
-      console.warn('Failed to save analytics to localStorage:', e)
+  /** The server has stored this answer; the next snapshot will include it. */
+  markSent(questionKey) {
+    const state = load()
+    if (state.pending[questionKey]) {
+      state.pending[questionKey].sent = true
+      state.pending[questionKey].sentAt = Date.now()
+      save(state)
     }
   },
 
-  // Record a new attempt dynamically
-  recordAttempt({ topicId, topicSlug, topicTitle, subjectCode, isCorrect }) {
-    const metrics = this.getAllTopicMetrics()
-    let existing = metrics.find(
-      (m) =>
-        (topicId && m.topicId === topicId) ||
-        (topicSlug && m.topicSlug === topicSlug)
-    )
-
-    if (existing) {
-      existing.attempted = (existing.attempted || 0) + 1
-      if (isCorrect) {
-        existing.correct = (existing.correct || 0) + 1
-      }
-      existing.lastAttemptedAt = new Date().toISOString()
-    } else {
-      // Add new topic record
-      const code = subjectCode || 'PHARM'
-      const name =
-        code === 'PHARM'
-          ? 'Pharmacology'
-          : code === 'PATH'
-          ? 'Pathology'
-          : code === 'PSM'
-          ? 'PSM'
-          : 'Clinical'
-
-      metrics.push({
-        topicId: topicId || `topic-${Date.now()}`,
-        topicSlug: topicSlug || 'clinical-topic',
-        title: topicTitle || 'Clinical Protocol',
-        subjectCode: code,
-        subjectName: name,
-        subjectSlug: name.toLowerCase(),
-        totalAvailable: 10,
-        attempted: 1,
-        correct: isCorrect ? 1 : 0,
-        lastAttemptedAt: new Date().toISOString(),
+  /** Pull the server summary and make it the snapshot. Concurrent calls share one request. */
+  syncFromServer() {
+    if (syncInFlight) return syncInFlight
+    const startedAt = Date.now()
+    syncInFlight = apiService
+      .getProgressSummary()
+      .then((res) => {
+        if (!res?.success) return
+        const state = load()
+        state.snapshot = { ...normaliseSummary(res), fetchedAt: startedAt }
+        // Answers the server already had when this request started are inside the snapshot now
+        for (const [k, p] of Object.entries(state.pending)) {
+          if (p.sent && (p.sentAt || p.at) <= startedAt) delete state.pending[k]
+        }
+        save(state)
       })
-    }
-
-    this.saveAllTopicMetrics(metrics)
-    return this.getAnalyticsSummary()
+      .catch((err) => console.warn('Progress sync failed, showing saved numbers:', err))
+      .finally(() => {
+        syncInFlight = null
+      })
+    return syncInFlight
   },
 
-  // Compute full subject-wise and topic-wise analytics summary
+  /** Subscribe to changes. Returns an unsubscribe function. */
+  subscribe(fn) {
+    window.addEventListener(EVENT, fn)
+    const onStorage = (e) => e.key === userKey() && fn()
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener(EVENT, fn)
+      window.removeEventListener('storage', onStorage)
+    }
+  },
+
   getAnalyticsSummary() {
-    const topics = this.getAllTopicMetrics()
+    const { snapshot, pending } = load()
+
+    // Topics: server rows, plus answers given since
+    const topics = new Map()
+    for (const t of snapshot?.topics || []) topics.set(t.topicSlug || t.topicId, { ...t })
+    for (const p of Object.values(pending)) {
+      const key = p.topicSlug || p.topicId
+      const match =
+        topics.get(key) || [...topics.values()].find((t) => (p.topicId && t.topicId === p.topicId) || (p.topicSlug && t.topicSlug === p.topicSlug))
+      const row = match || {
+        topicId: p.topicId,
+        topicSlug: p.topicSlug,
+        title: p.title,
+        subjectCode: p.subjectCode,
+        subjectName: p.subjectName,
+        subjectSlug: p.subjectSlug,
+        attempted: 0,
+        correct: 0,
+        lastAttemptedAt: null,
+      }
+      row.attempted += 1
+      row.correct += p.isCorrect ? 1 : 0
+      row.lastAttemptedAt = new Date(Math.max(Date.parse(row.lastAttemptedAt || 0) || 0, p.at)).toISOString()
+      if (!match) topics.set(key, row)
+    }
+
+    // Subjects: the server's list (with topic totals), else the three live subjects
+    const subjectMap = new Map()
+    for (const s of snapshot?.subjects?.length ? snapshot.subjects : KNOWN_SUBJECTS) {
+      subjectMap.set(s.code, { ...s, topicsCount: s.topicsCount || 0, attempted: 0, correct: 0, topicsPracticed: 0 })
+    }
 
     let totalAttempted = 0
     let totalCorrect = 0
     let masteredCount = 0
-
-    // Group by Subject
-    const subjectMap = {
-      PHARM: {
-        code: 'PHARM',
-        name: 'Pharmacology',
-        slug: 'pharmacology',
-        color: '#053F5C',
-        badgeBg: '#E2F3F8',
-        attempted: 0,
-        correct: 0,
-        topicsCount: 0,
-      },
-      PATH: {
-        code: 'PATH',
-        name: 'Pathology',
-        slug: 'pathology',
-        color: '#8A5506',
-        badgeBg: '#FEF6E7',
-        attempted: 0,
-        correct: 0,
-        topicsCount: 0,
-      },
-      PSM: {
-        code: 'PSM',
-        name: 'PSM (Community Medicine)',
-        slug: 'psm',
-        color: '#1D576A',
-        badgeBg: '#EDF9FC',
-        attempted: 0,
-        correct: 0,
-        topicsCount: 0,
-      },
-    }
-
-    // Enhance topics with accuracy and status
-    const topicBreakdown = topics.map((t) => {
-      const accuracy =
-        t.attempted > 0 ? Math.round((t.correct / t.attempted) * 100) : 0
-      totalAttempted += t.attempted || 0
-      totalCorrect += t.correct || 0
-
-      if (accuracy >= 80 && t.attempted >= 5) {
-        masteredCount++
-      }
-
-      // Group into subject
-      const subj = subjectMap[t.subjectCode] || subjectMap.PHARM
-      subj.attempted += t.attempted || 0
-      subj.correct += t.correct || 0
-      subj.topicsCount += 1
-
-      let status = 'Unattempted'
-      let statusType = 'neutral'
-      if (t.attempted > 0) {
-        if (accuracy >= 80) {
-          status = 'Mastered'
-          statusType = 'high'
-        } else if (accuracy >= 60) {
-          status = 'Solid'
-          statusType = 'medium'
-        } else {
-          status = 'Needs Revision'
-          statusType = 'low'
+    const topicBreakdown = [...topics.values()].map((t) => {
+      const accuracy = pct(t.correct, t.attempted)
+      totalAttempted += t.attempted
+      totalCorrect += t.correct
+      if (accuracy >= 80 && t.attempted >= 5) masteredCount++
+      if (t.subjectCode) {
+        if (!subjectMap.has(t.subjectCode)) {
+          subjectMap.set(t.subjectCode, {
+            code: t.subjectCode,
+            name: t.subjectName || t.subjectCode,
+            slug: t.subjectSlug,
+            topicsCount: 0,
+            attempted: 0,
+            correct: 0,
+            topicsPracticed: 0,
+          })
         }
+        const subj = subjectMap.get(t.subjectCode)
+        subj.attempted += t.attempted
+        subj.correct += t.correct
+        subj.topicsPracticed += 1
       }
-
-      return {
-        ...t,
-        accuracy,
-        status,
-        statusType,
-      }
+      return { ...t, accuracy, ...statusOf(accuracy, t.attempted) }
     })
 
-    // Compute subject accuracies
-    const subjectBreakdown = Object.values(subjectMap).map((subj) => {
-      const accuracy =
-        subj.attempted > 0
-          ? Math.round((subj.correct / subj.attempted) * 100)
-          : 0
+    topicBreakdown.sort((a, b) => (Date.parse(b.lastAttemptedAt || 0) || 0) - (Date.parse(a.lastAttemptedAt || 0) || 0))
+
+    const subjectBreakdown = [...subjectMap.values()].map((s) => {
+      const accuracy = pct(s.correct, s.attempted)
       let status = 'Unattempted'
-      if (subj.attempted > 0) {
-        if (accuracy >= 75) status = 'Strong'
-        else if (accuracy >= 60) status = 'Moderate'
-        else status = 'Needs Drill'
-      }
-
-      return {
-        ...subj,
-        accuracy,
-        status,
-      }
+      if (s.attempted > 0) status = accuracy >= 75 ? 'Strong' : accuracy >= 60 ? 'Moderate' : 'Needs Drill'
+      return { ...s, accuracy, status }
     })
-
-    const overallAccuracy =
-      totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0
 
     return {
       overall: {
         totalAttempted,
         totalCorrect,
-        overallAccuracy,
+        overallAccuracy: pct(totalCorrect, totalAttempted),
         masteredCount,
-        totalTopicsTracked: topics.length,
+        totalTopicsTracked: topicBreakdown.length,
       },
       subjectBreakdown,
       topicBreakdown,
+      syncedAt: snapshot?.fetchedAt || null,
     }
   },
 }

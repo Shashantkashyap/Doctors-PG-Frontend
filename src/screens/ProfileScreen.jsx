@@ -26,8 +26,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { apiService } from '../api/client'
-import { analyticsStore } from '../utils/analyticsStore'
+import { useProgress } from '../utils/useProgress'
 import { cn } from '../utils/cn'
 import InstallShortcutModal from '../components/InstallShortcutModal'
 import Segmented from '../components/Segmented'
@@ -52,117 +51,13 @@ export default function ProfileScreen({
   const TOPICS_PER_PAGE = 6
   const [isInstallModalOpen, setIsInstallModalOpen] = useState(false)
   const [isStandalone, setIsStandalone] = useState(false)
-  const [analytics, setAnalytics] = useState(() =>
-    analyticsStore.getAnalyticsSummary()
-  )
+  const analytics = useProgress()
 
   useEffect(() => {
     const standalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       window.navigator.standalone === true
     setIsStandalone(Boolean(standalone))
-
-    // 1. Initial local analytics
-    const localData = analyticsStore.getAnalyticsSummary()
-    setAnalytics(localData)
-
-    // 2. Fetch live telemetry from backend
-    apiService
-      .getProgressSummary()
-      .then((res) => {
-        if (res?.success && res.summary) {
-          setAnalytics((prev) => {
-            const bAttempted = res.summary.totalQuestionsAttempted || 0
-            const bCorrect = res.summary.totalQuestionsCorrect || 0
-            const bAccuracy = res.summary.overallAccuracy || 0
-            const bMastered = res.summary.masteryCounts?.mastered || 0
-
-            const rawSubjList = res.summary.subjectBreakdown || res.subjectBreakdown
-            let updatedSubjects = prev.subjectBreakdown
-            if (Array.isArray(rawSubjList) && rawSubjList.length > 0) {
-              updatedSubjects = rawSubjList.map((sb) => {
-                const prevSubj = prev.subjectBreakdown.find((s) => s.code === sb.code || s.slug === sb.slug)
-                return {
-                  ...(prevSubj || {}),
-                  code: sb.code,
-                  name: sb.name,
-                  slug: sb.slug,
-                  attempted: sb.attempted,
-                  correct: sb.correct,
-                  accuracy: sb.accuracyPercent || 0,
-                  topicsCount: sb.topicsCount,
-                }
-              })
-            }
-
-            let updatedTopics = [...prev.topicBreakdown]
-            if (Array.isArray(res.topicProgressList) && res.topicProgressList.length > 0) {
-              const remoteMap = new Map(res.topicProgressList.map((p) => [p.topicSlug, p]))
-
-              // 1. Update existing topics
-              updatedTopics = updatedTopics.map((t) => {
-                const remote = remoteMap.get(t.topicSlug)
-                if (remote) {
-                  return {
-                    ...t,
-                    attempted: remote.attemptedCount,
-                    correct: Math.max(0, remote.attemptedCount - remote.wrongCount),
-                    accuracy: remote.accuracyPercent,
-                    status:
-                      remote.masteryStatus === 'mastered'
-                        ? 'Mastered'
-                        : remote.accuracyPercent >= 60
-                        ? 'Solid'
-                        : 'Needs Revision',
-                  }
-                }
-                return t
-              })
-
-              // 2. Prepend any newly practiced topics not in initial list
-              const existingSlugs = new Set(updatedTopics.map((t) => t.topicSlug))
-              for (const remote of res.topicProgressList) {
-                if (!existingSlugs.has(remote.topicSlug)) {
-                  updatedTopics.unshift({
-                    topicId: remote.topicId,
-                    topicSlug: remote.topicSlug,
-                    title: remote.topicTitle,
-                    subjectCode: remote.subject?.code || 'PHARM',
-                    subjectName: remote.subject?.name || 'Pharmacology',
-                    subjectSlug: remote.subject?.slug || 'pharmacology',
-                    attempted: remote.attemptedCount,
-                    correct: Math.max(0, remote.attemptedCount - remote.wrongCount),
-                    accuracy: remote.accuracyPercent,
-                    status:
-                      remote.masteryStatus === 'mastered'
-                        ? 'Mastered'
-                        : remote.accuracyPercent >= 60
-                        ? 'Solid'
-                        : 'Needs Revision',
-                  })
-                  existingSlugs.add(remote.topicSlug)
-                }
-              }
-            }
-
-            return {
-              ...prev,
-              overall: {
-                ...prev.overall,
-                totalAttempted: Math.max(prev.overall.totalAttempted, bAttempted),
-                totalCorrect: Math.max(prev.overall.totalCorrect, bCorrect),
-                overallAccuracy: bAttempted > 0 ? bAccuracy : prev.overall.overallAccuracy,
-                masteredCount: Math.max(prev.overall.masteredCount, bMastered),
-              },
-              subjectBreakdown: updatedSubjects,
-              topicBreakdown: updatedTopics,
-            }
-          })
-        }
-      })
-      .catch((err) => {
-        console.warn('Backend progress summary load fallback:', err)
-      })
   }, [])
 
   if (!user) return null
@@ -356,10 +251,14 @@ export default function ProfileScreen({
                   <div className="min-w-0 flex-1">
                     <h3 className="text-base truncate">{subj.name}</h3>
                     <p className="text-xs text-muted tabular">
-                      {subj.correct} of {subj.attempted} correct
+                      {subj.attempted > 0
+                        ? `${subj.correct} of ${subj.attempted} correct, ${subj.topicsPracticed} of ${subj.topicsCount || subj.topicsPracticed} topics`
+                        : `Not attempted yet${subj.topicsCount ? `, ${subj.topicsCount} topics` : ''}`}
                     </p>
                   </div>
-                  <p className="figure text-xl text-ink tabular shrink-0">{subj.accuracy}%</p>
+                  <p className={cn('figure text-xl tabular shrink-0', subj.attempted > 0 ? 'text-ink' : 'text-muted')}>
+                    {subj.attempted > 0 ? `${subj.accuracy}%` : '–'}
+                  </p>
                 </div>
                 <div
                   className="h-1.5 w-full rounded-full bg-rule overflow-hidden"
@@ -369,7 +268,7 @@ export default function ProfileScreen({
                   aria-valuemin={0}
                   aria-valuemax={100}
                 >
-                  <div className="h-full rounded-full bg-accent origin-left" style={{ transform: `scaleX(${Math.max(0.04, subj.accuracy / 100)})` }} />
+                  <div className="h-full rounded-full bg-accent origin-left" style={{ transform: `scaleX(${subj.attempted > 0 ? Math.max(0.04, subj.accuracy / 100) : 0})` }} />
                 </div>
                 <button
                   type="button"

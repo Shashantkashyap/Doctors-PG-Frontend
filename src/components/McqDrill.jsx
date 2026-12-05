@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { Check, X, RotateCcw, ChevronRight } from 'lucide-react'
 import { apiService } from '../api/client'
-import { analyticsStore } from '../utils/analyticsStore'
+import { submitAnswer } from '../utils/useProgress'
 import { resolveFallbackQuestions } from '../data/fallbackTopics'
 import RuleOutDrawer from './RuleOutDrawer'
 import { cn } from '../utils/cn'
@@ -82,30 +82,16 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
 
     setIsDrawerOpen(true)
 
-    try {
-      analyticsStore.recordAttempt({
-        topicId: topic?.id || topic?._id,
-        topicSlug: topicSlug,
-        topicTitle: topic?.title,
-        subjectCode: topic?.subject?.code || 'PHARM',
-        isCorrect,
-      })
-    } catch (e) {
-      console.warn('Local analytics store error:', e)
-    }
-
-    try {
-      await apiService.recordAttempt({
-        topicId: topic?.id || topic?._id || topicSlug,
-        mcqIndex: currentIndex,
-        selectedOptionIndex: optionIdx,
-        isCorrect,
-        timeSpentMs,
-      })
-      if (onAttemptDone) onAttemptDone()
-    } catch (err) {
-      console.warn('Telemetry post failed:', err)
-    }
+    const { ok } = await submitAnswer({
+      question: currentQ,
+      fallbackIndex: currentIndex,
+      topic: { ...topic, slug: topic?.slug || topicSlug },
+      optionIdx,
+      isCorrect,
+      timeSpentMs,
+      apiService,
+    })
+    if (ok && onAttemptDone) onAttemptDone()
   }
 
   const handleNextQuestion = () => {
