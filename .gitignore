@@ -34,3 +34,6 @@ lerna-debug.log*
 # Hallmark run artifacts
 .hallmark/
 .claude/skills/hallmark/.hallmark/
+
+# Large local reference PDFs
+public/Microbiology Xi rr.pdf

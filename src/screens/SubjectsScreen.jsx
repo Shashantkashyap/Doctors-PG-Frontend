@@ -54,22 +54,46 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
       .catch((err) => console.warn('Live progress fetch error:', err))
   }, [])
 
+  const [microTopics, setMicroTopics] = useState([])
+
+  useEffect(() => {
+    apiService
+      .getSubjectTopics('microbiology')
+      .then((data) => {
+        if (data?.topics && Array.isArray(data.topics)) {
+          setMicroTopics(
+            data.topics.map((t) => ({
+              ...t,
+              subjectSlug: 'microbiology',
+              subjectCode: 'MICRO',
+              subjectName: 'Microbiology',
+            }))
+          )
+        }
+      })
+      .catch(() => {})
+  }, [])
+
   // Combine or fetch all topics
   const allCurriculumTopics = useMemo(() => {
     return [
       ...CURRICULUM_TOPICS.pharmacology,
       ...CURRICULUM_TOPICS.pathology,
       ...CURRICULUM_TOPICS.psm,
+      ...microTopics,
     ]
-  }, [])
+  }, [microTopics])
 
   // Current active subject pool
   const currentTopicsPool = useMemo(() => {
     if (selectedSubjectSlug === 'ALL') {
       return allCurriculumTopics
     }
+    if (selectedSubjectSlug === 'microbiology') {
+      return microTopics
+    }
     return CURRICULUM_TOPICS[selectedSubjectSlug] || []
-  }, [selectedSubjectSlug, allCurriculumTopics])
+  }, [selectedSubjectSlug, allCurriculumTopics, microTopics])
 
   // Extract unique subtopics for the active subject
   const subtopics = useMemo(() => {
@@ -113,10 +137,11 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
   const currentMeta = selectedSubjectSlug !== 'ALL' ? CURRICULUM_METADATA[selectedSubjectSlug] : null
 
   const subjectOptions = [
-    { slug: 'ALL', label: 'All', count: 234, icon: Layers },
+    { slug: 'ALL', label: 'All', count: 234 + microTopics.length, icon: Layers },
     { slug: 'pharmacology', label: 'Pharma', count: 78, icon: Pill },
     { slug: 'pathology', label: 'Path', count: 86, icon: Microscope },
     { slug: 'psm', label: 'PSM', count: 70, icon: ShieldCheck },
+    { slug: 'microbiology', label: 'Micro', count: microTopics.length || 65, icon: Microscope },
   ]
 
   return (

@@ -5,7 +5,6 @@ export const LOCKED_SUBJECTS = [
   'Anatomy',
   'Physiology',
   'Biochemistry',
-  'Microbiology',
   'Forensic Medicine',
   'ENT',
   'Ophthalmology',
