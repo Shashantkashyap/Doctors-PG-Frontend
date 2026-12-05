@@ -209,7 +209,7 @@ export default function App() {
       <div className="app-ground" aria-hidden="true" />
 
       {/* Phone column: 440px max, centred; gutters grow on wider screens */}
-      <div className="relative z-base mx-auto w-full max-w-[var(--container)] min-w-0 min-h-dvh flex flex-col px-[var(--gutter)] pt-safe">
+      <div className={`relative z-base mx-auto w-full max-w-[var(--container)] min-w-0${currentTopicSlug && !isSearchOpen ? ' reading-wide' : ''} min-h-dvh flex flex-col px-[var(--gutter)] pt-safe`}>
         {/* Offline notice: fixed above the dock, takes no layout space */}
         {!isOnline && (
           <div

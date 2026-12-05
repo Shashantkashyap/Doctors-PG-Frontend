@@ -3,7 +3,6 @@ import {
   Clock,
   BookOpen,
   Zap,
-  ShieldAlert,
   Check,
 } from 'lucide-react'
 import { cn } from '../utils/cn'
@@ -39,10 +38,32 @@ export default function WardCard({ topic }) {
     { code: 'MCC', name: 'Most common cause', items: mccItems },
   ].filter((a) => a.items && a.items.length > 0)
 
-  const hasTraps =
-    trapsAndMnemonics &&
-    ((trapsAndMnemonics.mnemonics && trapsAndMnemonics.mnemonics.length > 0) ||
-      (trapsAndMnemonics.examTraps && trapsAndMnemonics.examTraps.length > 0))
+  // Server sends { title, expansion, note }; the offline fallback sends { text, explanation } or strings
+  const mnemonics = (trapsAndMnemonics?.mnemonics || [])
+    .map((m) =>
+      typeof m === 'string'
+        ? { main: m }
+        : {
+            title: m.title,
+            main: m.expansion || m.text || m.mnemonic,
+            note: m.note || m.explanation,
+          }
+    )
+    .filter((m) => m.main || m.note)
+
+  // Server sends { dontConfuse, withWhat, differentiator }; the fallback sends { trap, reality, tip }
+  const traps = (trapsAndMnemonics?.examTraps || [])
+    .map((t) =>
+      typeof t === 'string'
+        ? { what: t }
+        : {
+            what: t.dontConfuse || t.trap || t.examTrap,
+            notWith: t.withWhat,
+            how: t.differentiator || t.reality,
+            tip: t.tip,
+          }
+    )
+    .filter((t) => t.what || t.how)
 
   const currentTwin = twinsMatrix[activeTwinIndex] || twinsMatrix[0]
 
@@ -55,14 +76,15 @@ export default function WardCard({ topic }) {
           <h2 id="anchors-title" className="visually-hidden">Golden anchors</h2>
           <dl className="divide-y divide-rule">
             {anchors.map((anchor) => (
-              <div key={anchor.code} className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 px-5 py-4">
-                <dt className="flex flex-col gap-0.5 pt-0.5">
+              <div key={anchor.code} className="flex flex-col gap-2 px-4 py-4 sm:grid sm:grid-cols-[3.25rem_minmax(0,1fr)] sm:gap-3 sm:px-5">
+                <dt className="flex items-baseline gap-2 sm:flex-col sm:gap-0.5 sm:pt-0.5">
                   <abbr title={anchor.name} className="font-display text-base text-accent no-underline">
                     {anchor.code}
                   </abbr>
+                  <span className="text-xs text-muted sm:hidden">{anchor.name}</span>
                 </dt>
                 <dd className="flex flex-col gap-2 min-w-0">
-                  <span className="text-xs text-muted">{anchor.name}</span>
+                  <span className="hidden sm:block text-xs text-muted">{anchor.name}</span>
                   {anchor.items.map((item, idx) => (
                     <p key={idx} className="text-base text-ink leading-snug break-words">
                       {softBreaks(item)}
@@ -111,13 +133,13 @@ export default function WardCard({ topic }) {
                   </p>
                 )}
                 {(reg.intensivePhase || reg.agents) && (
-                  <div className="well p-3 flex flex-col gap-1">
+                  <div className="flex flex-col gap-0.5">
                     <p className="text-xs text-muted">{reg.intensivePhase ? 'Phase 1, intensive' : 'Active agents'}</p>
                     <p className="text-sm text-ink break-words">{reg.intensivePhase || reg.agents}</p>
                   </div>
                 )}
                 {(reg.continuationPhase || reg.notes) && (
-                  <div className="well p-3 flex flex-col gap-1">
+                  <div className="flex flex-col gap-0.5">
                     <p className="text-xs text-muted">
                       {reg.continuationPhase ? 'Phase 2, continuation or maintenance' : 'Clinical notes'}
                     </p>
@@ -224,12 +246,12 @@ export default function WardCard({ topic }) {
       {/* Triads */}
       {goldenAnchors?.triadOrBuzzwords && goldenAnchors.triadOrBuzzwords.length > 0 && (
         <Panel title="Triads and associations" note="Classic triads tested in NEET PG">
-          <ul className="flex flex-col gap-2">
+          <ul className="divide-y divide-rule">
             {goldenAnchors.triadOrBuzzwords.map((buzz, i) => {
               const name = typeof buzz === 'object' ? buzz.name : buzz
               const elements = typeof buzz === 'object' ? buzz.elements : null
               return (
-                <li key={i} className="well p-3 flex flex-col gap-0.5">
+                <li key={i} className="py-3 first:pt-0 last:pb-0 flex flex-col gap-0.5">
                   <p className="text-sm text-ink break-words">{name}</p>
                   {elements && <p className="text-sm text-ink-2 break-words">{elements}</p>}
                 </li>
@@ -239,48 +261,39 @@ export default function WardCard({ topic }) {
         </Panel>
       )}
 
-      {/* Traps and mnemonics */}
-      {hasTraps && (
-        <Panel title="Traps and mnemonics" note="Recall shortcuts and examiner traps">
-          <div className="flex flex-col gap-2">
-            {trapsAndMnemonics.mnemonics &&
-              trapsAndMnemonics.mnemonics.map((item, idx) => (
-                typeof item === 'string' ? (
-                  <div key={`m-${idx}`} className="well p-3">
-                    <p className="text-sm text-ink break-words">{softBreaks(item)}</p>
-                  </div>
-                ) : (
-                  <div key={`m-${idx}`} className="well p-3 flex flex-col gap-1">
-                    <p className="font-display text-base text-accent break-words">{softBreaks(item.text || item.mnemonic)}</p>
-                    <p className="text-sm text-ink-2 break-words">{item.explanation || item.expansion}</p>
-                  </div>
-                )
-              ))}
-            {trapsAndMnemonics.examTraps &&
-              trapsAndMnemonics.examTraps.map((trap, idx) => (
-                <div key={`t-${idx}`} className="well p-3 flex flex-col gap-1.5">
-                  <p className="text-sm text-ink flex items-start gap-2">
-                    <ShieldAlert className="w-4 h-4 text-warn mt-0.5" aria-hidden="true" />
-                    <span>
-                      <span className="text-warn">Exam trap: </span>
-                      {typeof trap === 'string' ? trap : trap.trap || trap.examTrap}
-                    </span>
+      {/* Mnemonics */}
+      {mnemonics.length > 0 && (
+        <Panel title="Mnemonics" note="Recall shortcuts">
+          <ul className="divide-y divide-rule">
+            {mnemonics.map((m, i) => (
+              <li key={i} className="py-3.5 first:pt-0 last:pb-0 flex flex-col gap-1">
+                {m.title && <p className="text-xs text-muted">{m.title}</p>}
+                {m.main && <p className="font-display text-base text-ink leading-snug break-words">{softBreaks(m.main)}</p>}
+                {m.note && <p className="text-sm text-ink-2 break-words">{m.note}</p>}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      {/* Examiner traps: what gets mixed up, with what, and how to tell */}
+      {traps.length > 0 && (
+        <Panel title="Common mix-ups" note="Where examiners catch you">
+          <ul className="divide-y divide-rule">
+            {traps.map((t, i) => (
+              <li key={i} className="py-3.5 first:pt-0 last:pb-0 flex flex-col gap-1.5">
+                {t.what && <p className="font-display text-base text-ink leading-snug break-words">{t.what}</p>}
+                {t.notWith && <p className="text-sm text-muted break-words">Not to be mixed with {t.notWith}</p>}
+                {t.how && <p className="text-sm text-ink-2 break-words">{t.how}</p>}
+                {t.tip && (
+                  <p className="text-sm text-success flex items-start gap-1.5">
+                    <Check className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>{t.tip}</span>
                   </p>
-                  {trap?.reality && (
-                    <p className="text-sm text-ink-2 pl-6">
-                      <span className="text-ink">Reality: </span>
-                      {trap.reality}
-                    </p>
-                  )}
-                  {trap?.tip && (
-                    <p className="text-sm text-success pl-6 flex items-start gap-1.5">
-                      <Check className="w-4 h-4 mt-0.5" aria-hidden="true" />
-                      <span>{trap.tip}</span>
-                    </p>
-                  )}
-                </div>
-              ))}
-          </div>
+                )}
+              </li>
+            ))}
+          </ul>
         </Panel>
       )}
     </div>
@@ -295,7 +308,7 @@ function softBreaks(text) {
 
 function Panel({ title, note, action, children }) {
   return (
-    <section className="glass p-5 flex flex-col gap-4">
+    <section className="glass px-4 py-5 sm:px-5 flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5 min-w-0">
           <h2 className="text-base">{title}</h2>

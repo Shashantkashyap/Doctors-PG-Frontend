@@ -278,6 +278,9 @@
   .text-pretty { text-wrap: pretty; }
 }
 
+/* Topic reading: the phone column on phones, a wider reading column on tablets and desktops */
+@media (min-width: 768px) { .reading-wide { --container: 760px; --gutter: 24px; } }
+
 @keyframes skeleton-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @keyframes sheet-rise { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
@@ -288,12 +291,27 @@
 .animate-fade-in { animation: overlay-in var(--dur-short) var(--ease-out) both; }
 .animate-scale-up { animation: pop-in var(--dur-short) var(--ease-out) both; }
 
-.sheet-backdrop { transition: opacity 280ms var(--ease-out); }
-.sheet-surface { transition: transform var(--dur-long) var(--ease-out), visibility 0s linear 0s; }
-/* Closed: off screen and hidden, after the slide finishes, so no device ever shows a sliver */
-.sheet-surface[data-open="false"] { visibility: hidden; transition: transform var(--dur-long) var(--ease-out), visibility 0s linear var(--dur-long); }
+/* Sheets: one iOS-like curve, a slower settle on open, a quicker exit. The panel is opaque and
+   on its own layer, so the slide never re-blurs what is behind it. */
+.sheet-backdrop { opacity: 0; transition: opacity var(--dur-sheet-out) var(--ease-sheet); }
+.sheet-root[data-open="true"] .sheet-backdrop { opacity: 1; transition-duration: var(--dur-sheet-in); }
+.sheet-surface {
+  background: var(--glass-sheen), var(--color-paper-2);
+  box-shadow: inset 0 1px 0 var(--glass-glint), 0 -12px 40px -12px oklch(30% 0.03 265 / 0.22);
+  transform: translate3d(0, 100%, 0);
+  will-change: transform;
+  backface-visibility: hidden;
+  visibility: hidden;
+  transition: transform var(--dur-sheet-out) var(--ease-sheet), visibility 0s linear var(--dur-sheet-out);
+}
+.sheet-root[data-open="true"] .sheet-surface {
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  transition: transform var(--dur-sheet-in) var(--ease-sheet), visibility 0s linear 0s;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
   .app-ground::before { animation: none; }
+  .sheet-surface, .sheet-backdrop, .sheet-root[data-open="true"] .sheet-surface { transition-duration: 1ms; }
 }

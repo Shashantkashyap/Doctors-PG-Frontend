@@ -4,12 +4,10 @@ import {
   Bookmark,
   Flag,
   CheckCircle2,
-  Clock,
   Zap,
   BookOpen,
   Target,
   AlertTriangle,
-  ShieldAlert,
 } from 'lucide-react'
 import WardCard from '../components/WardCard'
 import Checklist from '../components/Checklist'
@@ -223,33 +221,6 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
       </header>
 
       <div className="flex flex-col gap-3 pt-4">
-        {/* Guidelines banner: opens the guidelines sheet */}
-        <button
-          type="button"
-          onClick={() => setIsGuidelinesSheetOpen(true)}
-          className="glass press w-full p-4 text-left flex items-center gap-3 cursor-pointer"
-        >
-          <span className="relative w-12 h-12 flex items-center justify-center shrink-0">
-            <img src="/modern_3d_doctor_chatbot.svg" alt="" width="40" height="40" className="w-10 h-10 object-contain" />
-          </span>
-          <span className="flex-1 min-w-0 flex flex-col gap-1">
-            <span className="flex items-center gap-1.5 flex-wrap text-xs">
-              <span className="text-accent">2024-25 guidelines</span>
-              {guidelines?.examControversyAlert && (
-                <span className="inline-flex items-center gap-1 text-warn">
-                  <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
-                  Controversy resolved
-                </span>
-              )}
-            </span>
-            <span className="font-display text-sm text-ink">
-              {guidelines?.program || 'Active National Health Protocol'}
-            </span>
-            <span className="text-xs text-muted line-clamp-1">Official NBE answer key protocol and WHO updates</span>
-          </span>
-          <span className="btn btn-quiet h-9 min-h-0 px-3 shrink-0" aria-hidden="true">View</span>
-        </button>
-
         <ErrorBoundary>
           {activeLayer === 'wardCard' && <WardCard topic={topic} />}
           {activeLayer === 'checklist' && <Checklist checklist={topic.completeChecklist} />}
@@ -289,7 +260,6 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
         onClose={() => setIsGuidelinesSheetOpen(false)}
         guidelines={guidelines}
         topicTitle={topic.title}
-        subjectCode={topic.subject?.code || 'PHARM'}
         onStartMcqs={() => handleLayerSwitch('mcqDrill')}
       />
 
