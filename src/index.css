@@ -17,6 +17,7 @@
 /* Hallmark · answered F-font · font-display is optional, not swap: the user asked for zero layout shift; both faces are preloaded and their fallbacks are metric-matched */
 @import url("./styles/tokens.css");
 @import url("./styles/base.css");
+@import url("./styles/reading.css");
 
 @tailwind base;
 @tailwind components;

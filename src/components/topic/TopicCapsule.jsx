@@ -1,517 +1,457 @@
-import React, { useState } from 'react'
-import { AlertTriangle, ArrowRight, Bug, Check, ChevronDown, ClipboardList, Eye, Landmark, Lightbulb, Link2, Pill, Scale, Stethoscope, Target } from 'lucide-react'
-import Checklist from '../Checklist'
-import { CoreBlock, CompactBlock, MissedTag, Panel, brief, softBreaks } from './TopicBlocks'
+import React from 'react'
+import { ArrowRight } from 'lucide-react'
+import { MissedTag, softBreaks } from './TopicBlocks'
 import { archetypeOf } from '../../utils/topicContract'
+import { figuresFor } from '../../data/topicFigures'
 import { cn } from '../../utils/cn'
+
+/**
+ * The topic page reads like a page from a good reference book: one white sheet, a serif title,
+ * thin rules between sections, real tables, and at most one strip of real images. Colour is
+ * used once, as the subject's accent. Approved by the reviewing doctor on the Dec 2026 samples.
+ */
 
 const isMissed = (tag, missed) => Boolean(tag) && missed.has(tag)
 
-const ICONS = {
-  DRUG_CLASS: Pill,
-  DISEASE_CLINICAL: Stethoscope,
-  CLASSIFICATION_PROTOCOL: ClipboardList,
-  CONCEPT_MECHANISM: Lightbulb,
-  PROGRAM_GUIDELINE: Landmark,
-  ORGANISM: Bug,
+/** One muted accent per subject, as in the approved samples; other subjects use the archetype hue. */
+const SUBJECT_ACCENT = {
+  pathology: 'oklch(42% 0.15 10)',
+  microbiology: 'oklch(43% 0.14 295)',
+  psm: 'oklch(45% 0.08 185)',
+  pharmacology: 'oklch(44% 0.12 255)',
 }
+const accentOf = (topic) => SUBJECT_ACCENT[topic.subject?.slug] || archetypeOf(topic).hue
+
+const NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 
 /**
- * Each kind of topic is read differently, so each gets its own order, titles and fact layout:
- * a drug is learnt as choices, a disease as clues, a protocol as numbers, an organism as an ID card.
+ * "t(12;21) [ETV6-RUNX1]: Excellent prognosis" -> the label before the colon in bold, so a list
+ * can be skimmed by its keys. Only a short label counts, so a sentence with a colon stays plain.
  */
-export const LAYOUTS = {
-  DRUG_CLASS: {
-    anchors: { title: 'Drug facts', note: 'Drug of choice, mechanism, signature toxicity', style: 'list' },
-    why: 'Choose this drug, not that',
-    rapid: ['anchors', 'why', 'blocks', 'traps', 'mnemonics', 'asks'],
-  },
-  DISEASE_CLINICAL: {
-    anchors: { title: 'Diagnosis at a glance', note: 'The clues that give it away', style: 'tiles' },
-    why: 'Pick this, not the lookalike',
-    rapid: ['anchors', 'blocks', 'asks', 'why', 'traps', 'mnemonics'],
-  },
-  CLASSIFICATION_PROTOCOL: {
-    anchors: { title: 'Rules in numbers', note: 'Cut-offs and limits examiners ask', style: 'stats' },
-    why: 'This rule, not that',
-    rapid: ['rule', 'blocks', 'anchors', 'why', 'asks', 'traps'],
-  },
-  PROGRAM_GUIDELINE: {
-    anchors: { title: 'Programme in numbers', note: 'Targets, schedules and doses', style: 'stats' },
-    why: 'This rule, not that',
-    rapid: ['rule', 'anchors', 'blocks', 'why', 'asks', 'traps'],
-  },
-  ORGANISM: {
-    anchors: { title: 'Organism ID card', note: 'Identify it, name its weapon, treat it', style: 'idcard' },
-    why: 'Why this, not that',
-    rapid: ['anchors', 'blocks', 'why', 'asks', 'traps', 'mnemonics'],
-  },
-  CONCEPT_MECHANISM: {
-    anchors: { title: 'Core principles', note: 'The ideas every question builds on', style: 'numbered' },
-    why: 'Why this, not that',
-    rapid: ['blocks', 'anchors', 'why', 'asks', 'traps', 'mnemonics'],
-  },
+function Rich({ text }) {
+  const s = String(text || '')
+  const i = s.indexOf(': ')
+  if (i > 0 && i <= 48 && !/[.!?]/.test(s.slice(0, i))) {
+    return (
+      <>
+        <b>{softBreaks(s.slice(0, i))}</b>: {softBreaks(s.slice(i + 2))}
+      </>
+    )
+  }
+  return softBreaks(s)
 }
-const layoutOf = (topic) => LAYOUTS[topic.archetype] || LAYOUTS.DISEASE_CLINICAL
 
-/** The one line to remember, on the archetype's colour. */
-function Hero({ topic, compact }) {
-  const arch = archetypeOf(topic)
-  const Icon = ICONS[topic.archetype] || Stethoscope
+/** One section of the sheet: a plain heading over its content, a rule above it. */
+function Section({ id, title, missed, children, className }) {
   return (
-    <section className="glass arch-tint relative overflow-hidden px-4 py-5 sm:px-5 flex flex-col gap-2.5">
-      <span aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-1" style={{ background: 'var(--arch)' }} />
-      <Icon aria-hidden="true" className="absolute -right-3 -bottom-4 w-24 h-24 opacity-[0.07] arch-text" strokeWidth={1.5} />
-      <p className="text-xs font-medium arch-text">
-        <Icon className="w-3.5 h-3.5 inline-block align-[-2px] mr-1.5" aria-hidden="true" />
-        {arch.label}
-        {topic.subtopic && <span className="text-muted font-normal"> · {topic.subtopic}</span>}
-      </p>
-      {topic.oneLiner ? (
-        <p className={cn('relative font-display text-ink text-pretty leading-snug', compact ? 'text-sm' : 'text-[1.02rem]')}>{topic.oneLiner}</p>
-      ) : (
-        <p className="text-sm text-ink-2">The facts below are the ones examiners ask most.</p>
-      )}
+    <section id={id ? `rd-${id}` : undefined} className={cn('rd-section', className)} aria-label={typeof title === 'string' ? title : undefined}>
+      {title && <h2 className="rd-h2">{title}</h2>}
+      {missed && <MissedTag className="mb-3" />}
+      {children}
     </section>
   )
 }
 
-function MissFlag() {
+function Head({ topic, deep, count }) {
+  const subject = topic.subject?.name || topic.subject?.code
   return (
-    <span className="text-warn inline-flex items-center gap-1">
-      <AlertTriangle className="w-3 h-3" aria-hidden="true" />
-      missed
-    </span>
+    <div className="rd-head">
+      <p className="rd-kicker">
+        {[subject, topic.subtopic || archetypeOf(topic).label].filter(Boolean).join(' · ')}
+      </p>
+      <h1 className="rd-title">{topic.title}</h1>
+      {topic.oneLiner && <p className="rd-lede">{topic.oneLiner}</p>}
+      <p className="rd-meta">
+        {deep ? '10-min deep' : '3-min revision'} · {count} sections
+      </p>
+    </div>
   )
 }
 
-// "Strictly 48 hours (prior…)" -> "48 hours". A number without a unit (Copper T 380A) is never enlarged.
-const NUMBER = /(?<![A-Za-z\d])(\d+(?:[.,]\d+)?%?(?:\s*(?:-|–|to)\s*\d+(?:[.,]\d+)?)?\s*(?:%|hours?|hrs?|days?|weeks?|months?|years?|yrs?|mg|mcg|mL|ml|kg|IU|units?|°C|cm|mm|doses?|lakh|crore)(?![A-Za-z]))/i
-
-function AnchorBody({ style, anchors, missed }) {
-  if (style === 'stats') {
-    return (
-      <ul className="grid grid-cols-2 gap-2">
-        {anchors.map((a, i) => {
-          const m = NUMBER.exec(a.value)
-          const miss = isMissed(a.conceptTag, missed)
-          const big = m && m[1].trim().length <= 14 ? m[1].trim() : null
-          return (
-            <li key={i} className={cn('rounded-input bg-paper-3 border border-rule p-3 flex flex-col gap-1 min-w-0', !big && 'col-span-2', miss && 'missed-ring')}>
-              <p className="text-xs text-muted break-words">{a.label} {miss && <MissFlag />}</p>
-              {big && <p className="font-display font-bold text-2xl leading-none tabular arch-text break-words">{big}</p>}
-              <p className={cn('break-words', big ? 'text-xs text-ink-2' : 'text-sm text-ink')}>{softBreaks(a.value)}</p>
-            </li>
-          )
-        })}
-      </ul>
-    )
-  }
-  if (style === 'idcard') {
-    return (
-      <div className="rounded-input border-2 border-dashed overflow-hidden" style={{ borderColor: 'color-mix(in oklch, var(--arch) 35%, transparent)' }}>
-        <dl className="divide-y divide-dashed divide-[var(--color-rule)] bg-paper-3">
-          {anchors.map((a, i) => {
-            const miss = isMissed(a.conceptTag, missed)
-            return (
-              <div key={i} className={cn('px-3.5 py-2.5 grid grid-cols-[minmax(0,6.5rem)_1fr] gap-3', miss && 'missed-ring')}>
-                <dt className="text-2xs uppercase tracking-wide font-medium arch-text pt-0.5 break-words">{a.label} {miss && <MissFlag />}</dt>
-                <dd className="text-sm text-ink break-words">{softBreaks(a.value)}</dd>
-              </div>
-            )
-          })}
-        </dl>
-      </div>
-    )
-  }
-  if (style === 'tiles') {
-    return (
-      <ul className="flex flex-col gap-2">
-        {anchors.map((a, i) => {
-          const miss = isMissed(a.conceptTag, missed)
-          return (
-            <li key={i} className={cn('rounded-input arch-tint px-3.5 py-3 flex flex-col gap-1 min-w-0', miss && 'missed-ring')}>
-              <p className="text-xs arch-text font-medium inline-flex items-center gap-1.5 flex-wrap">{a.label} {miss && <MissFlag />}</p>
-              <p className="text-[0.95rem] text-ink break-words">{softBreaks(a.value)}</p>
-            </li>
-          )
-        })}
-      </ul>
-    )
-  }
+/** A strip of real images with what to look at, and the credit the licence asks for. */
+function Figures({ figures }) {
+  if (!figures.length) return null
+  const cols = figures.length >= 3 ? 'rd-fig-3' : figures.length === 2 ? 'rd-fig-2' : 'rd-fig-1'
   return (
-    <dl className="rows border-y border-rule">
-      {anchors.map((a, i) => {
-        const miss = isMissed(a.conceptTag, missed)
-        return (
-          <div key={i} className={cn('py-3 flex gap-3 min-w-0', miss && 'missed-ring pl-3 -ml-1')}>
-            {style === 'numbered' && (
-              <span aria-hidden="true" className="font-display font-bold arch-text tabular w-5 shrink-0 pt-0.5">{i + 1}</span>
-            )}
-            <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-              <dt className={cn('text-xs inline-flex items-center gap-1.5 flex-wrap', style === 'list' ? 'arch-text font-medium' : 'text-muted')}>
-                {a.label}
-                {miss && <MissFlag />}
-              </dt>
-              <dd className="text-[0.95rem] text-ink break-words">{softBreaks(a.value)}</dd>
+    <>
+      <div className={cn('rd-fig', cols)}>
+        {figures.map((f, i) => (
+          <figure key={i} className="rd-ph">
+            <div className={cn('rd-frame', f.fit === 'zoom' && 'is-zoom')}>
+              <img src={f.src} alt={f.alt} loading="lazy" decoding="async" style={f.focus ? { objectPosition: f.focus } : undefined} />
+              {Array.isArray(f.ring) && <span aria-hidden="true" className="rd-ring" style={{ left: `${f.ring[0]}%`, top: `${f.ring[1]}%` }} />}
             </div>
-          </div>
-        )
-      })}
+            <figcaption>
+              <b>{f.title}</b>
+              {f.caption}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+      <p className="rd-credit">
+        {figures.length === 1 ? 'Photo' : 'Photos'}:{' '}
+        {figures.map((f, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && '; '}
+            {f.source ? (
+              <a href={f.source} target="_blank" rel="noopener noreferrer">
+                {f.credit}
+              </a>
+            ) : (
+              f.credit
+            )}
+            , {f.licence}
+          </React.Fragment>
+        ))}
+        .
+      </p>
+    </>
+  )
+}
+
+function Facts({ anchors, missed }) {
+  return (
+    <dl className="rd-facts">
+      {anchors.map((a, i) => (
+        <div key={i} className={cn(isMissed(a.conceptTag, missed) && 'is-missed')}>
+          <dt>
+            {a.label}
+            {isMissed(a.conceptTag, missed) && <span className="rd-miss"> · missed</span>}
+          </dt>
+          <dd>{softBreaks(a.value)}</dd>
+        </div>
+      ))}
     </dl>
   )
 }
 
-/** Label / value facts, laid out the way this kind of topic is learnt. */
-function Anchors({ topic, missed }) {
-  const anchors = topic.keyAnchors
-  if (!anchors.length) return null
-  const { title, note, style } = layoutOf(topic).anchors
-  return (
-    <Panel title={title} note={note}>
-      <AnchorBody style={style} anchors={anchors} missed={missed} />
-    </Panel>
-  )
+const BIN = {
+  yellow: 'var(--bin-yellow)',
+  red: 'var(--bin-red)',
+  white: 'var(--bin-white)',
+  blue: 'var(--bin-blue)',
+  black: 'var(--bin-black)',
+  green: 'var(--bin-green)',
 }
 
-/** Programmes and protocols: what the current rule says, before anything else. */
-function CurrentRule({ topic, limit = 3 }) {
-  const g = topic.currentGuidelines
-  const updates = Array.isArray(g?.keyUpdates) ? g.keyUpdates.filter(Boolean) : []
-  if (!g || (!updates.length && !g.examControversyAlert)) return null
+/** Up to three columns fit a phone as a real table; wider ones become one card per row. */
+function Table({ block }) {
+  const cols = block.columns
+  const stack = cols.length > 3
   return (
-    <Panel title="The current rule" note={g.program || g.title}>
-      {updates.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {updates.slice(0, limit).map((u, i) => (
-            <li key={i} className="flex items-start gap-2.5 text-sm text-ink-2">
-              <Check className="w-4 h-4 arch-text shrink-0 mt-0.5" aria-hidden="true" />
-              <span className="flex-1 min-w-0 break-words">{u}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {g.examControversyAlert && (
-        <p className="text-sm text-ink-2 flex items-start gap-2 bg-warn-soft rounded-chip px-2.5 py-2 break-words">
-          <AlertTriangle className="w-4 h-4 text-warn shrink-0 mt-0.5" aria-hidden="true" />
-          <span>
-            <span className="text-ink font-medium">Old books vs exam key: </span>
-            {g.examControversyAlert}
-          </span>
-        </p>
-      )}
-    </Panel>
-  )
-}
-
-/** "Choose X over Y because…, unless…": the reasoning examiners test, one card each. */
-function WhyThis({ items, title = 'Why this, not that' }) {
-  if (!items.length) return null
-  return (
-    <Panel title={title} note="The choice and the reason behind it">
-      <ul className="flex flex-col gap-2.5">
-        {items.map((d, i) => (
-          <li key={i} className="rounded-input border border-rule bg-paper-3 p-3.5 flex flex-col gap-2">
-            <p className="flex items-center gap-2 flex-wrap text-sm">
-              <span className="font-display font-bold text-ink">{d.choose}</span>
-              {d.over && (
-                <>
-                  <span className="text-xs text-muted">over</span>
-                  <span className="text-ink-2 line-through decoration-muted">{d.over}</span>
-                </>
+    <div className={cn('rd-tw', stack && 'is-stack')} role="region" aria-label={`${block.title}, table`}>
+      <table className="rd-table">
+        <thead>
+          <tr>
+            {cols.map((c, i) => (
+              <th key={i} scope="col">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {block.rows.map((r, ri) => (
+            <tr key={ri}>
+              {cols.map((c, ci) =>
+                ci === 0 ? (
+                  <th key={ci} scope="row">
+                    {softBreaks(r[0])}
+                  </th>
+                ) : (
+                  <td key={ci} data-l={c}>
+                    {softBreaks(r[ci] || '—')}
+                  </td>
+                )
               )}
-            </p>
-            <p className="text-sm text-ink-2 break-words">
-              <span className="arch-text font-medium">Because </span>
-              {d.because.replace(/^because\s+/i, '')}
-            </p>
-            {d.exception && (
-              <p className="text-sm text-ink-2 break-words flex items-start gap-2 bg-warn-soft rounded-chip px-2.5 py-2">
-                <Scale className="w-4 h-4 text-warn shrink-0 mt-0.5" aria-hidden="true" />
-                <span>
-                  <span className="text-ink font-medium">Exception: </span>
-                  {d.exception}
-                </span>
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
-    </Panel>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
-/** Viva questions: try to answer first, then reveal. */
-function ExaminerAsks({ asks, limit }) {
-  const [open, setOpen] = useState({})
-  const [showAll, setShowAll] = useState(false)
-  if (!asks.length) return null
-  const shown = showAll || !limit ? asks : asks.slice(0, limit)
+function Bins({ block }) {
   return (
-    <Panel title="What the examiner asks" note="Answer in your head, then tap to check">
-      <ul className="flex flex-col gap-2">
-        {shown.map((a, i) => {
-          const isOpen = Boolean(open[i]) || !a.a
-          return (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => a.a && setOpen((p) => ({ ...p, [i]: !p[i] }))}
-                aria-expanded={a.a ? isOpen : undefined}
-                className={cn(
-                  'w-full text-left rounded-input border px-3.5 py-3 flex flex-col gap-1.5 transition-colors duration-short ease-out',
-                  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus',
-                  a.a ? 'cursor-pointer' : 'cursor-default',
-                  isOpen ? 'border-rule bg-paper-3' : 'border-transparent bg-[var(--well-fill)] hover:border-rule'
-                )}
-              >
-                <span className="flex items-start gap-2.5 text-sm text-ink">
-                  <span aria-hidden="true" className="font-display font-bold arch-text tabular shrink-0">Q{i + 1}</span>
-                  <span className="flex-1 min-w-0 break-words">{a.q}</span>
-                  {a.a && !isOpen && <Eye className="w-4 h-4 text-muted shrink-0 mt-0.5" aria-hidden="true" />}
-                </span>
-                {a.a &&
-                  (isOpen ? (
-                    <span className="text-sm text-ink-2 pl-8 break-words">
-                      <span className="text-success font-medium">Answer: </span>
-                      {a.a}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-muted pl-8">Tap to reveal the answer</span>
-                  ))}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      {limit && asks.length > limit && (
-        <button type="button" onClick={() => setShowAll((v) => !v)} className="btn btn-ghost self-start -ml-3 text-accent">
-          {showAll ? 'Show fewer' : `Show all ${asks.length} questions`}
-          <ChevronDown className={cn('w-4 h-4 transition-transform duration-short', showAll && 'rotate-180')} aria-hidden="true" />
-        </button>
+    <div className="rd-bins">
+      {block.items.map((it, i) => (
+        <div key={i} className="rd-bin">
+          <h3>
+            <span aria-hidden="true" className="rd-sw" style={{ background: BIN[it.color] || BIN.blue }} />
+            {it.label}
+          </h3>
+          {it.bullets.length > 0 && (
+            <ul>
+              {it.bullets.map((b, j) => (
+                <li key={j}>{softBreaks(b)}</li>
+              ))}
+            </ul>
+          )}
+          {it.treatment && <p className="rd-bin-how">{it.treatment}</p>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Steps({ block }) {
+  return (
+    <ol className="rd-steps">
+      {block.steps.map((s, i) => (
+        <li key={i}>
+          {s.condition && <span className="rd-cond">{s.condition}</span>}
+          {softBreaks(s.text)}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Groups({ groups }) {
+  return (
+    <div className="rd-groups">
+      {groups.map((g, i) => (
+        <div key={i}>
+          {g.heading && <h3>{g.heading}</h3>}
+          <ul>
+            {g.bullets.map((b, j) => (
+              <li key={j}>
+                <Rich text={b} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Block({ block, missed }) {
+  const body =
+    block.type === 'comparison_table' ? <Table block={block} /> :
+    block.type === 'color_coded_grid' ? <Bins block={block} /> :
+    block.type === 'flowchart' ? <Steps block={block} /> :
+    block.type === 'structured_bullets' ? <Groups groups={block.groups} /> : null
+  if (!body) return null
+  return (
+    <Section title={block.title} missed={isMissed(block.conceptTag, missed)}>
+      {body}
+    </Section>
+  )
+}
+
+function Why({ items }) {
+  return (
+    <div className="rd-two">
+      {items.map((d, i) => (
+        <div key={i} className="rd-box">
+          <p className="rd-choose">
+            Choose <b>{d.choose}</b>
+            {d.over && (
+              <>
+                {' '}over <s>{d.over}</s>
+              </>
+            )}
+          </p>
+          <span className="rd-lbl">Because</span>
+          <p>{d.because.replace(/^because\s+/i, '')}</p>
+          {d.exception && (
+            <>
+              <span className="rd-lbl">Exception</span>
+              <p className="rd-muted">{d.exception}</p>
+            </>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Traps({ traps }) {
+  return (
+    <div className="rd-list">
+      {traps.map((t, i) => (
+        <div key={i}>
+          <p className="rd-vs">
+            {t.what}
+            {t.notWith && (
+              <>
+                <i> vs </i>
+                {t.notWith}
+              </>
+            )}
+          </p>
+          {t.how && <p>{t.how}</p>}
+          {t.tip && <p className="rd-muted">{t.tip}</p>}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function Mnemonics({ items }) {
+  return items.map((m, i) => (
+    <div key={i} className="rd-mn">
+      {m.title && <span className="rd-lbl">{m.title}</span>}
+      {m.main && <p className="rd-mn-big">{m.main}</p>}
+      {m.note && <p className="rd-muted">{m.note}</p>}
+    </div>
+  ))
+}
+
+function Asks({ asks }) {
+  return (
+    <div className="rd-asks">
+      {asks.map((a, i) =>
+        a.a ? (
+          <details key={i}>
+            <summary>{a.q}</summary>
+            <p>{a.a}</p>
+          </details>
+        ) : (
+          <p key={i} className="rd-ask-plain">{a.q}</p>
+        )
       )}
-    </Panel>
+    </div>
   )
 }
 
-function Traps({ traps, limit }) {
-  if (!traps.length) return null
-  traps = limit ? traps.slice(0, limit) : traps
+function Rule({ topic, limit }) {
+  const g = topic.currentGuidelines
+  const updates = Array.isArray(g?.keyUpdates) ? g.keyUpdates.filter(Boolean).slice(0, limit) : []
   return (
-    <Panel title="Don't confuse" note="Where marks are lost">
-      <ul className="flex flex-col gap-2.5">
-        {traps.map((t, i) => (
-          <li key={i} className="rounded-input bg-error-soft px-3.5 py-3 flex flex-col gap-1.5">
-            <p className="text-sm text-ink font-medium flex items-start gap-2 flex-wrap">
-              <AlertTriangle className="w-4 h-4 text-error shrink-0 mt-0.5" aria-hidden="true" />
-              <span className="flex-1 min-w-0">
-                {t.what}
-                {t.notWith && (
-                  <>
-                    <span className="text-muted font-normal"> vs </span>
-                    {t.notWith}
-                  </>
-                )}
-              </span>
-            </p>
-            {t.how && <p className="text-sm text-ink-2 pl-6 break-words">{t.how}</p>}
-            {t.tip && <p className="text-xs text-ink-2 pl-6">{t.tip}</p>}
-          </li>
-        ))}
-      </ul>
-    </Panel>
+    <>
+      {updates.length > 0 && <Groups groups={[{ heading: g.program || '', bullets: updates }]} />}
+      {g?.examControversyAlert && <p className="rd-note">{g.examControversyAlert}</p>}
+    </>
   )
 }
 
-function Mnemonics({ mnemonics, limit }) {
-  if (!mnemonics.length) return null
-  mnemonics = limit ? mnemonics.slice(0, limit) : mnemonics
+function hasRule(topic) {
+  const g = topic.currentGuidelines
+  return Boolean(g && ((Array.isArray(g.keyUpdates) && g.keyUpdates.some(Boolean)) || g.examControversyAlert))
+}
+
+function Links({ items }) {
   return (
-    <Panel title="Memory hooks">
-      <ul className="flex flex-col gap-2.5">
-        {mnemonics.map((m, i) => (
-          <li key={i} className="rounded-input border border-dashed border-rule px-3.5 py-3 flex flex-col gap-1.5">
-            {m.title && (
-              <p className="text-xs text-muted inline-flex items-center gap-1.5">
-                <Lightbulb className="w-3.5 h-3.5 text-warn" aria-hidden="true" />
-                {m.title}
-              </p>
-            )}
-            {m.main && <p className="text-sm text-ink break-words">{m.main}</p>}
-            {m.note && <p className="text-xs text-ink-2 break-words">{m.note}</p>}
-          </li>
-        ))}
-      </ul>
-    </Panel>
+    <ul className="rd-links">
+      {items.map((c, i) => (
+        <li key={i}>
+          <b>
+            {c.targetTitle}
+            {c.targetSubject && <span className="rd-muted"> · {c.targetSubject}</span>}
+          </b>
+          {c.examIntegrationNote}
+        </li>
+      ))}
+    </ul>
   )
 }
 
-function Connected({ items }) {
-  if (!items.length) return null
-  return (
-    <Panel title="Connects to" note="Where this topic shows up in other subjects">
-      <ul className="flex flex-col gap-3">
-        {items.map((c, i) => (
-          <li key={i} className="flex items-start gap-3">
-            <Link2 className="w-4 h-4 text-muted shrink-0 mt-1" aria-hidden="true" />
-            <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-              <p className="text-sm text-ink">
-                {c.targetTitle}
-                {c.targetSubject && <span className="text-xs text-muted"> · {c.targetSubject}</span>}
-              </p>
-              {c.examIntegrationNote && <p className="text-sm text-ink-2 break-words">{c.examIntegrationNote}</p>}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  )
-}
-
-/** Banner when practice found gaps: says how many and that they are marked below. */
-function MistakeBanner({ count }) {
+function MistakeNote({ count }) {
   if (!count) return null
   return (
-    <p className="glass px-4 py-3 text-sm text-ink-2 flex items-start gap-2.5">
-      <Target className="w-4 h-4 text-warn shrink-0 mt-0.5" aria-hidden="true" />
-      <span>
-        You missed <span className="text-ink tabular">{count}</span> {count === 1 ? 'concept' : 'concepts'} in practice. They are marked in amber below.
-      </span>
+    <p className="rd-note rd-note-top">
+      You missed {count} {count === 1 ? 'concept' : 'concepts'} in practice. They are marked below.
     </p>
   )
 }
 
-function NextStep({ label, sub, onClick }) {
-  if (!onClick) return null
+function Next({ text, actions }) {
+  const shown = actions.filter((a) => a.onClick)
+  if (!shown.length) return null
   return (
-    <button type="button" onClick={onClick} className="glass press px-4 py-4 flex items-center justify-between gap-3 text-left cursor-pointer">
-      <span className="flex flex-col gap-0.5 min-w-0">
-        <span className="font-display font-bold text-ink">{label}</span>
-        <span className="text-sm text-ink-2">{sub}</span>
-      </span>
-      <ArrowRight className="w-5 h-5 text-accent shrink-0" aria-hidden="true" />
-    </button>
-  )
-}
-
-/** Every table, algorithm and list of the topic, condensed: the whole topic, revision-sized. */
-function RevisionSheet({ blocks, missed }) {
-  if (!blocks.length) return null
-  return (
-    <Panel title="Revision sheet" note="Every table and list of this topic, cut to what you revise">
-      <div className="flex flex-col gap-4 divide-y divide-[var(--color-rule)] [&>*:not(:first-child)]:pt-4">
-        {blocks.map((b, i) => (
-          <CompactBlock key={i} block={b} missed={isMissed(b.conceptTag, missed)} />
+    <section className="rd-section rd-next">
+      <p className="rd-muted">{text}</p>
+      <div className="rd-next-btns">
+        {shown.map((a, i) => (
+          <button key={i} type="button" onClick={a.onClick} className="rd-btn">
+            {a.label}
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
         ))}
       </div>
-    </Panel>
+    </section>
   )
 }
 
-/** "Choose X over Y because…" as one line each. */
-function WhyThisBrief({ items, title }) {
-  if (!items.length) return null
-  return (
-    <Panel title={title} note="The choice and the one-line reason">
-      <ul className="flex flex-col gap-2">
-        {items.map((d, i) => (
-          <li key={i} className="text-sm text-ink-2 break-words">
-            <span className="font-display font-bold text-ink">{d.choose}</span>
-            {d.over && (
-              <>
-                <span className="text-muted"> over </span>
-                <span className="text-ink">{d.over}</span>
-              </>
-            )}
-            <span className="text-muted">: </span>
-            {brief(d.because.replace(/^because\s+/i, ''), 110)}
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  )
-}
-
-function TrapsBrief({ traps }) {
-  if (!traps.length) return null
-  return (
-    <Panel title="Don't confuse">
-      <ul className="flex flex-col gap-2">
-        {traps.slice(0, 3).map((t, i) => (
-          <li key={i} className="text-sm text-ink-2 flex gap-2 items-start break-words">
-            <AlertTriangle className="w-3.5 h-3.5 text-error shrink-0 mt-1" aria-hidden="true" />
-            <span className="min-w-0">
-              <span className="text-ink font-medium">
-                {t.what}
-                {t.notWith && <span className="text-muted font-normal"> vs </span>}
-                {t.notWith}
-              </span>
-              {t.how && <>: {brief(t.how, 100)}</>}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  )
-}
-
-/**
- * 3-minute card: the whole topic, revision-sized. Same coverage as the 10-minute view (every
- * fact, every table, every choice), each cut to its first clause; the full detail, deep
- * checklist and remaining questions stay in the 10-minute view.
- */
-export function RapidView({ topic, mistakeTags = [], onDeeper, onPractice }) {
-  const missed = new Set(mistakeTags)
-  const layout = layoutOf(topic)
-  const parts = {
-    rule: () => <CurrentRule topic={topic} limit={2} />,
-    anchors: () => <Anchors topic={topic} missed={missed} />,
-    blocks: () => <RevisionSheet blocks={topic.coreBlocks} missed={missed} />,
-    why: () => <WhyThisBrief items={topic.decisionLogic} title={layout.why} />,
-    traps: () => <TrapsBrief traps={topic.traps} />,
-    mnemonics: () => <Mnemonics mnemonics={topic.mnemonics} limit={1} />,
-    asks: () => <ExaminerAsks asks={topic.examinerAsks} limit={3} />,
+/** The sections a topic has, in reading order, filtered to the view. */
+function sectionsFor(topic, deep, missed) {
+  const figures = figuresFor(topic).filter((f) => deep || !f.deep)
+  const n = topic.keyAnchors.length
+  const out = []
+  if (figures.length) out.push({ id: 'see', title: 'On the slide', body: <Figures figures={figures} /> })
+  if (n) out.push({ id: 'facts', title: n <= 10 ? `${NUMBER_WORDS[n]} ${n === 1 ? 'fact' : 'facts'} to carry into the exam` : 'Facts to carry into the exam', body: <Facts anchors={topic.keyAnchors} missed={missed} /> })
+  if (!deep && topic.archetype === 'PROGRAM_GUIDELINE' && hasRule(topic)) out.push({ id: 'rule', title: 'The current rule', body: <Rule topic={topic} limit={3} /> })
+  topic.coreBlocks.forEach((b, i) => out.push({ id: `b${i}`, block: b }))
+  if (topic.decisionLogic.length) out.push({ id: 'why', title: 'Why this, not that', body: <Why items={topic.decisionLogic} /> })
+  if (deep && topic.deepChecklist.length) {
+    topic.deepChecklist.forEach((d, i) => {
+      if (d.bullets.length) out.push({ id: `d${i}`, title: d.domain || 'More detail', body: <Groups groups={[{ heading: '', bullets: d.bullets }]} /> })
+    })
   }
+  if (topic.traps.length) out.push({ id: 'traps', title: "Don't confuse", body: <Traps traps={topic.traps} /> })
+  if (topic.mnemonics.length) out.push({ id: 'mn', title: 'Remember it', body: <Mnemonics items={deep ? topic.mnemonics : topic.mnemonics.slice(0, 2)} /> })
+  if (deep && topic.examinerAsks.length) out.push({ id: 'asks', title: 'What the examiner asks', body: <Asks asks={topic.examinerAsks} /> })
+  if (deep && hasRule(topic)) out.push({ id: 'rule', title: topic.currentGuidelines.title ? `Current rule: ${topic.currentGuidelines.title}` : 'The current rule', body: <Rule topic={topic} limit={8} /> })
+  if (deep && topic.connectedTopics.length) out.push({ id: 'links', title: 'Connects to', body: <Links items={topic.connectedTopics} /> })
+  return out
+}
+
+function Sheet({ topic, deep, mistakeTags, children }) {
+  const missed = new Set(mistakeTags)
+  const sections = sectionsFor(topic, deep, missed)
   return (
-    <div className="flex flex-col gap-3" style={{ '--arch': archetypeOf(topic).hue }}>
-      <Hero topic={topic} />
-      <MistakeBanner count={mistakeTags.length} />
-      {layout.rapid.map((key) => (
-        <React.Fragment key={key}>{parts[key]()}</React.Fragment>
-      ))}
-      <NextStep label="Full detail in 10 minutes" sub="Complete tables, deep checklist, every trap and question" onClick={onDeeper} />
-      <NextStep label="Test yourself" sub="Exam-style MCQs on this topic, each option explained" onClick={onPractice} />
-    </div>
+    <article lang="en" className="rd" style={{ '--rd-acc': accentOf(topic) }}>
+      <Head topic={topic} deep={deep} count={sections.length} />
+      {deep && sections.length > 4 && (
+        <nav className="rd-toc" aria-label="Sections">
+          {sections.map((s) => (
+            <a key={s.id} href={`#rd-${s.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(`rd-${s.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
+              {(s.title || s.block?.title || '').replace(/:.*/, '')}
+            </a>
+          ))}
+        </nav>
+      )}
+      <MistakeNote count={mistakeTags.length} />
+      {sections.map((s) =>
+        s.block ? (
+          <div key={s.id} id={`rd-${s.id}`}>
+            <Block block={s.block} missed={missed} />
+          </div>
+        ) : (
+          <Section key={s.id} id={s.id} title={s.title}>
+            {s.body}
+          </Section>
+        )
+      )}
+      {children}
+    </article>
   )
 }
 
-/** 10-minute view: everything on the topic, the 3-minute card's facts included. */
-export function DeepView({ topic, mistakeTags = [], onPractice }) {
-  const missed = new Set(mistakeTags)
-  const layout = layoutOf(topic)
-  const checklist = topic.deepChecklist
+/** 3-minute revision: everything you revise, nothing you only read once. */
+export function RapidView({ topic, mistakeTags = [], onDeeper, onPractice }) {
   return (
-    <div className="flex flex-col gap-3" style={{ '--arch': archetypeOf(topic).hue }}>
-      <Hero topic={topic} compact />
-      <MistakeBanner count={mistakeTags.length} />
-      <Anchors topic={topic} missed={missed} />
-      {topic.coreBlocks.map((b, i) => (
-        <CoreBlock key={i} block={b} missed={isMissed(b.conceptTag, missed)} />
-      ))}
-      <WhyThis items={topic.decisionLogic} title={layout.why} />
-      {checklist.length > 0 && (
-        <section className="flex flex-col gap-2" aria-label="Deep checklist">
-          <h2 className="text-base px-1 pt-2">Deep checklist</h2>
-          <Checklist checklist={checklist} />
-        </section>
-      )}
-      <Traps traps={topic.traps} />
-      <Mnemonics mnemonics={topic.mnemonics} />
-      <CurrentRule topic={topic} limit={8} />
-      <ExaminerAsks asks={topic.examinerAsks} />
-      <Connected items={topic.connectedTopics} />
-      <NextStep label="Test yourself" sub="Exam-style MCQs on this topic, each option explained" onClick={onPractice} />
-    </div>
+    <Sheet topic={topic} deep={false} mistakeTags={mistakeTags}>
+      <Next
+        text="End of the 3-minute version."
+        actions={[
+          { label: 'Continue to 10-min deep', onClick: onDeeper },
+          { label: 'Test yourself', onClick: onPractice },
+        ]}
+      />
+    </Sheet>
+  )
+}
+
+/** 10-minute view: the 3-minute sheet plus the detail, examiner questions, current rule and links. */
+export function DeepView({ topic, mistakeTags = [], onPractice }) {
+  return (
+    <Sheet topic={topic} deep mistakeTags={mistakeTags}>
+      <Next text="End of the topic." actions={[{ label: 'Test yourself', onClick: onPractice }]} />
+    </Sheet>
   )
 }
 

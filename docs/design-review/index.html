@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClinIQ topic samples</title>
+<meta name="claude:search" content="A phone-first study page showing three NEET PG revision topics, acute leukemias, trematodes and biomedical waste, in a new reading layout. Each topic switches between a 3-minute revision view and a 10-minute deep view, with a few credited microscope photos, key facts, comparison tables and tap-to-reveal examiner questions. Restrained, editorial look like a medical reference publisher.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#111215);--sub:light-dark(#f6f6f7,#191a1e);--ink:light-dark(#1b1c20,#e8e8ea);--muted:light-dark(#62646d,#a0a3ab);
+--line:light-dark(#e5e5e8,#2a2b30);--mark:light-dark(#fff3b8,#4d4214);--note:light-dark(#fdf7e7,#2a2517);--noteline:light-dark(#eedfb4,#4a4128);
+--good:light-dark(#1f7a4d,#6cc79a);--bad:light-dark(#b42335,#f08a98);--acc:light-dark(#9f1d35,#f0899a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-s=micro]{--acc:light-dark(#5a3e9b,#b9a3f0)}
+body[data-s=psm]{--acc:light-dark(#0e6a64,#6fd0c7)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left,0px))}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topics{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.topics button{flex:none;border:0;background:none;color:var(--muted);font:inherit;font-size:14.5px;font-weight:500;padding:14px 0 11px;border-bottom:2px solid transparent;cursor:pointer;min-height:44px}
+.topics button[aria-pressed=true]{color:var(--ink);border-color:var(--acc);font-weight:600}
+.mode{display:inline-grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--sub);border:1px solid var(--line);border-radius:9px;padding:3px;margin:10px 0 12px}
+.mode button{border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;font-weight:500;min-height:36px;padding:0 14px;border-radius:7px;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0000001f}
+#bar{height:2px;background:var(--acc);width:0}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.head{padding:30px 0 6px}
+.kicker{color:var(--acc);font-size:13.5px;font-weight:600;margin:0 0 8px}
+h1{font:600 clamp(30px,6.6vw,40px)/1.12 "Source Serif 4",Georgia,serif;margin:0 0 12px;letter-spacing:-.01em}
+.lede{font-size:17.5px;line-height:1.55;margin:0 0 12px;color:var(--ink)}
+.meta{color:var(--muted);font-size:13.5px;margin:0}
+.toc{display:flex;gap:16px;overflow-x:auto;padding:14px 0 0;scrollbar-width:none;font-size:13.5px}
+.toc a{flex:none;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+section{padding:30px 0;border-top:1px solid var(--line)}
+.head+section,.head+.toc+section{border-top:0}
+h2{font:600 19px/1.3 Inter,system-ui,sans-serif;margin:0 0 16px;letter-spacing:-.005em}
+b{font-weight:600}
+mark{background:var(--mark);color:inherit;padding:0 .15em;border-radius:2px}
+.facts{margin:0;display:grid;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:minmax(0,34%) 1fr;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--muted);font-size:14px;line-height:1.5}
+.facts dd{margin:0}
+@media(max-width:520px){.facts div{grid-template-columns:1fr;gap:2px}.facts dt{font-size:13px}}
+figure{margin:0}
+.fig{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.fig.three{grid-template-columns:repeat(3,1fr)}
+.fig.one{grid-template-columns:minmax(0,340px)}
+.ph .fr{position:relative;overflow:hidden;border-radius:6px;background:var(--sub);aspect-ratio:4/3}
+.ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ph .zoom img{transform:scale(2.2);transform-origin:52% 50%}
+.ph .top img{object-position:50% 55%}
+.ring{position:absolute;width:40px;height:40px;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #0006}
+.ph figcaption{font-size:13.5px;line-height:1.4;margin-top:6px;color:var(--muted)}
+.ph figcaption b{color:var(--ink);display:block;font-weight:600}
+.cap{font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.5}
+.cap b{color:var(--ink)}
+.credit{font-size:12px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+.credit a{color:inherit}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--line)}
+thead th{border-top:0;background:var(--sub);font-size:12.5px;font-weight:600;color:var(--muted)}
+tbody th{font-weight:600;font-size:14px;width:22%}
+@media(max-width:600px){table{font-size:14px}th,td{padding:9px 10px}
+.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.stack tbody tr:first-child{border-top:0}
+.stack td,.stack tbody th{display:flow-root;border:0;padding:2px 0;padding-inline-start:6.6em;width:auto}
+.stack td::before{content:attr(data-l);float:inline-start;width:6.2em;margin-inline-start:-6.6em;color:var(--muted);font-size:12.5px}
+.stack tbody th{font-size:15px;padding-inline-start:0;padding-bottom:4px}}
+.two{display:grid;gap:12px}
+@media(min-width:560px){.two{grid-template-columns:1fr 1fr}}
+.box{border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.box h3{font-size:14px;font-weight:600;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.box ul{margin:0;padding-left:18px}.box li{margin:6px 0;font-size:15px}
+.box p{margin:8px 0 0}
+.lbl{color:var(--muted);font-size:12.5px;font-weight:500;display:block;margin-top:10px}
+.cv{font-size:16.5px;line-height:1.45}
+.cv s{color:var(--muted);text-decoration-thickness:1px}
+.list{display:grid;border-top:1px solid var(--line)}
+.list>div{padding:13px 0;border-bottom:1px solid var(--line)}
+.list .vs{font-weight:600}
+.list .vs i{font-style:normal;color:var(--muted);font-weight:400;padding:0 4px}
+.list p{margin:4px 0 0;color:var(--ink)}
+.mn{background:var(--sub);border-radius:8px;padding:16px 18px;margin-top:10px}
+.mn:first-child{margin-top:0}
+.mn .lbl{margin:0}
+.mn .big{font:italic 500 19px/1.4 "Source Serif 4",Georgia,serif;margin:4px 0 8px}
+.mn p{margin:0;font-size:15px;color:var(--muted)}
+.asks{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:13px 92px 13px 0;min-height:44px;list-style:none;position:relative;font-size:15.5px;line-height:1.5}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Show answer";position:absolute;right:0;top:14px;font-size:13px;color:var(--acc);font-weight:500}
+details[open] summary::after{content:"Hide"}
+details p{margin:0 0 14px;padding:10px 14px;background:var(--sub);border-radius:6px;font-size:15px}
+.grp h3{font-size:14px;font-weight:600;margin:18px 0 4px;color:var(--muted)}
+.grp h3:first-child{margin-top:0}
+.grp ul{margin:0;padding-left:18px}.grp li{margin:7px 0}
+.grp li::marker{color:var(--muted)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{position:relative;padding:0 0 12px 34px;counter-increment:s}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;font-size:12px;display:grid;place-items:center;color:var(--muted)}
+.steps .n{display:none}
+.fork{display:grid;gap:10px;margin:4px 0 0 34px}
+@media(min-width:560px){.fork{grid-template-columns:1fr 1fr}}
+.fork .box .lbl{margin:0 0 2px;color:var(--acc);font-weight:600}
+.bins{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+@media(min-width:680px){.bins{grid-template-columns:repeat(4,1fr)}}
+.bin{padding:14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.bin h3{font-size:14.5px;font-weight:600;margin:0;display:flex;gap:8px;align-items:center}
+.sw{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1px #0002}
+.bin ul{margin:0;padding-left:16px;font-size:14px;line-height:1.45}.bin li{margin:3px 0}
+.bin .how{margin-top:auto;font-size:13px;color:var(--muted);padding-top:8px}
+.bin .how b{color:var(--ink)}
+.nobag{font-size:14px;color:var(--muted);margin:10px 0 0}
+.links{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.links li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.links li b{display:block}
+.warn{background:var(--note);border:1px solid var(--noteline);border-radius:8px;padding:11px 14px;font-size:14.5px;margin-top:16px}
+.warn::before{content:"Exam note  ";font-weight:600}
+.next{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.next p{margin:0;color:var(--muted)}
+.next button{font:inherit;font-weight:600;font-size:14.5px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 16px;min-height:44px;cursor:pointer}
+.review{border:1px dashed var(--line);border-radius:8px;padding:18px;margin:10px 0 48px;font-size:15px}
+.review h2{font-size:16px;margin:0}
+.review ol{margin:8px 0 0;padding-left:20px}.review li{margin:5px 0}
+</style>
+</head>
+<body data-s="path">
+<header>
+  <div class="wrap">
+    <nav class="topics" aria-label="Topics">
+      <button id="t-leukemia" data-t="leukemia">Acute leukemias</button>
+      <button id="t-trematodes" data-t="trematodes">Trematodes</button>
+      <button id="t-bmw" data-t="bmw">Biomedical waste</button>
+    </nav>
+    <div class="mode" role="group" aria-label="Reading mode">
+      <button id="m-quick" data-m="quick">3-min revision</button>
+      <button id="m-deep" data-m="deep">10-min deep</button>
+    </div>
+  </div>
+  <div id="bar"></div>
+</header>
+<main class="wrap" id="main"><p class="meta" style="padding-top:30px">Loading topic…</p></main>
+<script>
+{
+const T = {};
+const ph = (src,alt,title,text,ring,cls='')=>`<figure class="ph"><div class="fr ${cls}"><img src="img/${src}.jpg" alt="${alt}" loading="lazy">${ring?`<span class="ring" style="left:${ring[0]}%;top:${ring[1]}%"></span>`:''}</div><figcaption><b>${title}</b>${text}</figcaption></figure>`;
+const cm = f=>`https://commons.wikimedia.org/wiki/File:${encodeURIComponent(f.replace(/ /g,'_'))}`;
+
+const cellsPic = `<div class="fig">
+ ${ph('all','Bone marrow smear crowded with small, similar lymphoblasts','ALL','Small, uniform blasts, scant cytoplasm.')}
+ ${ph('auer','Myeloblast with a thin Auer rod in its cytoplasm','AML','Large blast; Auer rod circled.',[31,57])}
+</div>
+<p class="credit">Photos: <a href="${cm('Acute leukemia-ALL.jpg')}">VashiDonsk</a>, CC BY-SA 3.0; <a href="${cm('Myeloblast with Auer Rod smear 2009-11-23 cropped.jpg')}">Paulo Mourão</a>, CC BY-SA 3.0. Wikimedia Commons.</p>`;
+const slidesPic = `<div class="fig one">${ph('faggot','APML marrow smear with a cell holding bundles of Auer rods','Faggot cell','Bundles of Auer rods in a promyelocyte.',[47,57],'top')}</div>
+<p class="credit">Photo: <a href="${cm('Faggot cell in AML-M3.jpg')}">Armed Forces Institute of Pathology</a>, public domain.</p>`;
+const eggsPic = `<div class="fig three">
+ ${ph('haem','Schistosoma haematobium egg with a terminal spine','S. haematobium','Terminal spine',[11,58])}
+ ${ph('mans','Schistosoma mansoni egg with a lateral spine','S. mansoni','Lateral spine',[19,74])}
+ ${ph('fasc','Fasciola hepatica egg, large and oval','Fasciola','Operculated',null,'zoom')}
+</div>
+<p class="cap">Every trematode egg has a lid (<b>operculum</b>) except Schistosoma, which carries a spine. S. japonicum has only a tiny knob.</p>
+<p class="credit">Photos: CDC Public Health Image Library, public domain (<a href="${cm('Schistosoma haematobium egg 4843 lores.jpg')}">4843</a>, <a href="${cm('Schistosoma mansoni egg 4841 lores.jpg')}">4841</a>, <a href="${cm('Egg of Fasciola hepatica 08G0041 lores.jpg')}">1540</a>).</p>`;
+const eggPhotos = '';
+const bins = [
+ {h:'Yellow',c:'#e8b800',li:['Body parts, tissue, placenta','Soiled dressings, cotton, plaster','Expired and cytotoxic drugs','Lab cultures and specimens','Blood bags'],how:'<b>Incineration</b> or plasma pyrolysis; deep burial only in remote areas'},
+ {h:'Red',c:'#c8202f',li:['Tubing, catheters, IV sets','Urine bags','Syringes <b>without</b> needle, vacutainers','Gloves, plastic aprons'],how:'<b>Autoclave</b> or microwave, shred, recycle'},
+ {h:'White (translucent)',c:'#e9ecef',li:['Needles, fixed-needle syringes','Blades, scalpels, lancets','Suture needles, trocars'],how:'<b>Autoclave</b> or dry heat, then shred or encapsulate'},
+ {h:'Blue',c:'#2a64c8',li:['Glass vials, ampoules, broken glass','Metal implants, pins, screws','Not cytotoxic glass (Yellow)'],how:'<b>Disinfect</b> or autoclave, then recycle'}
+];
+const binsPic = `<div class="bins">${bins.map(b=>`<div class="bin"><h3><span class="sw" style="background:${b.c}"></span>${b.h}</h3><ul>${b.li.map(x=>`<li>${x}</li>`).join('')}</ul><div class="how">${b.how}</div></div>`).join('')}</div>
+<p class="nobag"><b>Black bag abolished</b> in 2016. General waste follows municipal solid waste rules.</p>`;
+
+/* ---------- topics ---------- */
+T.leukemia = {s:'path', kick:'Pathology · Hematology', title:'Acute leukemias: ALL vs AML',
+ lede:'Blasts stop maturing and fill the marrow, so the marrow fails. ALL is mostly a <b>child</b>; AML is mostly an <b>older adult</b>.',
+ sec:[
+  {id:'see',h:'On the smear',html:cellsPic},
+  {id:'slide',deep:1,h:'APML on a smear',html:slidesPic},
+  {id:'facts',h:'Four facts to carry into the exam',facts:[
+   ['Diagnosis','<b>≥20% blasts</b> in blood or marrow. <mark>Exception:</mark> t(8;21), inv(16) and t(15;17) are AML at <b>any</b> blast count.'],
+   ['Investigation of choice','<b>Bone marrow aspiration and biopsy</b> with flow cytometry.'],
+   ['Pathognomonic','<b>Auer rods</b> mean AML.'],
+   ['APML (AML-M3) treatment','<b>ATRA + arsenic trioxide</b>.']]},
+  {id:'table',h:'ALL vs AML at a glance',table:{cols:['','ALL','AML'],rows:[
+   ['Who','Children, peak <b>2–5 years</b> (75% of childhood leukemia)','Adults, median <b>65 years</b>'],
+   ['Blast','Small, scant cytoplasm, nucleoli not seen','Large, plenty of cytoplasm, <b>2–5 nucleoli</b>, ± <b>Auer rods</b>'],
+   ['Stains','<b>TdT+</b> (>95%), <b>PAS block+</b> (B-ALL), MPO−','<b>MPO+</b>, Sudan black B+, NSE+ (M4/M5), TdT−'],
+   ['Markers','B: CD10, CD19, CD22, PAX5<br>T: CD3, CD7, CD2, CD5','CD13, CD33, CD117<br>Monocytic: CD14, CD64'],
+   ['Spreads to','CNS, testes, <b>mediastinal mass</b> (T-ALL)','<b>Gum hypertrophy</b> (M4/M5), chloroma, skin']]}},
+  {id:'genes',h:'Cytogenetics: who does well',html:`<div class="two">
+   <div class="box good"><h3><span class="dot" style="background:var(--good)"></span>Good prognosis</h3><ul>
+    <li><b>t(12;21)</b> ETV6-RUNX1: most common in childhood B-ALL (~25%)</li>
+    <li><b>Hyperdiploidy</b> (>50 chromosomes), ALL</li>
+    <li><b>t(15;17)</b> PML-RARA = APML: faggot cells, DIC risk, but curable with ATRA + ATO</li>
+    <li><b>t(8;21), inv(16)</b>: core-binding factor AML</li>
+    <li><b>NPM1</b> mutation without FLT3-ITD, AML</li></ul></div>
+   <div class="box bad"><h3><span class="dot" style="background:var(--bad)"></span>Poor prognosis</h3><ul>
+    <li><b>t(9;22)</b> Philadelphia, ALL: adults 25%, children 3%. Better with imatinib or dasatinib</li>
+    <li><b>KMT2A (MLL)</b> at 11q23: infants under 1 year, ALL</li>
+    <li><b>FLT3-ITD</b>, AML: high relapse. Midostaurin</li></ul></div></div>`},
+  {id:'why',h:'Why ATRA + ATO for APML',why:[{c:'ATRA + arsenic trioxide',o:'7+3 (cytarabine + daunorubicin)',b:'They break down the PML-RARA protein, so the blasts <b>mature instead of bursting</b>. Bursting blasts release clotting factors and set off <b>fatal DIC</b>.',e:'Every other AML: 7+3 is still the standard induction.'}]},
+  {id:'traps',h:"Don't confuse",traps:[
+   ['Auer rods','Pseudo-Pelger-Huët (MDS)','Auer rod: a <b>red needle inside a blast</b>. Pelger-Huët: a <b>bilobed "spectacle" nucleus</b> in a mature neutrophil.'],
+   ['T-ALL mediastinal mass','Thymoma, teratoma, Hodgkin','T-ALL: <b>adolescent boy</b>, sudden onset, very high blast count, SVC syndrome, <b>TdT+ CD3+</b>.']]},
+  {id:'mn',h:'Remember it',mn:[['Stains','ALL passes in Blocks; AML packs MPO needles','ALL: PAS block + TdT. AML: MPO + Auer rods.'],['Translocations','t(12;21) is young and favourable; t(9;22) Philadelphia is old and problematic','t(12;21) good prognosis; t(9;22) needs a tyrosine kinase inhibitor.']]},
+  {id:'present',deep:1,h:'How it presents',groups:[[null,[
+   '<b>Marrow failure triad:</b> anemia (fatigue, pallor), neutropenia (fever, infections), thrombocytopenia (petechiae, epistaxis).',
+   '<b>Bone pain and tenderness</b> from marrow expansion and blasts under the periosteum.',
+   '<b>Leukostasis</b> when WBC >100,000/mm³. Commoner in AML because myeloblasts are bigger and stiffer.']]]},
+  {id:'stains',deep:1,h:'Stains, one line each',groups:[[null,[
+   '<b>MPO:</b> primary granules of the myeloid series, so it is diagnostic of AML.',
+   '<b>TdT:</b> DNA polymerase used in V(D)J recombination, found in immature pre-B and pre-T lymphoblasts.',
+   '<b>PAS:</b> coarse "block" positivity in B-ALL; normal cells stain faint diffuse pink.',
+   '<b>NSE:</b> strongly positive in monoblasts (M4/M5), <mark>abolished by sodium fluoride</mark>.']]]},
+  {id:'emerg',deep:1,h:'Two emergencies',groups:[
+   ['Tumour lysis syndrome',['↑ uric acid, ↑ potassium, ↑ phosphate, ↓ calcium.','Prevent with <b>rasburicase or allopurinol</b> and aggressive hydration.']],
+   ['Differentiation syndrome (APML on ATRA)',['Fever, weight gain, breathlessness, pleural and pericardial effusions.','Treat at once with <b>dexamethasone 10 mg IV twice daily</b>.']]]},
+  {id:'asks',deep:1,h:'What the examiner asks',asks:[
+   ['Which stain separates AML from ALL on light microscopy?','<b>MPO or Sudan black B</b>: positive in AML, negative in ALL.'],
+   ['Adolescent boy with stridor, dysphagia, a large anterior mediastinal mass and many blasts. Diagnosis?','<b>T-cell ALL</b> (TdT+, cytoplasmic CD3+).'],
+   ['Which cytogenetic change has the best prognosis in childhood B-ALL?','<b>t(12;21) ETV6-RUNX1</b> and <b>hyperdiploidy</b> (>50 chromosomes).'],
+   ['Why not start APML on ordinary cytotoxic drugs?','Blasts burst and release tissue-factor-like procoagulants, which trigger <b>catastrophic DIC</b>.'],
+   ['Which enzyme marker confirms lymphoid lineage?','<b>TdT</b>, present in >95% of B-ALL and T-ALL.']]},
+  {id:'rule',deep:1,h:'What changed: WHO 5th edition (2022) and ICC',groups:[[null,[
+   'AML with a defining genetic change (PML::RARA, RUNX1::RUNX1T1, CBFB::MYH11) is AML <b>regardless of blast count</b>.',
+   'Other AML still needs <b>≥20% blasts</b> in WHO. ICC adds a <b>10–19% "MDS/AML"</b> category.',
+   'Pure erythroid leukemia: <b>≥80% erythroid</b> cells, of which <b>≥30% proerythroblasts</b>.']]],
+   warn:'Exam tip: most MCQs still test the classic ≥20% rule, but a stem with t(8;21), inv(16) or t(15;17) is AML whatever the blast count.'},
+  {id:'links',deep:1,h:'Connects to',links:[
+   ['DIC','APML has the highest risk, from procoagulant granules.'],
+   ['CML','Blast crisis (≥20% blasts) becomes AML in 70% and ALL in 30%.'],
+   ['ATRA and arsenic trioxide','ATRA releases HDAC corepressors from PML-RARA; arsenic trioxide degrades the fusion protein.']]}
+ ]};
+
+T.trematodes = {s:'micro', kick:'Microbiology · Parasitology', title:'Trematodes (flukes)',
+ lede:'Flat, leaf-shaped worms that all pass through a <b>snail</b>. One drug treats nearly all of them; <mark>Fasciola is the exception</mark>.',
+ sec:[
+  {id:'see',h:'Know the egg',html:eggsPic},
+  {id:'facts',h:'Four facts to carry into the exam',facts:[
+   ['Every fluke','needs a <b>snail</b> as its first intermediate host.'],
+   ['Infective form','<b>Metacercaria</b>, eaten, for most flukes. <b>Cercaria</b> through the skin for Schistosoma.'],
+   ['Drug','<b>Praziquantel</b> for all, <mark>except Fasciola: triclabendazole</mark>.'],
+   ['Diagnosis','<b>Eggs under the microscope</b> in stool, urine or sputum.']]},
+  {id:'cycle',h:'How they reach you',cycle:1},
+  {id:'table',h:'The five you must know',stack:1,table:{cols:['Fluke','Name','Lives in','Hosts','Remember'],rows:[
+   ['S. haematobium','Blood fluke','Bladder venous plexus','Snail','Haematuria, <b>bladder SCC</b>'],
+   ['S. mansoni','Blood fluke','Mesenteric veins (large gut)','Snail','<b>Pipe-stem fibrosis</b>'],
+   ['Clonorchis sinensis','Chinese liver fluke','Bile ducts','Snail, freshwater fish','<b>Cholangiocarcinoma</b>'],
+   ['Paragonimus westermani','Lung fluke','Lung cysts','Snail, crab or crayfish','<b>Rusty sputum</b>, eggs in sputum'],
+   ['Fasciola hepatica','Sheep liver fluke','Liver, bile ducts','Snail, water plants','RUQ pain, Halzoun, <b>triclabendazole</b>']]}},
+  {id:'why',h:'Why triclabendazole for Fasciola',why:[{c:'Triclabendazole',o:'Praziquantel',b:'Praziquantel <b>does not work</b> on Fasciola hepatica.',e:'Schistosoma, Clonorchis, Paragonimus: praziquantel stays first-line.'}]},
+  {id:'traps',h:"Don't confuse",traps:[
+   ['Fasciola + praziquantel','Fasciola + triclabendazole','Fasciola is <b>resistant to praziquantel</b>. Always pick triclabendazole.'],
+   ['Schistosoma: skin','Others: eating metacercaria','Schistosoma enters by <b>active skin penetration</b> in water. It is never swallowed.']]},
+  {id:'mn',h:'Remember it',mn:[['Operculated eggs','STD','<b>S</b>pirometra, <b>T</b>rematodes, <b>D</b>iphyllobothrium latum all lay eggs with a lid.']]},
+  {id:'odd',deep:1,h:'Schistosoma breaks the usual life cycle',groups:[[null,[
+   'Usual sequence: miracidium → sporocyst → redia → cercaria → metacercaria.',
+   'Schistosoma has <b>no redia and no metacercaria</b>.',
+   'Its free-swimming <b>cercaria</b> is the infective form.']]]},
+  {id:'damage',deep:1,h:'Long-term damage',groups:[[null,[
+   '<b>S. haematobium:</b> chronic bladder inflammation → <b>squamous cell carcinoma</b>.',
+   '<b>S. mansoni / japonicum:</b> granulomas → periportal "pipe-stem" fibrosis → <b>portal hypertension</b>.',
+   '<b>Clonorchis sinensis:</b> major risk factor for <b>cholangiocarcinoma</b>.']]]},
+  {id:'drug',deep:1,h:'How praziquantel works',groups:[[null,['Raises the worm\'s <b>calcium permeability</b> → <b>spastic paralysis</b>.']]]},
+  {id:'asks',deep:1,h:'What the examiner asks',asks:[
+   ['Infective form of Schistosoma vs other trematodes?','Schistosoma: <b>cercaria</b> through skin. Others: <b>metacercaria</b>, eaten.'],
+   ['Why does S. haematobium cause SCC, not transitional cell carcinoma?','Chronic inflammation from the eggs in the bladder wall predisposes to <b>squamous cell carcinoma</b>.'],
+   ['Drug of choice for Fasciola hepatica?','<b>Triclabendazole</b>.'],
+   ['Which trematode is linked to cholangiocarcinoma?','<b>Clonorchis sinensis</b>.']]},
+  {id:'rule',deep:1,h:'Current rule: WHO neglected tropical diseases roadmap',groups:[[null,[
+   'Mass drug administration with <b>praziquantel</b> in high-prevalence schistosomiasis districts.',
+   'Safe water, sanitation and <b>snail control</b> alongside.']]],
+   warn:'Exam tip: triclabendazole is the first-line drug for fascioliasis. Never choose praziquantel for Fasciola.'},
+  {id:'links',deep:1,h:'Connects to',links:[
+   ['Cestodes (tapeworms)','Segmented with a scolex, unlike the flat, unsegmented flukes.'],
+   ['Portal hypertension','S. mansoni pipe-stem fibrosis is a classic non-cirrhotic cause.']]}
+ ]};
+
+T.bmw = {s:'psm', kick:'PSM · Environment and occupation', title:'Biomedical waste management',
+ lede:'Four colours, sorted at the point of generation, gone within <b>48 hours</b>. Learn what goes in each bin.',
+ sec:[
+  {id:'see',h:'Which bin',html:binsPic},
+  {id:'facts',h:'Four facts to carry into the exam',facts:[
+   ['The law','<b>BMWM Rules 2016</b>, under the Environment Protection Act 1986.'],
+   ['Storage','Untreated waste: <b>48 hours</b> at most. Longer needs SPCB permission.'],
+   ['Abolished','<b>Black bag</b>, since 2016.'],
+   ['Liquid waste','<b>1–2% sodium hypochlorite</b> on site, then the effluent treatment plant.']]},
+  {id:'why',h:'Two choices that decide the answer',why:[
+   {c:'Yellow',o:'Red',b:'Tissue, soiled dressings, expired drugs and cultures must be <b>burnt</b> (incineration or plasma pyrolysis), not shredded or recycled.',e:'Plastics without tissue, like tubing or vacutainers, go to Red for autoclaving and recycling.'},
+   {c:'White',o:'Blue',b:'Anything that can <b>pierce skin</b> (needles, blades, fixed-needle syringes) needs a puncture-proof, tamper-proof container.',e:'Glass vials, ampoules and metal implants go to the Blue box.'}]},
+  {id:'traps',h:"Don't confuse",traps:[
+   ['Blood bag','Urine bag','Both are plastic. <b>Blood bag → Yellow</b> (amendment); <b>urine bag → Red</b>.'],
+   ['Glass ampoule','Cytotoxic glass vial','Plain glass → <b>Blue</b>. Cytotoxic residue → <b>Yellow</b>, labelled "C".'],
+   ['Syringe without needle','Fixed-needle insulin syringe','Detachable plastic syringe → <b>Red</b>. Fixed needle cannot be separated → whole thing to <b>White</b>.']]},
+  {id:'mn',h:'Remember it',mn:[['Colours','Y-R-W-B','<b>Y</b>ellow yields flesh and fluids to fire · <b>R</b>ed is rubber and recyclable plastic · <b>W</b>hite holds weapons (sharps) · <b>B</b>lue is bottles and bones (metal implants). Syringe barrel goes Red; the needle goes White.']]},
+  {id:'numbers',deep:1,h:'Treatment numbers',table:{cols:['What','Value'],rows:[
+   ['Incinerator, primary chamber','<b>800 ± 50 °C</b>'],
+   ['Incinerator, secondary chamber','<b>1050 ± 50 °C</b>, gas stays ≥2 seconds'],
+   ['Cytotoxic waste, secondary chamber','<b>≥1200 °C</b>'],
+   ['Autoclave biological indicator','<i>Geobacillus stearothermophilus</i> spores']]}},
+  {id:'special',deep:1,h:'Special waste',groups:[[null,[
+   '<b>Cytotoxic:</b> Yellow bag or container labelled "C"; return to manufacturer or incinerate at >1200 °C.',
+   '<b>Chemical:</b> neutralise first. Liquid to the effluent plant, solid to Yellow for incineration.',
+   '<b>Mercury:</b> <mark>never incinerate</mark>. Collect in a sealed container and return to an authorised recycler.']]]},
+  {id:'ops',deep:1,h:'Rules every hospital follows',groups:[
+   ['On the bag',['Chlorinated plastic bags and gloves phased out.','<b>Barcode and GPS tracking</b> on every bag sent to the common treatment facility (CBMWTF).','Biohazard symbol on Yellow and Red; cytotoxic symbol on cytotoxic packs.']],
+   ['On the people and paperwork',['Lab and microbiology waste is <b>pre-treated on site</b> before it leaves.','Staff handling waste are vaccinated against <b>hepatitis B and tetanus</b>.','Annual report to the State Pollution Control Board by <b>30 June</b>.']]],
+   warn:'Source data disagrees: one section says blood bags are included in the chlorinated-plastic phase-out, another says they are excluded. Please confirm.'},
+  {id:'asks',deep:1,h:'What the examiner asks',asks:[
+   ['Expired or discarded cytotoxic drugs go where?','<b>Yellow</b> bag marked "C", incinerated above 1200 °C.'],
+   ['Used gloves and urine bags?','<b>Red</b> bag: autoclave and shred.'],
+   ['Used scalpels and hollow-bore needles?','<b>White</b> translucent puncture-proof container.'],
+   ['Glass vials, ampoules and orthopaedic implants?','<b>Blue</b> cardboard box or puncture-proof container.'],
+   ['Maximum storage time before treatment?','<b>48 hours</b>.']]},
+  {id:'rule',deep:1,h:'Old rules vs new',groups:[[null,[
+   '<b>1998:</b> 10 categories. <b>2016:</b> 4 colours (Yellow, Red, White, Blue), Black bag abolished.',
+   'Annual reports now uploaded online.',
+   'Blood bags classed as <b>Yellow</b> (incineration), not Red.']]],
+   warn:'Exam tip: if a stem mentions "Category 1 to 10" or a Black bag, answer with the 2016/2018 four-colour rules.'},
+  {id:'links',deep:1,h:'Connects to',links:[
+   ['Disinfection and sterilization','1–2% sodium hypochlorite and autoclave settings are tested together with BMW.'],
+   ['Needlestick injury','The White container prevents HIV, HBV and HCV transmission.'],
+   ['Mercury poisoning','Burning mercury releases neurotoxic vapour, so it is never incinerated.']]}
+ ]};
+
+
+const cycleHTML = `<ol class="steps">
+ <li>Eggs reach <b>fresh water</b> in stool, urine or sputum.</li>
+ <li>A <b>miracidium</b> hatches and enters a <b>snail</b>.</li>
+ <li><b>Cercariae</b> leave the snail. Then the path splits:</li></ol>
+<div class="fork">
+ <div class="box"><span class="lbl">Schistosoma</span>Cercaria <b>penetrates the skin</b> of a person in the water.</div>
+ <div class="box"><span class="lbl">All other flukes</span>Becomes a <b>metacercaria</b> on fish (Clonorchis), crab (Paragonimus) or water plants (Fasciola), and is <b>eaten</b>.</div>
+</div>`;
+
+const R = {
+ facts:f=>`<dl class="facts">${f.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>`,
+ table:(t,stack)=>`<div class="tw"><table class="${stack?'stack':''}"><thead><tr>${t.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td data-l="${t.cols[i]}">${c}</td>`:`<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`,
+ why:w=>`<div class="two">${w.map(x=>`<div class="box"><div class="cv">Choose <b>${x.c}</b> over <s>${x.o}</s></div><span class="lbl">Because</span>${x.b}<span class="lbl">Exception</span><span style="color:var(--muted)">${x.e}</span></div>`).join('')}</div>`,
+ traps:t=>`<div class="list">${t.map(x=>`<div><div class="vs">${x[0]}<i>vs</i>${x[1]}</div><p>${x[2]}</p></div>`).join('')}</div>`,
+ mn:m=>m.map(x=>`<div class="mn"><span class="lbl">${x[0]}</span><div class="big">${x[1]}</div><p>${x[2]}</p></div>`).join(''),
+ groups:g=>`<div class="grp">${g.map(x=>`${x[0]?`<h3>${x[0]}</h3>`:''}<ul>${x[1].map(l=>`<li>${l}</li>`).join('')}</ul>`).join('')}</div>`,
+ asks:a=>`<div class="asks">${a.map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join('')}</div>`,
+ links:l=>`<ul class="links">${l.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('')}</ul>`
+};
+
+const reviewHTML = `<div class="review"><h2>For the reviewer</h2>
+<p class="meta" style="margin-top:4px">Sample page. Medical content is the same as in the app; only layout and wording are new. Photos are credited under each figure.</p>
+<ol><li>Did you want to keep reading when the topic opened? (1–5)</li><li>After the 3-min view, which 3 things do you remember?</li><li>Where did you get stuck or lose interest?</li><li>Did the photos help, or were they unnecessary?</li><li>Compared with the current app page: better, same or worse?</li></ol></div>`;
+
+const btnT = [...document.querySelectorAll('[data-t]')], btnM = [...document.querySelectorAll('[data-m]')];
+const main = document.getElementById('main');
+let st = {t:'leukemia', m:'quick'};
+
+function render(){
+ const t = T[st.t], deep = st.m==='deep';
+ document.body.dataset.s = t.s;
+ btnT.forEach(b=>b.setAttribute('aria-pressed', b.dataset.t===st.t));
+ btnM.forEach(b=>b.setAttribute('aria-pressed', b.dataset.m===st.m));
+ const shown = t.sec.filter(s=>(deep || !s.deep) && (s.html!=='' ));
+ const toc = deep ? `<nav class="toc" aria-label="Sections">${shown.map(s=>`<a href="#${st.t}-deep" data-go="${s.id}">${s.h.replace(/:.*/,'')}</a>`).join('')}</nav>` : '';
+ main.innerHTML = `<div class="head"><p class="kicker">${t.kick}</p><h1>${t.title}</h1><p class="lede">${t.lede}</p>
+  <p class="meta">${deep?'10-min deep':'3-min revision'} · ${shown.length} sections</p></div>${toc}
+  ${shown.map(s=>`<section id="s-${s.id}"><h2>${s.h}</h2>${
+   s.html||''}${s.facts?R.facts(s.facts):''}${s.cycle?cycleHTML:''}${s.table?R.table(s.table,s.stack):''}${s.why?R.why(s.why):''}${s.traps?R.traps(s.traps):''}${s.mn?R.mn(s.mn):''}${s.groups?R.groups(s.groups):''}${s.asks?R.asks(s.asks):''}${s.links?R.links(s.links):''}${s.warn?`<div class="warn">${s.warn.replace(/^Exam tip: /,'')}</div>`:''}</section>`).join('')}
+  ${!deep?`<section class="next"><p>End of the 3-minute version.</p><button id="go-deep">Continue to 10-min deep</button></section>`:''}
+  ${reviewHTML}`;
+ bar();
+}
+function fromHash(){
+ const h = location.hash.slice(1), [t, d] = h.split('-');
+ if (T[t]) st = {t, m: d==='deep'?'deep':'quick'};
+ render();
+}
+function go(t,m){ st={t,m}; history.replaceState(null,'','#'+t+(m==='deep'?'-deep':'')); render(); window.scrollTo(0,0); }
+btnT.forEach(b=>b.addEventListener('click',()=>go(b.dataset.t, st.m)));
+btnM.forEach(b=>b.addEventListener('click',()=>go(st.t, b.dataset.m)));
+main.addEventListener('click',e=>{
+ const a = e.target.closest('[data-go]');
+ if (a){ e.preventDefault(); document.getElementById('s-'+a.dataset.go)?.scrollIntoView({behavior:'smooth'}); }
+ if (e.target.id==='go-deep') go(st.t,'deep');
+});
+const barEl = document.getElementById('bar');
+function bar(){ const h = document.documentElement.scrollHeight - innerHeight; barEl.style.width = (h>0? Math.min(100, scrollY/h*100):0)+'%'; }
+addEventListener('scroll', bar, {passive:true});
+addEventListener('hashchange', fromHash);
+fromHash();
+}
+</script>
+</body>
+</html>

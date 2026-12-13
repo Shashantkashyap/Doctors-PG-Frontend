@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Doctors-PG-Backend", "run", "start"],
+      "port": 5000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Doctors-PG-Frontend", "run", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "samples",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5600", "--directory", "design-samples"],
+      "port": 5600
+    }
+  ]
+}

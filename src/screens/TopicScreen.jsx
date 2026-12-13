@@ -226,7 +226,8 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
           </div>
         </div>
 
-        <h1 className="text-xl max-w-none line-clamp-2">{topic.title}</h1>
+        {/* The reading views carry the title in the sheet itself; only Practice needs it up here */}
+        {activeLayer === 'mcqDrill' && <h1 className="text-xl max-w-none line-clamp-2">{topic.title}</h1>}
 
         <Segmented
           tabs
