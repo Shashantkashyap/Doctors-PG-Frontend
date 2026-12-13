@@ -13,11 +13,11 @@ export default function FlagErrorDrawer({ isOpen, onClose, topic }) {
   const [errorMsg, setErrorMsg] = useState('')
 
   const sections = [
-    { id: 'goldenAnchors', label: 'Golden anchors (DOC, IOC, MCC)' },
-    { id: 'twinsMatrix', label: 'Don’t confuse (twins matrix)' },
-    { id: 'completeChecklist', label: '10-minute checklist' },
-    { id: 'trapsAndMnemonics', label: 'Traps and mnemonics' },
-    { id: 'mcq', label: 'MCQ and rule-out' },
+    { id: 'goldenAnchors', label: 'Must-know anchors' },
+    { id: 'twinsMatrix', label: 'Tables, algorithms and why-this-not-that' },
+    { id: 'completeChecklist', label: '10-minute deep checklist' },
+    { id: 'trapsAndMnemonics', label: 'Traps and memory hooks' },
+    { id: 'mcq', label: 'MCQ or its explanation' },
     { id: 'general', label: 'Something else' },
   ]
 

@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Check, X, RotateCcw, ChevronRight } from 'lucide-react'
+import { Check, X, RotateCcw, ChevronRight, Key } from 'lucide-react'
 import { apiService } from '../api/client'
 import { submitAnswer } from '../utils/useProgress'
 import { resolveFallbackQuestions } from '../data/fallbackTopics'
 import RuleOutDrawer from './RuleOutDrawer'
 import { cn } from '../utils/cn'
+import { normaliseQuestion, examTagOf } from '../utils/topicContract'
 
 export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
   const [questions, setQuestions] = useState([])
@@ -27,22 +28,25 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
     let mounted = true
     setIsLoading(true)
 
+    const ctx = { topicId: topic?.id || topic?._id || null, topicSlug, topicTitle: topic?.title }
+    const useFallback = () => {
+      const fallbackQs = (resolveFallbackQuestions(topicSlug) || []).map((q, i) => normaliseQuestion({ coreIndex: i, ...q }, ctx))
+      setQuestions(fallbackQs.filter(Boolean))
+    }
+
     apiService
-      .getTopicQuestions(topicSlug)
+      .getTopicQuestions(topicSlug, { limit: 50 })
       .then((data) => {
-        if (mounted && data?.questions && data.questions.length > 0) {
-          setQuestions(data.questions)
-        } else if (mounted) {
-          const fallbackQs = resolveFallbackQuestions(topicSlug)
-          setQuestions(fallbackQs)
+        if (!mounted) return
+        if (data?.questions && data.questions.length > 0) {
+          setQuestions(data.questions.map((q) => normaliseQuestion(q, ctx)).filter(Boolean))
+        } else {
+          useFallback()
         }
       })
       .catch((err) => {
         console.warn('Network question fetch error, loading fallback MCQs:', err)
-        if (mounted) {
-          const fallbackQs = resolveFallbackQuestions(topicSlug)
-          setQuestions(fallbackQs)
-        }
+        if (mounted) useFallback()
       })
       .finally(() => {
         if (mounted) setIsLoading(false)
@@ -215,8 +219,15 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
           Question <span className="text-ink tabular">{currentIndex + 1}</span> of{' '}
           <span className="tabular">{questions.length}</span>
         </p>
-        {currentQ.pyqTag && (
-          <span className="text-xs text-warn px-2.5 py-1 rounded-full bg-warn-soft truncate max-w-[55%]">{currentQ.pyqTag}</span>
+        {examTagOf(currentQ) && (
+          <span
+            className={cn(
+              'text-xs px-2.5 py-1 rounded-full truncate max-w-[55%]',
+              examTagOf(currentQ).isPast ? 'text-warn bg-warn-soft' : 'text-ink-2 bg-paper-3'
+            )}
+          >
+            {examTagOf(currentQ).text}
+          </span>
         )}
       </div>
 
@@ -300,6 +311,24 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
           })}
         </div>
 
+        {/* The answer by name and the one-line takeaway, right under the options */}
+        {hasAnsweredCurrent && (
+          <div className="flex flex-col gap-1.5 rounded-input bg-[var(--well-fill)] px-3.5 py-3" role="status">
+            <p className="text-sm text-ink break-words">
+              <span className={cn('font-medium', currentSelected === currentQ.correctIndex ? 'text-success' : 'text-error')}>
+                {currentSelected === currentQ.correctIndex ? 'Correct. ' : 'Answer: '}
+              </span>
+              {currentQ.directAnswer}
+            </p>
+            {currentQ.keyTakeaway && (
+              <p className="text-sm text-ink-2 flex items-start gap-2 break-words">
+                <Key className="w-3.5 h-3.5 text-warn shrink-0 mt-1" aria-hidden="true" />
+                <span>{currentQ.keyTakeaway}</span>
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Action row is always rendered, so answering never shifts the layout */}
         <div className="flex items-center justify-between gap-2">
           <button
@@ -308,7 +337,7 @@ export default function McqDrill({ topic, topicSlug, onAttemptDone }) {
             disabled={!hasAnsweredCurrent}
             className="btn btn-ghost -ml-3 text-accent disabled:text-muted"
           >
-            See why each option fails
+            Full explanation
           </button>
           <button type="button" onClick={handleNextQuestion} disabled={!hasAnsweredCurrent} className="btn btn-primary">
             {currentIndex < questions.length - 1 ? 'Next question' : 'Finish drill'}

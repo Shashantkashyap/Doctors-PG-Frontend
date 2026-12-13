@@ -101,6 +101,8 @@ export default function App() {
     }
   }, [isSearchOpen])
 
+  const [notebookView, setNotebookView] = useState('topics')
+
   const refreshCounters = () => {
     apiService
       .getNotebook()
@@ -173,6 +175,7 @@ export default function App() {
 
   const handleTabChange = (tabId) => {
     setActiveTab(tabId)
+    if (tabId === 'notebook') setNotebookView('topics')
     setCurrentTopicSlug(null)
     setIsSearchOpen(false)
     if (tabId !== 'mcqs') {
@@ -265,6 +268,8 @@ export default function App() {
             />
           ) : activeTab === 'notebook' ? (
             <NotebookScreen
+              key={notebookView}
+              initialView={notebookView}
               onSelectTopic={navigateToTopic}
               onUpdateCounts={(count) => setNotebookCount(count)}
             />
@@ -273,6 +278,12 @@ export default function App() {
               onSelectTopic={navigateToTopic}
               onStartPracticeSubject={handlePracticeSubjectFromProfile}
               onStartPracticeTopic={handlePracticeTopicFromProfile}
+              onOpenPhotos={() => {
+                setNotebookView('photos')
+                setActiveTab('notebook')
+                window.history.pushState({ tab: 'notebook' }, '', '/notebook')
+                window.scrollTo({ top: 0 })
+              }}
             />
           ) : null}
         </main>

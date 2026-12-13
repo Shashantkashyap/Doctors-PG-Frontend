@@ -315,3 +315,8 @@
   .app-ground::before { animation: none; }
   .sheet-surface, .sheet-backdrop, .sheet-root[data-open="true"] .sheet-surface { transition-duration: 1ms; }
 }
+
+/* Topic capsule (v3). --arch is the topic archetype's hue, set on the capsule root. */
+.missed-ring { box-shadow: inset 3px 0 0 var(--color-warn); }
+.arch-tint { background: color-mix(in oklch, var(--arch) 8%, var(--color-paper-3)); }
+.arch-text { color: var(--arch); }

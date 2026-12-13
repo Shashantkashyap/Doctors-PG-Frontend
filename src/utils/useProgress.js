@@ -5,6 +5,7 @@ const SUBJECT_BY_PREFIX = {
   pharm: { code: 'PHARM', name: 'Pharmacology', slug: 'pharmacology' },
   path: { code: 'PATH', name: 'Pathology', slug: 'pathology' },
   psm: { code: 'PSM', name: 'PSM / Community Medicine', slug: 'psm' },
+  micro: { code: 'MICRO', name: 'Microbiology', slug: 'microbiology' },
 }
 
 /** Topic slugs carry their subject: "psm-ntep" -> PSM */
@@ -35,7 +36,10 @@ export async function submitAnswer({ question, fallbackIndex, topic, optionIdx, 
   const topicId = question?.topicId || topic?.id || topic?._id || null
   const topicSlug = question?.topicSlug || topic?.slug || null
   const mcqIndex = mcqIndexOf(question, fallbackIndex)
-  const questionKey = `${topicId || topicSlug}#${mcqIndex}`
+  // v3: every question carries a stable id (`<topicId>_core_<n>` or a bank id). Answering the
+  // same question twice, from any screen, replaces the first answer instead of adding to it.
+  const questionId = question?.questionId || (topicId && Number.isInteger(mcqIndex) ? `${topicId}_core_${mcqIndex}` : null)
+  const questionKey = questionId || `${topicId || topicSlug}#${mcqIndex}`
 
   analyticsStore.recordAttempt({
     questionKey,
@@ -47,8 +51,17 @@ export async function submitAnswer({ question, fallbackIndex, topic, optionIdx, 
   })
 
   if (!topicId && !topicSlug) return { ok: false }
+  // Offline fallback questions have no server id: keep them on this device only
+  const isServerQuestion = Boolean(question?.questionId) || /^[a-f0-9]{24}$/i.test(String(topicId || ''))
+  if (!isServerQuestion) return { ok: false }
   try {
-    await apiService.recordAttempt({ topicId: topicId || topicSlug, mcqIndex, selectedOptionIndex: optionIdx, isCorrect, timeSpentMs })
+    await apiService.recordAttempt({
+      topicId: topicId || topicSlug,
+      ...(questionId ? { questionId } : { mcqIndex }),
+      selectedOptionIndex: optionIdx,
+      isCorrect,
+      timeSpentMs: Math.max(0, Math.round(timeSpentMs || 0)),
+    })
     analyticsStore.markSent(questionKey)
     analyticsStore.syncFromServer()
     return { ok: true }

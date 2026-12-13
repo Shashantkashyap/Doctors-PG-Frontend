@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import {
+  Camera,
   ChevronLeft,
   Bookmark,
   Flag,
@@ -9,9 +10,10 @@ import {
   Target,
   AlertTriangle,
 } from 'lucide-react'
-import WardCard from '../components/WardCard'
-import Checklist from '../components/Checklist'
+import { RapidView, DeepView } from '../components/topic/TopicCapsule'
+import { normaliseTopic, archetypeOf } from '../utils/topicContract'
 import McqDrill from '../components/McqDrill'
+import TopicPhotos from '../components/photos/TopicPhotos'
 import FlagErrorDrawer from '../components/FlagErrorDrawer'
 import GuidelinesSheet from '../components/GuidelinesSheet'
 import ErrorBoundary from '../components/ErrorBoundary'
@@ -40,6 +42,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
   }, [initialLayer, topicSlug])
   const [topic, setTopic] = useState(null)
   const [isPinned, setIsPinned] = useState(false)
+  const [mistakeTags, setMistakeTags] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [isFlagDrawerOpen, setIsFlagDrawerOpen] = useState(false)
   const [isGuidelinesSheetOpen, setIsGuidelinesSheetOpen] = useState(() => {
@@ -58,18 +61,19 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
       .getTopic(topicSlug)
       .then((data) => {
         if (mounted && data?.topic) {
-          setTopic(data.topic)
-          setIsPinned(Boolean(data.userState?.isPinnedInNotebook))
+          setTopic(normaliseTopic(data.topic))
+          setIsPinned(Boolean(data.userState?.isBookmarked ?? data.userState?.isPinnedInNotebook))
+          setMistakeTags(Array.isArray(data.userState?.mistakeConceptTags) ? data.userState.mistakeConceptTags : [])
         } else if (mounted) {
           const fallback = resolveFallbackTopic(topicSlug)
-          if (fallback) setTopic(fallback)
+          if (fallback) setTopic(normaliseTopic(fallback))
         }
       })
       .catch((err) => {
         console.warn('Network fetch error, using offline fallback topic:', err)
         if (mounted) {
           const fallback = resolveFallbackTopic(topicSlug)
-          if (fallback) setTopic(fallback)
+          if (fallback) setTopic(normaliseTopic(fallback))
         }
       })
       .finally(() => {
@@ -151,9 +155,9 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
   }
 
   const layers = [
-    { id: 'wardCard', label: '3-min rapid', icon: Zap },
-    { id: 'checklist', label: '10-min deep', icon: BookOpen },
-    { id: 'mcqDrill', label: '10 MCQs', icon: Target },
+    { id: 'wardCard', label: '3-min', icon: Zap },
+    { id: 'checklist', label: '10-min', icon: BookOpen },
+    { id: 'mcqDrill', label: 'Practice', icon: Target },
   ]
 
   // Tier 3 Guidelines & Controversy Alert data
@@ -179,15 +183,29 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
         style={{ marginTop: 'calc(-1 * var(--sat))', paddingTop: 'calc(var(--sat) + 8px)' }}
       >
         <div className="flex items-center justify-between gap-2 h-11">
-          <button type="button" onClick={onBack} className="btn btn-ghost -ml-3 pl-2 pr-3">
+          <button type="button" onClick={onBack} aria-label="Back" className="btn btn-ghost -ml-3 pl-2 pr-3 shrink-0">
             <ChevronLeft className="w-5 h-5" aria-hidden="true" />
-            Curriculum
+            <span className="hidden sm:inline">Curriculum</span>
           </button>
 
           <div className="flex items-center gap-1 min-w-0">
-            <span className="text-xs text-ink-2 px-2.5 py-1 rounded-full bg-paper-3 truncate max-w-[9rem]">
-              {topic.subject?.name || 'Medical'}
+            <span
+              className="text-xs px-2.5 py-1 rounded-full bg-paper-3 truncate font-medium"
+              style={{ color: archetypeOf(topic).hue }}
+            >
+              {topic.subject?.code || topic.subject?.name || 'Medical'} · {archetypeOf(topic).short}
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                if (activeLayer === 'mcqDrill') handleLayerSwitch('wardCard')
+                setTimeout(() => document.getElementById('my-photos')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
+              }}
+              aria-label="My photos for this topic"
+              className="btn btn-ghost btn-icon rounded-full"
+            >
+              <Camera className="w-5 h-5" aria-hidden="true" />
+            </button>
             <button
               type="button"
               onClick={handleTogglePin}
@@ -222,15 +240,30 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
 
       <div className="flex flex-col gap-3 pt-4">
         <ErrorBoundary>
-          {activeLayer === 'wardCard' && <WardCard topic={topic} />}
-          {activeLayer === 'checklist' && <Checklist checklist={topic.completeChecklist} />}
+          {activeLayer === 'wardCard' && (
+            <RapidView
+              topic={topic}
+              mistakeTags={mistakeTags}
+              onDeeper={() => handleLayerSwitch('checklist')}
+              onPractice={() => handleLayerSwitch('mcqDrill')}
+            />
+          )}
+          {activeLayer === 'checklist' && (
+            <DeepView topic={topic} mistakeTags={mistakeTags} onPractice={() => handleLayerSwitch('mcqDrill')} />
+          )}
           {activeLayer === 'mcqDrill' && (
             <McqDrill topic={topic} topicSlug={topicSlug} onAttemptDone={onAttemptDone} />
           )}
         </ErrorBoundary>
+        {activeLayer !== 'mcqDrill' && (
+          <ErrorBoundary>
+            <TopicPhotos topicSlug={topic.slug || topicSlug} topicTitle={topic.title} />
+          </ErrorBoundary>
+        )}
       </div>
 
       {/* Floating doctor: opens the guidelines sheet. Fixed, so it never moves the page. */}
+      {guidelines && (
       <div
         className="fixed inset-x-0 z-nav pointer-events-none"
         style={{ bottom: 'calc(var(--sab) + 16px)' }}
@@ -254,6 +287,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
           </button>
         </div>
       </div>
+      )}
 
       <GuidelinesSheet
         isOpen={isGuidelinesSheetOpen}

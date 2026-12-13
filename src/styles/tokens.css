@@ -81,6 +81,25 @@
   --color-warn: oklch(54% 0.12 65);
   --color-warn-soft: oklch(80% 0.13 75 / 0.22);
 
+  /* Topic archetypes: one hue each, used only as a thin rule, a chip and a soft tint on the topic
+     page, so a drug topic, a disease and a protocol never look like the same card twice. Every
+     hue clears 4.5:1 as text on white. */
+  --arch-drug: oklch(48% 0.12 215);
+  --arch-disease: oklch(50% 0.16 15);
+  --arch-protocol: oklch(52% 0.12 70);
+  --arch-concept: oklch(48% 0.16 295);
+  --arch-program: oklch(48% 0.12 160);
+  --arch-organism: oklch(50% 0.13 45);
+
+  /* Colour-coded bins (BMW and other colour protocols): the swatch is the real-world colour,
+     the label always names it too, so colour never carries the meaning alone. */
+  --bin-yellow: oklch(86% 0.17 95);
+  --bin-red: oklch(58% 0.21 27);
+  --bin-white: oklch(97% 0.004 265);
+  --bin-blue: oklch(55% 0.17 255);
+  --bin-black: oklch(26% 0.01 265);
+  --bin-green: oklch(60% 0.15 150);
+
   /* Glass: milky white over the blooms, with real blur. One level only: glass never sits in glass. */
   --glass-fill: oklch(100% 0 0 / 0.58);
   --glass-fill-strong: oklch(100% 0 0 / 0.74);

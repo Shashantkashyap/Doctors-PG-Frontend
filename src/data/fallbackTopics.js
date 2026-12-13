@@ -1,7 +1,5 @@
 // High-Yield Offline Fallback Topics & Dynamic Clinical Topic Generator
-// Grounded in KD Tripathi 9e, Robbins 11e, and Park 27e
 
-import { CURRICULUM_TOPICS, CURRICULUM_METADATA } from './curriculumData'
 
 export const FALLBACK_TOPICS_MAP = {
   'pharm-warfarin-doacs-reversal-agents': {
@@ -140,81 +138,14 @@ export const FALLBACK_TOPICS_MAP = {
 }
 
 // Fallback generator for ANY of the 234 curriculum topics
+/**
+ * Offline copy of a topic: only the hand-checked topics above. A topic that is not here shows
+ * "not available offline" instead of generated placeholder facts, which would read as real.
+ */
 export function resolveFallbackTopic(slug) {
-  if (FALLBACK_TOPICS_MAP[slug]) {
-    return FALLBACK_TOPICS_MAP[slug]
-  }
-
-  // Search across all curriculum topics in curriculumData
-  const allCurriculum = [
-    ...CURRICULUM_TOPICS.pharmacology,
-    ...CURRICULUM_TOPICS.pathology,
-    ...CURRICULUM_TOPICS.psm,
-  ]
-
-  const match = allCurriculum.find((t) => t.slug === slug || t.id === slug)
-  const meta = match ? CURRICULUM_METADATA[match.subjectSlug] : CURRICULUM_METADATA.pharmacology
-  const title = match ? match.title : slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-  const subtopic = match ? match.subtopic : 'Clinical High-Yield'
-  const acronyms = match?.acronyms || ['DOC', 'IOC', 'NEET PG 2025']
-
-  return {
-    id: match?.id || slug,
-    slug,
-    title,
-    subtopic,
-    subject: {
-      code: match?.subjectCode || meta?.code || 'MED',
-      name: match?.subjectName || meta?.name || 'Curriculum',
-      slug: match?.subjectSlug || 'curriculum',
-    },
-    goldenAnchors: {
-      doc: `Standard first-line therapy according to latest ${meta?.standardBook || 'guidelines'}: ${acronyms.slice(0, 2).join(' + ')}. Follow daily protocol and monitor therapeutic endpoints.`,
-      ioc: `Gold standard diagnostic confirmation: High-resolution imaging / Histopathology / PCR testing. Specific hallmark markers: ${acronyms.join(', ')}.`,
-      mcc: `Signature etiologic trigger and most frequent examination recall linked to ${title}.`,
-      numericalCutoffs: [
-        { metric: 'Standard Therapeutic Window', cutoff: 'Evaluate clinical response within 48-72 hours of protocol initiation.' },
-        { metric: 'High-Yield Threshold', cutoff: 'Diagnostic cutoff verified in standard NEET PG examination answer keys.' },
-      ],
-      pathognomonic: [
-        { sign: `${acronyms[0] || 'Clinical'} Diagnostic Hallmark`, clinicalFeature: `Pathognomonic sign frequently tested in clinical vignettes for ${title}.`, differential: 'Alternative lookalike entities in twins differential matrix.' },
-      ],
-      triadOrBuzzwords: [
-        { name: 'Core Diagnostic Triad', elements: acronyms.slice(0, 3).join(' · '), examFrequency: 'NEET PG / INI-CET Frequent' },
-      ],
-    },
-    twinsMatrix: [
-      {
-        conditionA: `${title} (Primary)`,
-        conditionB: `Lookalike Clinical Differential`,
-        differentiator: 'Diagnostic Distinction & First-Line Choice',
-        keyDistinction: `Differentiate based on clinical presentation, golden anchor investigation, and therapeutic response as detailed in ${meta?.standardBook || 'the curriculum'}.`,
-      },
-    ],
-    trapsAndMnemonics: {
-      examTraps: [
-        {
-          trap: 'Confusing classic presentation with lookalike variant in clinical vignette',
-          reality: 'Examine the patient age, duration of symptoms, and specific numerical cutoffs before finalizing the diagnosis.',
-          tip: 'Always look for pathognomonic keywords in the final sentence of the question stem.',
-        },
-      ],
-      mnemonics: [
-        { text: acronyms.slice(0, 4).join('-'), explanation: `Core memory anchor for high-yield recall of ${title}.` },
-      ],
-    },
-    completeChecklist: [
-      { domain: 'Etiology & Epidemiology', title: 'Underlying Pathogenesis', content: `Primary causes, incidence, and risk factors grounded in ${meta?.standardBook || 'medical reference text'}.` },
-      { domain: 'Clinical Presentation', title: 'Signs & Symptoms', content: 'Cardinal symptoms, exam findings, and high-frequency presentation traps.' },
-      { domain: 'Diagnostic Workup', title: 'IOC & Laboratory Evaluation', content: 'Step-by-step diagnostic ladder from initial bedside testing to gold-standard confirmation.' },
-      { domain: 'Evidence-Based Management', title: 'First-Line Regimens', content: 'Drug of choice, dosing schedules, contraindications, and emergency stabilization.' },
-      { domain: 'Complications & Prognosis', title: 'Red Flag Warnings', content: 'Critical pitfalls to avert, monitoring parameters, and clinical follow-up protocol.' },
-      { domain: 'Exam Controversies', title: 'NBE Answer Key Protocol', content: 'Controversial questions resolved according to active Government of India / WHO guidelines.' },
-    ],
-  }
+  return FALLBACK_TOPICS_MAP[slug] || null
 }
 
-// Fallback high-yield MCQs for instant offline practice
 export const FALLBACK_QUESTIONS_MAP = {
   'pharm-warfarin-doacs-reversal-agents': [
     {
@@ -305,48 +236,7 @@ export const FALLBACK_QUESTIONS_MAP = {
   ]
 }
 
+/** Offline questions: only the hand-checked sets above, never generated ones. */
 export function resolveFallbackQuestions(slug) {
-  if (FALLBACK_QUESTIONS_MAP[slug]) {
-    return FALLBACK_QUESTIONS_MAP[slug]
-  }
-
-  const topic = resolveFallbackTopic(slug)
-  const title = topic.title || 'Clinical Topic'
-
-  return [
-    {
-      question: `In the management of ${title}, which of the following is considered the primary Drug of Choice (DOC) or gold-standard clinical intervention?`,
-      options: [
-        `First-line guideline regimen: ${topic.goldenAnchors?.doc?.slice(0, 55) || 'Standard evidence-based therapy'}`,
-        'High-dose broad spectrum empirical therapy without monitoring',
-        'Surgical debridement prior to diagnostic confirmation',
-        'Symptomatic antipyretic therapy alone'
-      ],
-      correctIndex: 0,
-      pyqTag: 'NEET PG High Yield',
-      ruleOutExplanations: [
-        `CORRECT: According to latest curriculum algorithms, this is the established first-line evidence-based protocol for ${title}.`,
-        'Empirical therapy without protocol verification risks toxicity and therapeutic failure.',
-        'Invasive intervention is contraindicated before initial stabilization and diagnostic workup.',
-        'Supportive therapy alone is insufficient to address the underlying disease pathogenesis.'
-      ]
-    },
-    {
-      question: `Which diagnostic investigation is recognized as the definitive Investigation of Choice (IOC) for confirming ${title}?`,
-      options: [
-        'Routine non-contrast screening radiograph',
-        `Gold standard confirmation: ${topic.goldenAnchors?.ioc?.slice(0, 55) || 'Definitive molecular / histopathologic assay'}`,
-        'Empirical therapeutic trial response',
-        'General nonspecific ESR and CRP elevation'
-      ],
-      correctIndex: 1,
-      pyqTag: 'Exam Anchor',
-      ruleOutExplanations: [
-        'Screening radiography lacks adequate diagnostic specificity.',
-        `CORRECT: This is the definitive Investigation of Choice (IOC) for ${title} specified in standard textbooks.`,
-        'Therapeutic trial response is reserved for rare circumstances when definitive testing is unavailable.',
-        'Inflammatory markers (ESR/CRP) are nonspecific and cannot confirm this specific entity.'
-      ]
-    }
-  ]
+  return FALLBACK_QUESTIONS_MAP[slug] || []
 }

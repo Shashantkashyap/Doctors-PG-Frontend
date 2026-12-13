@@ -13,11 +13,34 @@ import {
   Pill,
   Microscope,
   ShieldCheck,
+  Bug,
 } from 'lucide-react'
 import { apiService } from '../api/client'
 import { cn } from '../utils/cn'
-import { CURRICULUM_METADATA, CURRICULUM_TOPICS } from '../data/curriculumData'
 import Segmented from '../components/Segmented'
+
+const SUBJECTS = [
+  { slug: 'pharmacology', code: 'PHARM', name: 'Pharmacology', short: 'Pharma', icon: Pill },
+  { slug: 'pathology', code: 'PATH', name: 'Pathology', short: 'Path', icon: Microscope },
+  { slug: 'psm', code: 'PSM', name: 'PSM', short: 'PSM', icon: ShieldCheck },
+  { slug: 'microbiology', code: 'MICRO', name: 'Microbiology', short: 'Micro', icon: Bug },
+]
+
+const CACHE_KEY = 'cliniq_topic_lists_v1'
+function readCachedTopics() {
+  try {
+    return JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') || {}
+  } catch {
+    return {}
+  }
+}
+function writeCachedTopics(v) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(v))
+  } catch {
+    // storage full: the list still shows this session
+  }
+}
 
 export default function SubjectsScreen({ onSelectTopic, onBack }) {
   // 'ALL' | 'pharmacology' | 'pathology' | 'psm'
@@ -28,72 +51,50 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
   const [selectedSubtopic, setSelectedSubtopic] = useState('ALL')
   const [searchQuery, setSearchQuery] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [liveStats, setLiveStats] = useState({
-    total: 234,
-    ready: 234,
-    subjects: { PHARM: 78, PATH: 86, PSM: 70 },
-  })
+  const [topicsBySubject, setTopicsBySubject] = useState(() => readCachedTopics())
+  const [loadError, setLoadError] = useState(false)
 
-  // Load Live Progress Counts from Cloud Run backend
+  // Every subject's real topic list, from the server. Cached on the phone so the list shows at
+  // first paint and offline; refreshed on each visit.
   useEffect(() => {
-    apiService
-      .getLiveProgress()
-      .then((res) => {
-        if (res?.ok && res.subjects) {
-          const statsMap = {}
-          res.subjects.forEach((s) => {
-            statsMap[s.code] = s.ready
-          })
-          setLiveStats({
-            total: res.overall?.ready || 234,
-            ready: res.overall?.ready || 234,
-            subjects: statsMap,
-          })
-        }
+    let alive = true
+    setIsLoading(!Object.keys(topicsBySubject).length)
+    Promise.allSettled(SUBJECTS.map((s) => apiService.getSubjectTopics(s.slug)))
+      .then((results) => {
+        if (!alive) return
+        const next = {}
+        let failed = false
+        results.forEach((r, i) => {
+          const subj = SUBJECTS[i]
+          if (r.status === 'fulfilled' && Array.isArray(r.value?.topics)) {
+            next[subj.slug] = r.value.topics
+              .filter((t) => t.isContentReady !== false)
+              .map((t) => ({ ...t, subjectSlug: subj.slug, subjectCode: subj.code, subjectName: subj.name }))
+          } else {
+            failed = true
+          }
+        })
+        setTopicsBySubject((prev) => {
+          const merged = { ...prev, ...next }
+          writeCachedTopics(merged)
+          return merged
+        })
+        setLoadError(failed)
       })
-      .catch((err) => console.warn('Live progress fetch error:', err))
+      .finally(() => alive && setIsLoading(false))
+    return () => {
+      alive = false
+    }
   }, [])
 
-  const [microTopics, setMicroTopics] = useState([])
-
-  useEffect(() => {
-    apiService
-      .getSubjectTopics('microbiology')
-      .then((data) => {
-        if (data?.topics && Array.isArray(data.topics)) {
-          setMicroTopics(
-            data.topics.map((t) => ({
-              ...t,
-              subjectSlug: 'microbiology',
-              subjectCode: 'MICRO',
-              subjectName: 'Microbiology',
-            }))
-          )
-        }
-      })
-      .catch(() => {})
-  }, [])
-
-  // Combine or fetch all topics
-  const allCurriculumTopics = useMemo(() => {
-    return [
-      ...CURRICULUM_TOPICS.pharmacology,
-      ...CURRICULUM_TOPICS.pathology,
-      ...CURRICULUM_TOPICS.psm,
-      ...microTopics,
-    ]
-  }, [microTopics])
+  const allTopics = useMemo(() => SUBJECTS.flatMap((s) => topicsBySubject[s.slug] || []), [topicsBySubject])
+  const totalTopics = allTopics.length
 
   // Current active subject pool
-  const currentTopicsPool = useMemo(() => {
-    if (selectedSubjectSlug === 'ALL') {
-      return allCurriculumTopics
-    }
-    if (selectedSubjectSlug === 'microbiology') {
-      return microTopics
-    }
-    return CURRICULUM_TOPICS[selectedSubjectSlug] || []
-  }, [selectedSubjectSlug, allCurriculumTopics, microTopics])
+  const currentTopicsPool = useMemo(
+    () => (selectedSubjectSlug === 'ALL' ? allTopics : topicsBySubject[selectedSubjectSlug] || []),
+    [selectedSubjectSlug, allTopics, topicsBySubject]
+  )
 
   // Extract unique subtopics for the active subject
   const subtopics = useMemo(() => {
@@ -111,38 +112,27 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
   const filteredTopics = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return currentTopicsPool.filter((t) => {
-      const matchesSubtopic =
-        selectedSubtopic === 'ALL' || t.subtopic === selectedSubtopic
+      const matchesSubtopic = selectedSubtopic === 'ALL' || t.subtopic === selectedSubtopic
       const matchesQuery =
         !q ||
         t.title.toLowerCase().includes(q) ||
         (t.subtopic && t.subtopic.toLowerCase().includes(q)) ||
-        (t.acronyms && t.acronyms.some((a) => a.toLowerCase().includes(q))) ||
-        (t.highYieldTag && t.highYieldTag.toLowerCase().includes(q)) ||
+        (t.acronyms && t.acronyms.some((a) => String(a).toLowerCase().includes(q))) ||
         (t.subjectName && t.subjectName.toLowerCase().includes(q)) ||
         (t.subjectCode && t.subjectCode.toLowerCase().includes(q))
       return matchesSubtopic && matchesQuery
     })
   }, [currentTopicsPool, selectedSubtopic, searchQuery])
 
-  // Dynamic search placeholder based on current view
-  const searchPlaceholder = useMemo(() => {
-    if (selectedSubjectSlug === 'ALL') {
-      return 'Search 234 topics (Pharma, Path, PSM)...'
-    }
-    const meta = CURRICULUM_METADATA[selectedSubjectSlug]
-    return meta?.searchPlaceholder || `Search ${meta?.shortName || ''} topics...`
-  }, [selectedSubjectSlug])
-
-  const currentMeta = selectedSubjectSlug !== 'ALL' ? CURRICULUM_METADATA[selectedSubjectSlug] : null
+  const currentSubject = SUBJECTS.find((s) => s.slug === selectedSubjectSlug)
+  const searchPlaceholder =
+    selectedSubjectSlug === 'ALL' ? `Search ${totalTopics || ''} topics`.replace('  ', ' ') : `Search ${currentSubject?.short} topics`
 
   const subjectOptions = [
-    { slug: 'ALL', label: 'All', count: 234 + microTopics.length, icon: Layers },
-    { slug: 'pharmacology', label: 'Pharma', count: 78, icon: Pill },
-    { slug: 'pathology', label: 'Path', count: 86, icon: Microscope },
-    { slug: 'psm', label: 'PSM', count: 70, icon: ShieldCheck },
-    { slug: 'microbiology', label: 'Micro', count: microTopics.length || 65, icon: Microscope },
+    { slug: 'ALL', label: 'All', count: totalTopics, icon: Layers },
+    ...SUBJECTS.map((s) => ({ slug: s.slug, label: s.short, count: (topicsBySubject[s.slug] || []).length, icon: s.icon })),
   ]
+  const liveSubjects = SUBJECTS.filter((s) => (topicsBySubject[s.slug] || []).length > 0).length
 
   return (
     <div className="w-full min-w-0">
@@ -158,12 +148,8 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
         )}
         <div className="min-w-0 flex-1">
           <h1 className="text-lg leading-tight">Curriculum</h1>
-          <p className="text-xs text-muted truncate">3 live subjects, 234 verified topics</p>
+          <p className="text-xs text-muted truncate">{liveSubjects} subjects, <span className="tabular">{totalTopics}</span> topics</p>
         </div>
-        <span className="text-xs text-success inline-flex items-center gap-1 shrink-0">
-          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-          234 audited
-        </span>
       </header>
 
       <div className="flex flex-col gap-5 pt-4">
@@ -205,23 +191,11 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
           options={subjectOptions.map((opt) => ({ value: opt.slug, label: opt.label, icon: opt.icon, sub: opt.count }))}
         />
 
-        {/* Reference books for the current view */}
-        <section className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex flex-col gap-1">
-            <h2 className="text-base">{selectedSubjectSlug === 'ALL' ? 'All 3 live subjects' : currentMeta.name}</h2>
-            <p className="text-sm text-ink-2 flex items-start gap-1.5">
-              <BookOpen className="w-4 h-4 text-muted mt-0.5" aria-hidden="true" />
-              <span>
-                {selectedSubjectSlug === 'ALL'
-                  ? 'KD Tripathi 9e, Robbins 11e, Park 27e'
-                  : `Grounded in ${currentMeta.standardBook}`}
-              </span>
-            </p>
-          </div>
-          <span className="text-xs text-ink-2 px-2.5 py-1 rounded-full bg-paper-3 shrink-0 tabular">
-            {selectedSubjectSlug === 'ALL' ? 'NEET PG 2025' : `${currentMeta.topicsCount} topics`}
-          </span>
-        </section>
+        {loadError && (
+          <p className="text-sm text-ink-2 glass px-4 py-3" role="status">
+            Some subjects could not be refreshed. Showing the list saved on this phone; pull to retry later.
+          </p>
+        )}
 
         {/* Units */}
         {subtopics.length > 2 && (
@@ -266,28 +240,27 @@ export default function SubjectsScreen({ onSelectTopic, onBack }) {
             )}
           </div>
 
-          {filteredTopics.length > 0 ? (
+          {isLoading && !currentTopicsPool.length ? (
+            <div className="flex flex-col gap-2" aria-busy="true">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="skeleton h-[72px] w-full" />
+              ))}
+            </div>
+          ) : filteredTopics.length > 0 ? (
             <ul className="rows border-t border-rule">
               {filteredTopics.map((topic) => (
                 <li key={topic.id}>
                   <button type="button" onClick={() => onSelectTopic(topic.slug)} className="row">
                     <div className="min-w-0 flex-1 flex flex-col gap-1">
                       <p className="flex items-center gap-2 text-xs min-w-0 overflow-hidden">
-                        <span className="text-muted shrink-0">{topic.subjectCode || 'PHARM'}</span>
+                        <span className="text-muted shrink-0">{topic.subjectCode}</span>
                         <span className="text-accent truncate min-w-0">{topic.subtopic || 'General'}</span>
-                        {topic.highYieldTag && (
-                          <span className="text-warn inline-flex items-center gap-1 min-w-0 overflow-hidden">
-                            <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span className="truncate">{topic.highYieldTag}</span>
-                          </span>
-                        )}
                       </p>
                       <h3 className="row-title text-base">{topic.title}</h3>
                       <p className="flex items-center gap-2 text-xs text-muted min-w-0 overflow-hidden">
                         <span className="inline-flex items-center gap-1 shrink-0">
                           <Clock className="w-3.5 h-3.5" aria-hidden="true" />3 min
                         </span>
-                        {topic.pyqTag && <span className="shrink-0">{topic.pyqTag}</span>}
                         {topic.acronyms && topic.acronyms.length > 0 && (
                           <span className="truncate min-w-0">{topic.acronyms.join(', ')}</span>
                         )}

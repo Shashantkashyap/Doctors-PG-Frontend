@@ -30,6 +30,7 @@ import { useProgress } from '../utils/useProgress'
 import { cn } from '../utils/cn'
 import InstallShortcutModal from '../components/InstallShortcutModal'
 import Segmented from '../components/Segmented'
+import ProfilePhotos from '../components/photos/ProfilePhotos'
 
 const EXAMS = [
   { id: 'NEET_PG', label: 'NEET PG' },
@@ -41,6 +42,7 @@ export default function ProfileScreen({
   onSelectTopic,
   onStartPracticeSubject,
   onStartPracticeTopic,
+  onOpenPhotos,
 }) {
   const { user, logout, updateTargetExam } = useAuth()
   const [isUpdatingExam, setIsUpdatingExam] = useState(false)
@@ -237,6 +239,9 @@ export default function ProfileScreen({
           })}
         </dl>
       </section>
+
+      {/* Photos the user saved with topics */}
+      <ProfilePhotos onOpenAll={onOpenPhotos} onSelectTopic={onSelectTopic} />
 
       {/* Subjects */}
       <section aria-labelledby="profile-subjects-title" className="flex flex-col gap-3">

@@ -19,6 +19,7 @@ const KNOWN_SUBJECTS = [
   { code: 'PHARM', name: 'Pharmacology', slug: 'pharmacology' },
   { code: 'PATH', name: 'Pathology', slug: 'pathology' },
   { code: 'PSM', name: 'PSM / Community Medicine', slug: 'psm' },
+  { code: 'MICRO', name: 'Microbiology', slug: 'microbiology' },
 ]
 
 function userKey() {

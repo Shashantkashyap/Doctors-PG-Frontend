@@ -51,7 +51,7 @@ const ALL_19_SUBJECTS = [
     isLive: true,
     icon: Pill,
     gradient: 'from-sky-500 via-cyan-500 to-teal-400',
-    pearl: 'DOCs, Antidotes & KDT 9e',
+    pearl: 'Drug choices, antidotes, toxicities',
   },
   {
     id: 'pathology',
@@ -64,7 +64,7 @@ const ALL_19_SUBJECTS = [
     isLive: true,
     icon: Brain,
     gradient: 'from-violet-600 via-purple-500 to-fuchsia-400',
-    pearl: 'Stains, Staging & Robbins 11e',
+    pearl: 'Stains, markers, staging',
   },
   {
     id: 'psm',
@@ -77,7 +77,7 @@ const ALL_19_SUBJECTS = [
     isLive: true,
     icon: ShieldCheck,
     gradient: 'from-emerald-600 via-teal-500 to-lime-400',
-    pearl: 'UIP, Biostats & Park 27e',
+    pearl: 'Programmes, biostats, vaccines',
   },
   // 2. Clinical Core
   {
@@ -91,7 +91,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Stethoscope,
     gradient: 'from-blue-600 via-indigo-600 to-sky-400',
-    pearl: 'Harrison Protocols & Triads',
+    pearl: 'Protocols and triads',
   },
   {
     id: 'surgery',
@@ -104,7 +104,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Syringe,
     gradient: 'from-rose-600 via-pink-600 to-amber-400',
-    pearl: 'Trauma, Scopes & Bailey 28e',
+    pearl: 'Trauma, Scopes',
   },
   {
     id: 'obg',
@@ -117,7 +117,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Heart,
     gradient: 'from-pink-600 via-rose-500 to-purple-400',
-    pearl: 'CTG, Labor & Dutta 10e',
+    pearl: 'CTG, Labor',
   },
   {
     id: 'pediatrics',
@@ -130,7 +130,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Baby,
     gradient: 'from-amber-500 via-orange-500 to-yellow-400',
-    pearl: 'Milestones, IMNCI & OP Ghai',
+    pearl: 'Milestones, IMNCI',
   },
   // 3. Pre-Clinical (1st Prof)
   {
@@ -144,7 +144,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Dna,
     gradient: 'from-cyan-600 via-blue-500 to-indigo-400',
-    pearl: 'Embryo, Neuro & Vishram Singh',
+    pearl: 'Embryo, Neuro',
   },
   {
     id: 'physiology',
@@ -157,7 +157,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Activity,
     gradient: 'from-teal-600 via-emerald-500 to-cyan-400',
-    pearl: 'Action Potentials & Guyton 14e',
+    pearl: 'Action Potentials',
   },
   {
     id: 'biochemistry',
@@ -170,7 +170,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Atom,
     gradient: 'from-indigo-600 via-violet-500 to-purple-400',
-    pearl: 'Inborn Errors & Harper 32e',
+    pearl: 'Inborn errors, enzymes',
   },
   // 4. Para-Clinical Remaining
   {
@@ -184,7 +184,7 @@ const ALL_19_SUBJECTS = [
     isLive: true,
     icon: Microscope,
     gradient: 'from-emerald-600 via-teal-600 to-cyan-500',
-    pearl: 'Cultures, Parasites & Apurba',
+    pearl: 'Organisms, cultures, parasites',
   },
   {
     id: 'fmt',
@@ -197,7 +197,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Scale,
     gradient: 'from-slate-700 via-zinc-600 to-neutral-400',
-    pearl: 'Thanatology, Poisons & Reddy 36e',
+    pearl: 'Thanatology, poisons',
   },
   // 5. Clinical Part 1 & Allied Short Specialties
   {
@@ -211,7 +211,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Eye,
     gradient: 'from-sky-600 via-cyan-500 to-blue-400',
-    pearl: 'Fundus, Glaucoma & Khurana 8e',
+    pearl: 'Fundus, Glaucoma',
   },
   {
     id: 'ent',
@@ -224,7 +224,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Ear,
     gradient: 'from-blue-600 via-indigo-500 to-violet-400',
-    pearl: 'Audiograms, Stridor & Dhingra 8e',
+    pearl: 'Audiograms, Stridor',
   },
   {
     id: 'orthopedics',
@@ -237,7 +237,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Bone,
     gradient: 'from-amber-600 via-orange-500 to-rose-400',
-    pearl: 'Splints, Fractures & Maheshwari',
+    pearl: 'Splints, Fractures',
   },
   {
     id: 'dermatology',
@@ -250,7 +250,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Sun,
     gradient: 'from-rose-500 via-pink-500 to-amber-400',
-    pearl: 'Lesions, STIs & Neena Khanna',
+    pearl: 'Lesions, STIs',
   },
   {
     id: 'psychiatry',
@@ -263,7 +263,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Sparkles,
     gradient: 'from-purple-600 via-indigo-600 to-pink-500',
-    pearl: 'DSM-5, Psychopharm & Ahuja',
+    pearl: 'DSM-5, Psychopharm',
   },
   {
     id: 'radiology',
@@ -276,7 +276,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Radio,
     gradient: 'from-cyan-700 via-blue-600 to-slate-500',
-    pearl: 'CT/MRI signs, X-rays & Barium',
+    pearl: 'CT/MRI signs, X-rays, contrast',
   },
   {
     id: 'anesthesia',
@@ -289,7 +289,7 @@ const ALL_19_SUBJECTS = [
     isLive: false,
     icon: Gauge,
     gradient: 'from-teal-600 via-cyan-600 to-blue-500',
-    pearl: 'Airway, Spinal blocks & Ajay Yadav',
+    pearl: 'Airway, Spinal blocks',
   },
 ]
 
@@ -299,11 +299,11 @@ const ITEMS_PER_PAGE = 8
 const FEATURED_CAPSULES_POOL = [
   {
     slug: 'pharm-anti-tb-drugs-ntep-regimens',
-    title: 'COPD vs Asthma Key Differences',
-    subtitle: 'Reversibility criteria, DLCO, eosinophils & ICS guidelines',
-    subject: 'MED',
-    subjectName: 'Pulmonology',
-    category: 'Respiratory · High Yield',
+    title: 'Anti-TB Drugs & NTEP Regimens',
+    subtitle: 'HRZE, BPaLM for MDR-TB, signature toxicities & why each drug',
+    subject: 'PHARM',
+    subjectName: 'Pharmacology',
+    category: 'Antimicrobials · High Yield',
   },
   {
     slug: 'pharm-warfarin-doacs-reversal-agents',
@@ -432,7 +432,7 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
     }
     setActiveFilter(filterId)
     setCurrentPage(1)
-    if (filterId === 'pharmacology' || filterId === 'pathology' || filterId === 'psm') {
+    if (['pharmacology', 'pathology', 'psm', 'microbiology'].includes(filterId)) {
       setSelectedSubjectSlug(filterId)
     }
   }
@@ -717,10 +717,10 @@ export default function ExploreScreen({ onSelectTopic, onOpenSearch, onViewAllSu
             <div className="flex items-center gap-2 px-[var(--gutter)] w-max">
               {[
                 { id: 'trending', label: 'Trending' },
-                { id: 'cardiology', label: 'Cardiology' },
-                { id: 'anatomy', label: 'Anatomy', locked: true },
                 { id: 'pharmacology', label: 'Pharmacology' },
                 { id: 'pathology', label: 'Pathology' },
+                { id: 'psm', label: 'PSM' },
+                { id: 'microbiology', label: 'Microbiology' },
               ].map((chip) => (
                 <button
                   key={chip.id}

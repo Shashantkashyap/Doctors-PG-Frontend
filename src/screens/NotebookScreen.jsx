@@ -9,8 +9,12 @@ import {
 import { apiService } from '../api/client'
 import { cn } from '../utils/cn'
 import Segmented from '../components/Segmented'
+import PhotoAlbum from '../components/photos/PhotoAlbum'
+import { usePhotos } from '../components/photos/usePhotos'
 
-export default function NotebookScreen({ onSelectTopic, onUpdateCounts }) {
+export default function NotebookScreen({ onSelectTopic, onUpdateCounts, initialView = 'topics' }) {
+  const [view, setView] = useState(initialView)
+  const photoState = usePhotos({ limit: 100 })
   const [bookmarks, setBookmarks] = useState([])
   const [selectedFilter, setSelectedFilter] = useState('ALL')
   const [isLoading, setIsLoading] = useState(true)
@@ -78,14 +82,38 @@ export default function NotebookScreen({ onSelectTopic, onUpdateCounts }) {
     <div className="w-full min-w-0 pt-6 flex flex-col gap-5">
       <header className="flex items-end justify-between gap-3">
         <div className="flex flex-col gap-1 min-w-0">
-          <h1 className="text-2xl">Notebook</h1>
-          <p className="text-sm text-ink-2">Saved cards and your own notes for active recall.</p>
+          <h1 className="text-2xl">Saved</h1>
+          <p className="text-sm text-ink-2">Saved topics, your notes and your photos for revision.</p>
         </div>
-        <p className="text-sm text-ink-2 shrink-0">
-          <span className="text-ink tabular">{bookmarks.length}</span> saved
-        </p>
       </header>
 
+      <Segmented
+        tabs
+        label="What to show"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'topics', label: `Topics${bookmarks.length ? ` · ${bookmarks.length}` : ''}` },
+          { value: 'photos', label: `Photos${photoState.total ? ` · ${photoState.total}` : ''}` },
+        ]}
+      />
+
+      {view === 'photos' ? (
+        <>
+          {photoState.total > 0 && (
+            <p className="text-sm text-ink-2 -mt-1">
+              <span className="text-ink tabular">{photoState.total}</span> {photoState.total === 1 ? 'photo' : 'photos'} across{' '}
+              <span className="text-ink tabular">{photoState.topicsCount}</span> {photoState.topicsCount === 1 ? 'topic' : 'topics'}
+            </p>
+          )}
+          {photoState.error === 'signin' ? (
+            <p className="glass p-5 text-sm text-ink-2">Sign in to see the photos you saved with topics.</p>
+          ) : (
+            <PhotoAlbum photos={photoState.photos} setPhotos={photoState.setPhotos} loading={photoState.loading} onSelectTopic={onSelectTopic} />
+          )}
+        </>
+      ) : (
+      <>
       <Segmented
         label="Filter by subject"
         value={selectedFilter}
@@ -212,6 +240,8 @@ export default function NotebookScreen({ onSelectTopic, onUpdateCounts }) {
             </li>
           ))}
         </ul>
+      )}
+      </>
       )}
     </div>
   )

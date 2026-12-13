@@ -165,54 +165,6 @@ export function resolveTopicGuidelines(topic, topicSlug) {
     return CURATED_GUIDELINES[slug]
   }
 
-  // 3. Keyword matching for common high-yield clinical entities
-  const titleLower = (topic.title || '').toLowerCase()
-  if (titleLower.includes('tuberculo') || titleLower.includes('ntep') || titleLower.includes('tb')) {
-    return CURATED_GUIDELINES['psm-ntep']
-  }
-  if (titleLower.includes('malaria')) {
-    return CURATED_GUIDELINES['pharm-antimalarials']
-  }
-  if (titleLower.includes('rabies')) {
-    return CURATED_GUIDELINES['psm-rabies-pep']
-  }
-  if (titleLower.includes('waste') || titleLower.includes('bmw')) {
-    return CURATED_GUIDELINES['psm-biomedical-waste-management']
-  }
-  if (titleLower.includes('epilep') || titleLower.includes('seizure')) {
-    return CURATED_GUIDELINES['pharm-antiepileptics']
-  }
-  if (titleLower.includes('glaucoma')) {
-    return CURATED_GUIDELINES['pharm-ophthalmic-drugs-glaucoma-mydriatics-dermatological-drugs']
-  }
-  if (titleLower.includes('myeloma')) {
-    return CURATED_GUIDELINES['path-multiple-myeloma-plasma-cell-disorders']
-  }
-  if (titleLower.includes('leukemia')) {
-    return CURATED_GUIDELINES['path-acute-leukemias-all-aml']
-  }
-  if (titleLower.includes('screening')) {
-    return CURATED_GUIDELINES['psm-screening-tests']
-  }
-  if (titleLower.includes('amyloid')) {
-    return CURATED_GUIDELINES['path-amyloidosis']
-  }
-
-  // 4. Intelligent Dynamic Fallback tailored to topic anchors and title
-  const doc = topic.goldenAnchors?.doc
-  const ioc = topic.goldenAnchors?.ioc
-  const mcc = topic.goldenAnchors?.mcc
-
-  const keyUpdates = []
-  if (doc) keyUpdates.push(`First-Line Protocol / DOC: ${doc}`)
-  if (ioc) keyUpdates.push(`Investigation of Choice / IOC: ${ioc}`)
-  if (mcc) keyUpdates.push(`Most Common Cause / MCC: ${mcc}`)
-  keyUpdates.push('Audited against standard National Health Program guidelines and NBE exam answer key consensus.')
-
-  return {
-    program: `${topic.title || 'Clinical Entity'} · National Clinical Protocol`,
-    examControversyAlert:
-      `In NEET PG / INI-CET, active national guidelines and updated NBE consensus supersede older textbook editions. For ${topic.title || 'this condition'}, follow the standardized first-line protocol in examination answer keys.`,
-    keyUpdates
-  }
+  // 4. No guideline for this topic: show none rather than a generic, made-up one
+  return null
 }

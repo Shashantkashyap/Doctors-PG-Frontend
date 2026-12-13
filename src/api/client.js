@@ -1,6 +1,9 @@
 import axios from 'axios'
 
-export const API_BASE_URL = 'https://doctors-pg-backend-1001199295091.asia-south2.run.app/api/v1'
+// The backend origin. Empty means same origin: nginx (production) and the Vite dev server both
+// proxy /api to the backend, so the app never hardcodes a Cloud Run URL into its bundle.
+const BACKEND_ORIGIN = (import.meta.env.VITE_BACKEND_ORIGIN || '').replace(/\/$/, '')
+export const API_BASE_URL = `${BACKEND_ORIGIN}/api/v1`
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -45,13 +48,14 @@ export const apiService = {
   // Subjects & Live Progress
   getSubjects: () => api.get('/subjects').then((r) => r.data),
   getSubjectTopics: (slug) => api.get(`/subjects/${slug}/topics`).then((r) => r.data),
-  getLiveProgress: () =>
-    axios.get('https://doctors-pg-backend-1001199295091.asia-south2.run.app/live-progress/data').then((r) => r.data),
+  getLiveProgress: () => axios.get(`${BACKEND_ORIGIN}/live-progress/data`).then((r) => r.data),
 
   // Search
   search: (query) => api.get('/search', { params: { q: query } }).then((r) => r.data),
   getTrending: () => api.get('/search/trending').then((r) => r.data),
-  recordSearchClick: (topicId, query) => api.post('/search/click', { topicId, query }).then((r) => r.data),
+  // searchLogId comes from the search response; without it there is nothing to attach the click to
+  recordSearchClick: (searchLogId, topicId) =>
+    searchLogId ? api.post('/search/click', { searchLogId, topicId }).then((r) => r.data) : Promise.resolve(null),
 
   // Topic & 3-Layer Revision
   getTopic: (slug) => api.get(`/topics/${slug}`).then((r) => r.data),
@@ -63,6 +67,13 @@ export const apiService = {
   recordBatchAttempt: (attempts) => api.post('/progress/batch-attempt', { attempts }).then((r) => r.data),
   getWrongDeck: (topicSlug) => api.get('/progress/wrong-deck', { params: { topicSlug } }).then((r) => r.data),
   getProgressSummary: () => api.get('/progress/summary').then((r) => r.data),
+
+  // Topic photos: the user's own notes and diagrams, saved against a topic
+  listPhotos: (params = {}) => api.get('/photos', { params }).then((r) => r.data),
+  uploadPhoto: (payload) => api.post('/photos', payload, { timeout: 60000 }).then((r) => r.data),
+  getPhotoBlob: (id) => api.get(`/photos/${id}/image`, { responseType: 'blob', timeout: 60000 }).then((r) => r.data),
+  updatePhotoCaption: (id, caption) => api.patch(`/photos/${id}`, { caption }).then((r) => r.data),
+  deletePhoto: (id) => api.delete(`/photos/${id}`).then((r) => r.data),
 
   // 20th Notebook
   getNotebook: (subjectCode) => api.get('/notebook', { params: { subjectCode } }).then((r) => r.data),

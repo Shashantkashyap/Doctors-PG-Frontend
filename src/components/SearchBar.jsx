@@ -7,6 +7,7 @@ import { cn } from '../utils/cn'
 export default function SearchBar({ onSelectTopic, autoFocus = false }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
+  const searchLogIdRef = useRef(null)
   const [trending, setTrending] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
@@ -65,6 +66,7 @@ export default function SearchBar({ onSelectTopic, autoFocus = false }) {
     try {
       const data = await apiService.search(searchTerm.trim())
       setResults(data.results || [])
+      searchLogIdRef.current = data.searchLogId || null
     } catch (err) {
       console.error('Search error:', err)
       setResults([])
@@ -99,7 +101,7 @@ export default function SearchBar({ onSelectTopic, autoFocus = false }) {
     setIsOpen(false)
     setQuery('')
     if (topic?.id) {
-      apiService.recordSearchClick(topic.id, query).catch(() => {})
+      apiService.recordSearchClick(searchLogIdRef.current, topic.id).catch(() => {})
     }
     if (onSelectTopic) {
       onSelectTopic(topic.slug)

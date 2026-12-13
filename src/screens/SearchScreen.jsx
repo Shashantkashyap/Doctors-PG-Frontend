@@ -72,6 +72,7 @@ const DEFAULT_TRENDING_TOPICS = [
 export default function SearchScreen({ onClose, onSelectTopic }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
+  const searchLogIdRef = useRef(null)
   const [trending, setTrending] = useState(DEFAULT_TRENDING_TOPICS)
   const [latencyMs, setLatencyMs] = useState(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -113,6 +114,7 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
     try {
       const data = await apiService.search(searchTerm.trim())
       setResults(data.results || [])
+      searchLogIdRef.current = data.searchLogId || null
       setLatencyMs(data.latencyMs || Date.now() - startTime)
     } catch (err) {
       console.error('Search error:', err)
@@ -146,7 +148,7 @@ export default function SearchScreen({ onClose, onSelectTopic }) {
 
   const handleSelectTopic = (topic) => {
     if (topic?.id) {
-      apiService.recordSearchClick(topic.id, query).catch(() => {})
+      apiService.recordSearchClick(searchLogIdRef.current, topic.id).catch(() => {})
     }
     if (onSelectTopic) {
       onSelectTopic(topic.slug)
