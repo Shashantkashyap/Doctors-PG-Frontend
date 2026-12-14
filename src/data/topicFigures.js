@@ -121,6 +121,18 @@ export const TOPIC_FIGURES = {
       reviewed: true,
       reviewedBy: 'founder',
     },
+    {
+      src: '/figures/micro-malaria-plasmodium/babesia-tetrad.jpg',
+      alt: "Thin blood smear with Babesia rings arranged as a tetrad (cross shape) inside red cells",
+      title: "Babesia microti",
+      caption: "Maltese cross / tetrad of rings.",
+      credit: "Mikael Häggström",
+      licence: 'CC0',
+      provider: 'WIKIMEDIA_COMMONS',
+      source: COMMONS("Blood smear of Babesia microti, original.png"),
+      reviewed: true,
+      reviewedBy: 'founder',
+    },
   ],
   'micro-leishmania-trypanosoma': [
     {
