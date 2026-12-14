@@ -50,7 +50,7 @@ test('every step appears exactly once, even unreachable ones', () => {
   assert.deepEqual([...all].sort(), ['1', '2', '3', 'orphan'])
 })
 
-test('pilot diagram drafts have valid shapes and stay unreviewed', () => {
+test('topic diagrams have valid shapes, sources, and say who approved them', () => {
   const drafts = JSON.parse(fs.readFileSync(new URL('../../src/data/diagramDrafts.json', import.meta.url)))
   for (const [slug, list] of Object.entries(drafts)) {
     if (slug.startsWith('_')) continue
@@ -63,7 +63,8 @@ test('pilot diagram drafts have valid shapes and stay unreviewed', () => {
       if (d.type === 'fork') assert.ok(branches.length >= 2 && branches.length <= 4, `${slug}: fork`)
       else assert.ok(steps.length >= 2 && steps.length <= 8 && !branches.length, `${slug}: steps`)
       if (d.type === 'timeline') assert.ok(steps.every((s) => s.label), `${slug}: timeline labels`)
-      assert.equal(d.reviewed, false, `${slug}: drafts are never marked reviewed here`)
+      assert.equal(typeof d.reviewed, 'boolean', `${slug}: reviewed`)
+      if (d.reviewed) assert.ok(d.reviewedBy && d.reviewedAt, `${slug}: approved by whom, when`)
       assert.ok(d.sources?.length, `${slug}: sources`)
     }
   }

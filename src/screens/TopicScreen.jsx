@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
 import {
   Camera,
   ChevronLeft,
@@ -10,7 +10,7 @@ import {
   Target,
   AlertTriangle,
 } from 'lucide-react'
-import { RapidView, DeepView } from '../components/topic/TopicCapsule'
+import { RapidView, DeepView, ReportVisualContext } from '../components/topic/TopicCapsule'
 import { normaliseTopic, archetypeOf } from '../utils/topicContract'
 import McqDrill from '../components/McqDrill'
 import TopicPhotos from '../components/photos/TopicPhotos'
@@ -47,6 +47,12 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
   const [mistakeTags, setMistakeTags] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [isFlagDrawerOpen, setIsFlagDrawerOpen] = useState(false)
+  // Set when the report sheet is opened from under a photo or diagram, so it opens on that visual
+  const [flagPreset, setFlagPreset] = useState(null)
+  const reportVisual = useCallback((what) => {
+    setFlagPreset({ section: 'visual', lineRef: what })
+    setIsFlagDrawerOpen(true)
+  }, [])
   const [isGuidelinesSheetOpen, setIsGuidelinesSheetOpen] = useState(() => {
     if (typeof window !== 'undefined') {
       return new URLSearchParams(window.location.search).get('sheet') === 'guidelines'
@@ -226,7 +232,10 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
             </button>
             <button
               type="button"
-              onClick={() => setIsFlagDrawerOpen(true)}
+              onClick={() => {
+                setFlagPreset(null)
+                setIsFlagDrawerOpen(true)
+              }}
               aria-label="Report a mistake in this topic"
               className="btn btn-ghost btn-icon rounded-full -mr-3"
             >
@@ -250,6 +259,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
 
       <div className="flex flex-col gap-3 pt-4">
         <ErrorBoundary>
+          <ReportVisualContext.Provider value={reportVisual}>
           {activeLayer === 'wardCard' && (
             <RapidView
               topic={topic}
@@ -261,6 +271,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
           {activeLayer === 'checklist' && (
             <DeepView topic={topic} mistakeTags={mistakeTags} onPractice={() => handleLayerSwitch('mcqDrill')} />
           )}
+          </ReportVisualContext.Provider>
           {activeLayer === 'mcqDrill' && (
             <McqDrill topic={topic} topicSlug={topicSlug} onAttemptDone={onAttemptDone} />
           )}
@@ -309,7 +320,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
         onStartMcqs={() => handleLayerSwitch('mcqDrill')}
       />
 
-      <FlagErrorDrawer isOpen={isFlagDrawerOpen} onClose={() => setIsFlagDrawerOpen(false)} topic={topic} />
+      <FlagErrorDrawer isOpen={isFlagDrawerOpen} onClose={() => setIsFlagDrawerOpen(false)} topic={topic} preset={flagPreset} />
     </div>
   )
 }

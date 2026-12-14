@@ -6,8 +6,8 @@
  *  - Licence must allow reuse: public domain, CC0, CC BY or CC BY-SA. Record author, licence and
  *    the source page; the credit line is rendered under the figure.
  *  - One strip per topic, 1 to 3 images. More goes to `deep: true` (10-minute view only).
- *  - Each image checked by a doctor before it ships (`reviewed`), because a wrong image teaches
- *    a wrong fact.
+ *  - Each image is approved before it ships (`reviewed`, `reviewedBy`), because a wrong image
+ *    teaches a wrong fact. Readers can report a wrong image from under it.
  *  - Files live in /public/figures/<slug>/<name>.jpg for now; the same shape will later come
  *    from the topic API (`topic.figures`) with files on Cloud Storage, and that wins when present.
  *
@@ -26,7 +26,8 @@ export const TOPIC_FIGURES = {
       credit: 'VashiDonsk',
       licence: 'CC BY-SA 3.0',
       source: COMMONS('Acute leukemia-ALL.jpg'),
-      reviewed: false,
+      reviewed: true,
+      reviewedBy: 'founder',
     },
     {
       src: '/figures/path-acute-leukemias-all-aml/auer-rod.jpg',
@@ -37,7 +38,8 @@ export const TOPIC_FIGURES = {
       credit: 'Paulo Mourão',
       licence: 'CC BY-SA 3.0',
       source: COMMONS('Myeloblast with Auer Rod smear 2009-11-23 cropped.jpg'),
-      reviewed: false,
+      reviewed: true,
+      reviewedBy: 'founder',
     },
     {
       src: '/figures/path-acute-leukemias-all-aml/faggot-cell.jpg',
@@ -50,7 +52,8 @@ export const TOPIC_FIGURES = {
       licence: 'Public domain',
       source: COMMONS('Faggot cell in AML-M3.jpg'),
       deep: true,
-      reviewed: false,
+      reviewed: true,
+      reviewedBy: 'founder',
     },
   ],
   'micro-trematodes-schistosoma-fasciola': [
@@ -63,7 +66,8 @@ export const TOPIC_FIGURES = {
       credit: 'CDC PHIL 4843',
       licence: 'Public domain',
       source: COMMONS('Schistosoma haematobium egg 4843 lores.jpg'),
-      reviewed: false,
+      reviewed: true,
+      reviewedBy: 'founder',
     },
     {
       src: '/figures/micro-trematodes-schistosoma-fasciola/s-mansoni-egg.jpg',
@@ -74,7 +78,8 @@ export const TOPIC_FIGURES = {
       credit: 'CDC PHIL 4841',
       licence: 'Public domain',
       source: COMMONS('Schistosoma mansoni egg 4841 lores.jpg'),
-      reviewed: false,
+      reviewed: true,
+      reviewedBy: 'founder',
     },
     {
       src: '/figures/micro-trematodes-schistosoma-fasciola/fasciola-egg.jpg',
@@ -85,7 +90,8 @@ export const TOPIC_FIGURES = {
       credit: 'CDC PHIL 1540, Dr Mae Melvin',
       licence: 'Public domain',
       source: COMMONS('Egg of Fasciola hepatica 08G0041 lores.jpg'),
-      reviewed: false,
+      reviewed: true,
+      reviewedBy: 'founder',
     },
   ],
 }

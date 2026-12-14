@@ -1,9 +1,9 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Flag, AlertCircle, CheckCircle2, Send } from 'lucide-react'
 import { apiService } from '../api/client'
 import Sheet from './Sheet'
 
-export default function FlagErrorDrawer({ isOpen, onClose, topic }) {
+export default function FlagErrorDrawer({ isOpen, onClose, topic, preset = null }) {
   const [section, setSection] = useState('goldenAnchors')
   const [lineRef, setLineRef] = useState('')
   const [comment, setComment] = useState('')
@@ -12,12 +12,21 @@ export default function FlagErrorDrawer({ isOpen, onClose, topic }) {
   const [isSuccess, setIsSuccess] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
+  // Opened from under a photo or diagram: start on that visual
+  useEffect(() => {
+    if (isOpen && preset) {
+      setSection(preset.section)
+      setLineRef(preset.lineRef || '')
+    }
+  }, [isOpen, preset])
+
   const sections = [
     { id: 'goldenAnchors', label: 'Must-know anchors' },
     { id: 'twinsMatrix', label: 'Tables, algorithms and why-this-not-that' },
     { id: 'completeChecklist', label: '10-minute deep checklist' },
     { id: 'trapsAndMnemonics', label: 'Traps and memory hooks' },
     { id: 'mcq', label: 'MCQ or its explanation' },
+    { id: 'visual', label: 'Photo or diagram' },
     { id: 'general', label: 'Something else' },
   ]
 

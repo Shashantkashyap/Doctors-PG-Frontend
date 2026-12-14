@@ -70,6 +70,23 @@ function Head({ topic, deep, count }) {
   )
 }
 
+/**
+ * Opens the report sheet for one photo strip or diagram. The topic screen provides it; without a
+ * provider (e.g. a preview) the link is not shown. Visuals go live on the founder's approval, so
+ * readers are the check that a wrong image does not stay up.
+ */
+export const ReportVisualContext = React.createContext(null)
+
+function ReportVisual({ what }) {
+  const report = React.useContext(ReportVisualContext)
+  if (!report) return null
+  return (
+    <button type="button" className="rd-report" onClick={() => report(what)}>
+      Wrong or unclear? Report it
+    </button>
+  )
+}
+
 /** A strip of real images with what to look at, and the credit the licence asks for. */
 function Figures({ figures }) {
   if (!figures.length) return null
@@ -108,6 +125,7 @@ function Figures({ figures }) {
         ))}
         .
       </p>
+      <ReportVisual what={`Photo: ${figures.map((f) => f.title).join(', ')}`} />
     </>
   )
 }
@@ -312,6 +330,7 @@ function Diagram({ diagram: d }) {
           {d.note && <><br />Note: {d.note}</>}
         </p>
       )}
+      <ReportVisual what={`Diagram: ${d.title}`} />
     </figure>
   )
 }
