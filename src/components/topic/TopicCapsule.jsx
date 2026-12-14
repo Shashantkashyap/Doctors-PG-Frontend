@@ -3,6 +3,8 @@ import { ArrowRight } from 'lucide-react'
 import { MissedTag, softBreaks } from './TopicBlocks'
 import { archetypeOf } from '../../utils/topicContract'
 import { figuresFor } from '../../data/topicFigures'
+import { diagramsFor } from '../../data/topicDiagrams'
+import { layoutFlow, flowBranches } from '../../utils/flowLayout'
 import { cn } from '../../utils/cn'
 
 /**
@@ -197,6 +199,7 @@ function Bins({ block }) {
 }
 
 function Steps({ block }) {
+  if (flowBranches(block.steps)) return <FlowItems items={layoutFlow(block.steps)} />
   return (
     <ol className="rd-steps">
       {block.steps.map((s, i) => (
@@ -206,6 +209,110 @@ function Steps({ block }) {
         </li>
       ))}
     </ol>
+  )
+}
+
+/**
+ * A branching flowchart: steps in reading order, and boxes side by side where the path splits.
+ * A branch's condition is its label, so the first step inside a branch does not repeat it.
+ */
+function FlowItems({ items, inBranch = false }) {
+  const out = []
+  let run = []
+  const flush = () => {
+    if (!run.length) return
+    out.push(
+      <ol key={`s${out.length}`} className="rd-steps">
+        {run.map(({ step, n }, i) => (
+          <li key={n} data-n={n}>
+            {step.condition && !(inBranch && out.length === 0 && i === 0) && <span className="rd-cond">{step.condition}</span>}
+            {softBreaks(step.text)}
+          </li>
+        ))}
+      </ol>
+    )
+    run = []
+  }
+  items.forEach((it) => {
+    if (it.kind === 'step') return run.push(it)
+    flush()
+    if (it.kind === 'goto') out.push(<p key={`g${out.length}`} className="rd-goto">Then step {it.n}</p>)
+    else if (it.kind === 'optional')
+      out.push(
+        <div key={`o${out.length}`} className="rd-branch is-optional">
+          <span className="rd-cond">Only if: {it.when || 'needed'}</span>
+          <FlowItems items={it.items} inBranch />
+        </div>
+      )
+    else
+      out.push(
+        <div key={`f${out.length}`} className="rd-fork">
+          {it.branches.map((b, i) => (
+            <div key={i} className="rd-branch">
+              {b.when && <span className="rd-cond">{b.when}</span>}
+              <FlowItems items={b.items} inBranch />
+            </div>
+          ))}
+        </div>
+      )
+  })
+  flush()
+  return inBranch ? out : <div className="rd-flow">{out}</div>
+}
+
+/**
+ * A topic diagram, drawn from data. flow: numbered steps; cycle: steps that return to the start;
+ * timeline: steps with a time label; fork: optional lead-in steps, then the branches side by side.
+ * The exam point sits under it, so the diagram always says what it is for.
+ */
+function Diagram({ diagram: d }) {
+  const steps = (d.steps || []).filter((s) => s.text)
+  const branches = (d.branches || []).filter((s) => s.text)
+  return (
+    <figure className={cn('rd-diagram', `is-${d.type}`)}>
+      {d.type === 'timeline' ? (
+        <ol className="rd-timeline">
+          {steps.map((s, i) => (
+            <li key={i}>
+              <span className="rd-when">{s.label}</span>
+              <span>{softBreaks(s.text)}</span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        steps.length > 0 && (
+          <ol className="rd-steps">
+            {steps.map((s, i) => (
+              <li key={i}>
+                {s.label && <span className="rd-cond">{s.label}</span>}
+                {softBreaks(s.text)}
+              </li>
+            ))}
+          </ol>
+        )
+      )}
+      {d.type === 'cycle' && <p className="rd-goto">Then back to step 1.</p>}
+      {d.type === 'fork' && (
+        <div className={cn('rd-fork', !steps.length && 'is-flush', branches.length > 2 && 'is-many')}>
+          {branches.map((b, i) => (
+            <div key={i} className="rd-branch">
+              {b.label && <span className="rd-cond">{b.label}</span>}
+              <p>{softBreaks(b.text)}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      <figcaption className="rd-exam">
+        {d.examPoint}
+        {d.reviewed === false && <span className="rd-unreviewed"> · Not yet reviewed</span>}
+      </figcaption>
+      {d.reviewed === false && Array.isArray(d.sources) && (
+        <p className="rd-sources">
+          From: {d.sources.join('; ')}
+          {d.note && <><br />Note: {d.note}</>}
+        </p>
+      )}
+    </figure>
   )
 }
 
@@ -418,7 +525,8 @@ function rapidPlan(topic, missed = new Set()) {
   const blocks = new Set(topic.coreBlocks.map((b, i) => i).filter((i) => i < count.blocks || isMissed(topic.coreBlocks[i].conceptTag, missed)))
   const rule = Boolean(profile.rule && hasRule(topic))
   const g = topic.currentGuidelines
-  let used = words([topic.oneLiner, topic.keyAnchors]) + (rule ? words([(g.keyUpdates || []).slice(0, RULE_ITEMS), g.examControversyAlert]) : 0)
+  const pictures = diagramsFor(topic).filter((d) => !d.deep)
+  let used = words([topic.oneLiner, topic.keyAnchors, pictures.map((d) => [d.steps, d.branches, d.examPoint])]) + (rule ? words([(g.keyUpdates || []).slice(0, RULE_ITEMS), g.examControversyAlert]) : 0)
   Object.keys(lists).forEach((k) => {
     used += k === 'blocks' ? [...blocks].reduce((n, i) => n + words(topic.coreBlocks[i]), 0) : words(lists[k].slice(0, count[k]))
   })
@@ -448,6 +556,9 @@ function sectionsFor(topic, deep, missed) {
   if (figures.length) out.push({ id: 'see', title: 'On the slide', body: <Figures figures={figures} /> })
   if (n) out.push({ id: 'facts', title: n <= 10 ? `${NUMBER_WORDS[n]} ${n === 1 ? 'fact' : 'facts'} to carry into the exam` : 'Facts to carry into the exam', body: <Facts anchors={topic.keyAnchors} missed={missed} /> })
   if (!deep && plan.rule) out.push({ id: 'rule', title: 'The current rule', body: <Rule topic={topic} limit={RULE_ITEMS} /> })
+  diagramsFor(topic)
+    .filter((d) => deep || !d.deep)
+    .forEach((d, i) => out.push({ id: `dg${i}`, title: d.title, body: <Diagram diagram={d} /> }))
   topic.coreBlocks.forEach((b, i) => {
     if (deep || plan.blocks.has(i)) out.push({ id: `b${i}`, block: b })
   })

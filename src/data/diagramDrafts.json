@@ -1,0 +1,168 @@
+{
+  "_about": "Phase 2 pilot diagrams, drafted only from each topic's own content (sources name the field each step comes from). Not reviewed: shown only with ?preview_diagrams=1 until an MD approves them; then the backend script write_topic_diagrams.js stores them on the topic with reviewed: true.",
+  "pharm-warfarin-doacs-reversal-agents": [
+    {
+      "id": "reversal",
+      "type": "fork",
+      "title": "Bleeding on an anticoagulant: which reversal",
+      "examPoint": "Each oral anticoagulant has its own reversal: 4F-PCC + IV vitamin K1 for warfarin, idarucizumab for dabigatran, andexanet alfa for factor Xa inhibitors.",
+      "steps": [{ "label": "", "text": "Major or life-threatening bleed. Which drug is the patient on?" }],
+      "branches": [
+        { "label": "Warfarin", "text": "4-factor PCC + IV vitamin K1. PCC corrects INR in 15-30 min; vitamin K keeps factor synthesis going once PCC clears." },
+        { "label": "Dabigatran", "text": "Idarucizumab 5 g IV. If unavailable, haemodialysis clears about 60% of dabigatran." },
+        { "label": "Apixaban / rivaroxaban", "text": "Andexanet alfa IV. If unavailable, high-dose 4F-PCC (off-label)." }
+      ],
+      "sources": ["keyAnchors: Specific Antidote (Dabigatran), Specific Antidote (Factor Xa Inhibitors), Immediate Reversal", "coreBlocks[1] Major / Life-Threatening Bleeding Management", "decisionLogic[1] 4F-PCC over FFP"],
+      "reviewed": false
+    }
+  ],
+  "pharm-paracetamol-overdose-analgesic-principles": [
+    {
+      "id": "napqi",
+      "type": "fork",
+      "title": "Why an overdose damages the liver",
+      "examPoint": "Overdose saturates glucuronidation and sulfation; excess NAPQI uses up glutathione and causes centrilobular necrosis. NAC works by restoring glutathione.",
+      "steps": [{ "label": "", "text": "Paracetamol is handled in the liver." }],
+      "branches": [
+        { "label": "Therapeutic dose", "text": "Mostly glucuronidation (~60%) and sulfation (~30%). The small CYP2E1 share forms NAPQI, which glutathione makes harmless." },
+        { "label": "Overdose", "text": "Glucuronide and sulfate pathways saturate. Excess NAPQI depletes glutathione, binds liver proteins: centrilobular necrosis. NAC restores glutathione." }
+      ],
+      "sources": ["deepChecklist: Biochemical Metabolism Pathways", "oneLiner", "keyAnchors: Toxic Intermediate, Specific Antidote"],
+      "reviewed": false
+    }
+  ],
+  "pharm-drug-development-clinical-trial-phases-essential-medicines-rational-use": [
+    {
+      "id": "phases",
+      "type": "timeline",
+      "title": "From the lab to the market",
+      "examPoint": "IND is filed before Phase 1; NDA after Phase 3. Phase 1 tests safety in healthy volunteers, Phase 2 efficacy in patients.",
+      "steps": [
+        { "label": "Preclinical", "text": "In vitro and in 2 mammalian species: therapeutic index, organ toxicity, mutagenicity, teratogenicity. Then IND is filed." },
+        { "label": "Phase 0", "text": "10-15 subjects, sub-therapeutic microdose: human PK and target engagement." },
+        { "label": "Phase 1", "text": "20-100 healthy volunteers: safety, tolerability, maximum tolerated dose." },
+        { "label": "Phase 2", "text": "100-300 patients: efficacy and dose-ranging. Highest drug attrition." },
+        { "label": "Phase 3", "text": "1,000-5,000+ patients, multicentric double-blind RCT. Completion triggers NDA filing." },
+        { "label": "Phase 4", "text": "After marketing: rare and delayed ADRs, interactions, new indications (PvPI)." }
+      ],
+      "sources": ["coreBlocks[0] Phases of Clinical Trials", "deepChecklist: Preclinical Testing Nuances, Regulatory Documentation Gateways", "keyAnchors: IND vs NDA Submission Point"],
+      "reviewed": false
+    }
+  ],
+  "pharm-heparin-lmwh-fondaparinux": [
+    {
+      "id": "chain",
+      "type": "fork",
+      "title": "Chain length decides what gets blocked",
+      "examPoint": "Anti-Xa : anti-IIa is 1:1 for UFH, 2:1 to 4:1 for LMWH and 1:0 for fondaparinux, which is why protamine reverses UFH fully, LMWH partly and fondaparinux not at all.",
+      "steps": [{ "label": "", "text": "All three bind antithrombin III through the same pentasaccharide sequence, which exposes its site for factor Xa." }],
+      "branches": [
+        { "label": "UFH (>18 saccharides)", "text": "Long enough to bridge antithrombin to thrombin: blocks Xa and IIa equally (1:1). Monitored by aPTT." },
+        { "label": "LMWH (<18 saccharides)", "text": "Mostly too short to bridge thrombin: mainly anti-Xa (2:1 to 4:1)." },
+        { "label": "Fondaparinux (pentasaccharide only)", "text": "Cannot bridge thrombin at all: pure anti-Xa (1:0)." }
+      ],
+      "sources": ["keyAnchors: Primary Mechanism, Specific Antidote", "coreBlocks[0] UFH vs LMWH vs Fondaparinux", "deepChecklist: Pharmacokinetics & Structure"],
+      "reviewed": false
+    }
+  ],
+  "pharm-cholinergics-direct-indirect-op-vs-carbamate-poisoning": [
+    {
+      "id": "op-course",
+      "type": "timeline",
+      "title": "Organophosphate poisoning over three weeks",
+      "examPoint": "Intermediate syndrome (24-96 h) does not respond to atropine or 2-PAM; delayed neuropathy (7-21 days) is due to neuropathy target esterase, not AChE.",
+      "steps": [
+        { "label": "0-24 hours", "text": "Acute cholinergic toxidrome: muscarinic DUMBELS (bronchorrhoea is the commonest cause of death) and nicotinic MATCH." },
+        { "label": "24-96 hours", "text": "Intermediate syndrome: weak neck flexors, proximal limbs, cranial nerves, respiratory muscles. Resistant to atropine and 2-PAM: ventilate." },
+        { "label": "Days 7-21", "text": "Delayed polyneuropathy (OPIDN): inhibition of neuropathy target esterase. Distal ascending flaccid weakness, later spasticity." }
+      ],
+      "sources": ["coreBlocks[1] Clinical Phenotypes & Distinct Toxic Syndromes"],
+      "reviewed": false
+    }
+  ],
+  "micro-malaria-plasmodium": [
+    {
+      "id": "bite-to-smear",
+      "type": "flow",
+      "title": "From the mosquito bite to the smear",
+      "examPoint": "Hypnozoites cause true relapse in P. vivax and P. ovale, so radical cure needs primaquine after G6PD screening. P. falciparum only recrudesces.",
+      "steps": [
+        { "label": "Bite", "text": "A female Anopheles injects sporozoites, the infective form." },
+        { "label": "Liver", "text": "P. vivax and P. ovale leave hypnozoites: true relapse, so add primaquine (after G6PD screening). P. falciparum: recrudescence only." },
+        { "label": "Red cells", "text": "P. vivax enters through the Duffy antigen (Duffy-negative people resist); P. falciparum through basigin." },
+        { "label": "Smear", "text": "P. falciparum: crescent gametocytes, Maurer clefts. P. vivax: enlarged RBCs, Schuffner dots." }
+      ],
+      "sources": ["coreBlocks[0] Plasmodium Species & Babesia Comparative Matrix", "coreBlocks[1] Babesia vs Malaria Vector", "deepChecklist: Treatment Protocols"],
+      "note": "The content does not describe the full life cycle; sporozoites reaching the liver is implied by 'hypnozoites in liver', not stated.",
+      "reviewed": false
+    }
+  ],
+  "micro-trematodes-schistosoma-fasciola": [
+    {
+      "id": "cycle",
+      "type": "fork",
+      "title": "How flukes reach you",
+      "examPoint": "A snail is the first host of every fluke. Schistosoma skips redia and metacercaria: its cercaria penetrates skin.",
+      "steps": [
+        { "label": "", "text": "Every fluke needs a snail as its first intermediate host." },
+        { "label": "", "text": "Usual sequence: miracidium, sporocyst, redia, cercaria, metacercaria." }
+      ],
+      "branches": [
+        { "label": "Schistosoma", "text": "No redia, no metacercaria. The free-swimming cercaria penetrates the skin of a person in the water." },
+        { "label": "All other flukes", "text": "Metacercaria on fish (Clonorchis), crab (Paragonimus) or water plants (Fasciola) is eaten." }
+      ],
+      "sources": ["keyAnchors: Infective Form to Humans, First Intermediate Host", "coreBlocks[0] Intermediate Host(s)", "coreBlocks[1] Schistosomal Anomaly", "deepChecklist: Infection Mechanism", "approved sample (design-review) cycle"],
+      "reviewed": false
+    }
+  ],
+  "micro-hepatitis-viruses": [
+    {
+      "id": "routes",
+      "type": "fork",
+      "title": "Two routes, two behaviours",
+      "examPoint": "A and E spread feco-orally and are acute and self-limiting; B, C and D spread parenterally. HEV is the one that is dangerous in pregnancy.",
+      "steps": [],
+      "branches": [
+        { "label": "Feco-oral: A, E", "text": "Non-enveloped RNA viruses. Acute, self-limiting icteric hepatitis. HEV: fulminant failure in the 3rd trimester of pregnancy." },
+        { "label": "Parenteral: B, C, D", "text": "Enveloped. HBV is the DNA virus; HDV needs HBsAg to be packaged; HCV becomes chronic (cirrhosis, HCC) most often." }
+      ],
+      "sources": ["coreBlocks[0] Comparative Profile of Hepatitis Viruses", "coreBlocks[1] High-Yield Clinical Pearls", "keyAnchors: Signature Virulence, Genomic Property Exception"],
+      "note": "Content lists HEV family as Caliciviridae (older classification; current: Hepeviridae) and does not give the HBV serology sequence, so no serology timeline was drafted.",
+      "reviewed": false
+    }
+  ],
+  "micro-rabies-rhabdovirus": [
+    {
+      "id": "spread",
+      "type": "flow",
+      "title": "From the bite to the brain and back out",
+      "examPoint": "The virus travels along nerves, so the best sample in life is hair follicles at the nape of the neck, rich in nerve endings.",
+      "steps": [
+        { "label": "Bite", "text": "Virus replicates locally in muscle." },
+        { "label": "Nerve ending", "text": "Binds nicotinic acetylcholine receptors at the neuromuscular junction." },
+        { "label": "Up the nerve", "text": "Retrograde axonal transport (centripetal) at about 3 mm/hour to dorsal root ganglia and spinal cord." },
+        { "label": "Brain", "text": "Negri bodies in hippocampus and cerebellum." },
+        { "label": "Back out", "text": "Centrifugal spread to salivary glands, cornea and skin (nape hair follicles)." }
+      ],
+      "sources": ["coreBlocks[1] Pathogenesis & Spread", "coreBlocks[1] Diagnostic Workup", "keyAnchors: Signature Virulence"],
+      "reviewed": false
+    }
+  ],
+  "micro-hiv-retroviruses": [
+    {
+      "id": "window",
+      "type": "timeline",
+      "title": "Which test turns positive first",
+      "examPoint": "p24 antigen appears before antibodies, so a 4th generation test (p24 + antibodies) shortens the window period.",
+      "steps": [
+        { "label": "2-3 weeks", "text": "p24 antigen: early acute infection and infant diagnosis." },
+        { "label": "2-4 weeks", "text": "4th generation ELISA (p24 + antibodies): preferred routine screening." },
+        { "label": "3-12 weeks", "text": "3rd generation ELISA (IgG and IgM antibodies)." },
+        { "label": "4+ weeks", "text": "Western blot / line immunoassay: historical confirmation." }
+      ],
+      "sources": ["coreBlocks[0] HIV Diagnostic Modalities & Markers", "keyAnchors: Early Diagnostic Marker"],
+      "note": "The NACO 3-test bullets in coreBlocks[1] are garbled ('Test II: If Test I is reactive, perform Test III'), so no NACO flow was drafted; that block needs an MD fix.",
+      "reviewed": false
+    }
+  ]
+}

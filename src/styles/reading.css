@@ -136,6 +136,29 @@
 .rd-steps li:last-child { padding-bottom: 0; }
 .rd-steps li::before { content: counter(rds); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border: 1px solid var(--rd-line); border-radius: 50%; font-size: 12px; display: grid; place-items: center; color: var(--rd-muted); }
 .rd-cond { display: block; color: var(--rd-acc); font-size: 12.5px; font-weight: 600; }
+/* Branching flowcharts: numbers follow reading order; where the path splits, branches sit side by side */
+.rd-steps li[data-n]::before { content: attr(data-n); }
+.rd-fork { display: grid; gap: 10px; margin: 0 0 12px 34px; }
+@media (min-width: 560px) { .rd-fork { grid-template-columns: 1fr 1fr; } }
+.rd-branch { border: 1px solid var(--rd-line); border-radius: 8px; padding: 12px 14px 0; }
+.rd-branch > .rd-cond { margin-bottom: 8px; }
+.rd-branch.is-optional { margin: 0 0 12px 34px; border-style: dashed; }
+.rd-goto { margin: 0 0 12px; color: var(--rd-muted); font-size: 14px; }
+.rd-branch p { margin: 0 0 12px; }
+.rd-branch .rd-steps li { padding-left: 28px; }
+.rd-flow .rd-fork { margin-left: 24px; }
+
+/* Topic diagrams (flow, cycle, fork, timeline): drawn from data; the exam point sits underneath */
+.rd-diagram { margin: 0; }
+.rd-fork.is-flush { margin-left: 0; }
+@media (min-width: 560px) { .rd-fork.is-many { grid-template-columns: 1fr 1fr 1fr; } }
+.rd-timeline { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--rd-line); }
+.rd-timeline li { position: relative; padding: 0 0 14px 18px; }
+.rd-timeline li:last-child { padding-bottom: 0; }
+.rd-timeline li::before { content: ""; position: absolute; left: -6px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--rd-bg); border: 2px solid var(--rd-acc); }
+.rd-when { display: block; color: var(--rd-acc); font-size: 12.5px; font-weight: 600; }
+.rd-exam { margin: 12px 0 0; padding: 10px 14px; background: var(--rd-sub); border-radius: 6px; font-size: 15px; }
+.rd-sources { margin: 8px 0 0; color: var(--rd-muted); font-size: 12.5px; }
 
 /* Colour bins */
 .rd-bins { display: grid; grid-template-columns: 1fr; border: 1px solid var(--rd-line); border-radius: 8px; overflow: hidden; }
