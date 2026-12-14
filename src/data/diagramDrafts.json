@@ -953,5 +953,262 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "pharm-prostaglandins-leukotriene-modifiers": [
+    {
+      "id": "aerd-5lox-shunt",
+      "type": "fork",
+      "title": "Arachidonic acid shunting in aspirin-induced asthma",
+      "examPoint": "In AERD (Samter triad), COX-1 inhibition shunts arachidonic acid to 5-LOX; Montelukast is preferred over Zileuton for once-daily dosing without hepatotoxicity.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Arachidonic acid is metabolized by COX-1 and 5-lipoxygenase (5-LOX)."
+        }
+      ],
+      "branches": [
+        {
+          "label": "COX-1 blockade (Aspirin)",
+          "text": "Shunts arachidonic acid toward 5-LOX, overproducing cysteinyl leukotrienes (LTC4, LTD4, LTE4) and triggering AERD."
+        },
+        {
+          "label": "Zileuton (5-LOX inhibitor)",
+          "text": "Blocks synthesis of all leukotrienes (LTB4, LTC4, LTD4, LTE4); requires QID dosing and serial ALT monitoring."
+        },
+        {
+          "label": "Montelukast (CysLT1 blocker)",
+          "text": "Once-daily oral CysLT1 antagonist for AERD prophylaxis; avoids hepatotoxicity but carries neuropsychiatric warning."
+        }
+      ],
+      "sources": [
+        "examinerAsks",
+        "decisionLogic[1]",
+        "coreBlocks[1] Leukotriene Modulators & Pathway Pharmacology"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-nsaids-coxibs": [
+    {
+      "id": "aspirin-uric-acid-dose",
+      "type": "fork",
+      "title": "Low-dose vs high-dose aspirin: opposite effects on uric acid",
+      "examPoint": "Low-dose aspirin causes hyperuricemia by blocking tubular OAT secretion, whereas high-dose aspirin is uricosuric by inhibiting URAT-1.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Aspirin has opposite effects on renal uric acid handling at low and high doses."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Low-dose (< 1-2 g/day)",
+          "text": "Competes with OAT, causing uric acid retention (hyperuricemia)."
+        },
+        {
+          "label": "High-dose (> 3-5 g/day)",
+          "text": "Uricosuric: inhibits URAT-1, decreasing uric acid."
+        }
+      ],
+      "sources": [
+        "trapsAndMnemonics: examTraps[1]",
+        "coreBlocks[1] Key Toxicities & Pathomechanisms"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-insulin-types": [
+    {
+      "id": "somogyi-vs-dawn",
+      "type": "fork",
+      "title": "High morning glucose: Somogyi effect vs Dawn phenomenon",
+      "examPoint": "Check 3 AM blood glucose to distinguish Somogyi effect (< 70 mg/dL, reduce bedtime insulin) from Dawn phenomenon (increase bedtime basal insulin).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Both present with high early morning fasting blood glucose (> 7 AM); check 3 AM blood glucose."
+        }
+      ],
+      "branches": [
+        {
+          "label": "3 AM glucose low (< 70 mg/dL)",
+          "text": "Somogyi effect: rebound morning hyperglycemia after nocturnal hypoglycemia; reduce bedtime insulin dose."
+        },
+        {
+          "label": "3 AM glucose normal or high",
+          "text": "Dawn phenomenon: early morning surge of growth hormone and cortisol; increase bedtime basal insulin dose."
+        }
+      ],
+      "sources": [
+        "trapsAndMnemonics: examTraps[1]",
+        "deepChecklist: Special Clinical Scenarios"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-thyroid-antithyroid-drugs-ptu-vs-carbimazole": [
+    {
+      "id": "pregnancy-thionamide-switch",
+      "type": "timeline",
+      "title": "Which antithyroid drug in pregnancy and lactation",
+      "examPoint": "ATA guidelines mandate PTU in weeks 1-12 of pregnancy, then switching to Methimazole at week 13 to prevent maternal fulminant hepatic necrosis.",
+      "steps": [
+        {
+          "label": "Weeks 1-12 (1st trimester)",
+          "text": "Propylthiouracil (PTU): 75-80% protein-bound, crosses placenta less during organogenesis (avoids Methimazole aplasia cutis)."
+        },
+        {
+          "label": "Week 13 onward (2nd-3rd)",
+          "text": "Switch to Methimazole/Carbimazole to spare maternal liver from PTU-induced fulminant hepatic necrosis."
+        },
+        {
+          "label": "Lactation",
+          "text": "Methimazole (up to 20 mg/day) is generally preferred due to lack of maternal hepatotoxicity."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "currentGuidelines: keyUpdates, examControversyAlert",
+        "coreBlocks[0] Head-to-Head: Carbimazole / Methimazole vs Propylthiouracil (PTU)",
+        "examinerAsks"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-corticosteroids": [
+    {
+      "id": "steroid-placental-barrier",
+      "type": "fork",
+      "title": "Choosing a steroid in pregnancy: treat mother vs treat fetus",
+      "examPoint": "Prednisolone is inactivated by placental 11-beta-HSD2 (spares fetus), whereas Betamethasone and Dexamethasone cross untouched for fetal lung maturation.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Placental 11-beta-HSD2 converts active prednisolone back to inactive prednisone."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Treat mother (autoimmune flare)",
+          "text": "Choose Prednisolone: inactivated by placental 11-beta-HSD2, sparing the fetus."
+        },
+        {
+          "label": "Treat fetus (lung maturation)",
+          "text": "Choose Betamethasone (12 mg IM, 2 doses 24 hrs apart) or Dexamethasone (6 mg IM, 4 doses 12 hrs apart): bypasses 11-beta-HSD2."
+        }
+      ],
+      "sources": [
+        "decisionLogic[0]",
+        "examinerAsks",
+        "deepChecklist: Pharmacokinetics & Metabolism"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-bone-calcium-drugs-bisphosphonates-teriparatide-denosumab": [
+    {
+      "id": "stopping-antiresorptives",
+      "type": "fork",
+      "title": "Stopping antiresorptives: bisphosphonate vs denosumab",
+      "examPoint": "Bisphosphonates allow a drug holiday after 5 years oral or 3 years IV, whereas stopping Denosumab abruptly causes rebound vertebral fractures.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Both block osteoclastic bone resorption, but behave oppositely when stopped."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Bisphosphonates",
+          "text": "Incorporate into bone matrix (half-life > 10 years); a drug holiday after 5 years oral or 3 years IV is safe in moderate-risk patients."
+        },
+        {
+          "label": "Denosumab (RANKL mAb)",
+          "text": "Zero matrix retention (effect disappears by 6-9 months); abrupt cessation causes rebound resorption and multiple vertebral fractures."
+        }
+      ],
+      "sources": [
+        "trapsAndMnemonics: examTraps[1]",
+        "coreBlocks[1] Long-term Class ADRs & Drug Holiday",
+        "deepChecklist: Pharmacokinetics & Accumulation"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-sex-hormones-estrogen-progestins-serms-antiandrogens": [
+    {
+      "id": "serm-uterus-fork",
+      "type": "fork",
+      "title": "SERM effects diverge in the uterus: Tamoxifen vs Raloxifene",
+      "examPoint": "Tamoxifen is an endometrial agonist (endometrial hyperplasia and carcinoma risk), whereas Raloxifene is an endometrial antagonist.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Both act as antagonists in the breast and agonists in bone, but diverge in the uterus."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Tamoxifen",
+          "text": "Partial agonist in endometrium (endometrial hyperplasia/carcinoma risk); used for ER+ breast cancer treatment."
+        },
+        {
+          "label": "Raloxifene",
+          "text": "Antagonist in endometrium (zero excess cancer risk); used for postmenopausal osteoporosis and breast cancer chemoprevention."
+        }
+      ],
+      "sources": [
+        "keyAnchors: SERM Endometrial Profiling",
+        "coreBlocks[0] SERMs & SERDs Tissue-Selective Profile and Indications",
+        "trapsAndMnemonics: SERM Endometrial Mnemonic: T vs R"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-contraceptives-ocp-emergency-injectable": [
+    {
+      "id": "emergency-contraception-window",
+      "type": "timeline",
+      "title": "Emergency contraception window after unprotected intercourse",
+      "examPoint": "Levonorgestrel works within 72 hours (fails after LH surge starts); Ulipristal (up to 120 hours) is the most effective oral agent, and Copper-T 380A IUD (< 0.1% failure) is most effective overall.",
+      "steps": [
+        {
+          "label": "Within 72 hours",
+          "text": "Levonorgestrel 1.5 mg oral single dose blocks pre-ovulatory LH peak; ineffective once LH surge has peaked."
+        },
+        {
+          "label": "Up to 120 hours (oral)",
+          "text": "Ulipristal acetate 30 mg single dose blocks LH peak even after surge starts (most effective oral agent)."
+        },
+        {
+          "label": "Up to 120 hours (best overall)",
+          "text": "Copper-T 380A IUD has < 0.1% failure rate, making it the single most effective postcoital option."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Most Effective Emergency Postcoital Intervention (<120 h)",
+        "decisionLogic[0]",
+        "coreBlocks[0] Hormonal Contraceptive Classes: Formulations, Timing, and Classic ADRs",
+        "currentGuidelines: examControversyAlert"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
