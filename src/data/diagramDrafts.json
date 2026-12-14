@@ -1210,5 +1210,263 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "pharm-hypothalamic-pituitary-hormones-gh-octreotide-oxytocin-cabergoline": [
+    {
+      "id": "pph-uterotonic-sequence",
+      "type": "flow",
+      "title": "Stepwise escalation in postpartum hemorrhage (PPH)",
+      "examPoint": "PPH sequence is Oxytocin -> Methylergonovine (avoid in hypertension/preeclampsia) -> Carboprost (avoid in bronchial asthma) -> Misoprostol.",
+      "steps": [
+        {
+          "label": "1st line",
+          "text": "Oxytocin (slow IV infusion): rhythmic contractions; avoid rapid IV bolus (hypotension) and electrolyte-free dextrose overload (hyponatremia)."
+        },
+        {
+          "label": "Next",
+          "text": "Methylergonovine: sustained tetanic contraction; avoid in hypertension or preeclampsia."
+        },
+        {
+          "label": "Next",
+          "text": "Carboprost (PGF2a): for refractory PPH; absolutely contraindicated in bronchial asthma."
+        },
+        {
+          "label": "Then",
+          "text": "Misoprostol (PGE1)."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[1] Posterior Pituitary & Uterine Pharmacology",
+        "keyAnchors: Drug of Choice (Labor Induction & 1st-Line PPH)"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-uterotonics-tocolytics-infertility-drugs": [
+    {
+      "id": "mgso4-toxicity-levels",
+      "type": "timeline",
+      "title": "Magnesium sulfate toxicity as serum levels rise",
+      "examPoint": "Loss of patellar reflex (8-10 mEq/L) is the first sign of MgSO4 toxicity, preceding respiratory depression (12-15 mEq/L); antidote is 10% IV Calcium Gluconate.",
+      "steps": [
+        {
+          "label": "8-10 mEq/L",
+          "text": "Loss of deep tendon reflexes (patellar reflex) — the first sign of toxicity."
+        },
+        {
+          "label": "12-15 mEq/L",
+          "text": "Respiratory depression."
+        },
+        {
+          "label": "> 15 mEq/L",
+          "text": "Cardiac arrest. Treat toxicity with Calcium Gluconate (10% IV, 10 mL over 10 min)."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "examinerAsks",
+        "keyAnchors: Specific Antidote: Magnesium Sulfate Toxicity"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antipsychotics-typical-vs-atypical": [
+    {
+      "id": "eps-chronology-timeline",
+      "type": "timeline",
+      "title": "When extrapyramidal symptoms appear and how to treat",
+      "examPoint": "Anticholinergics reverse acute dystonia and parkinsonism, fail in akathisia (use Propranolol), and worsen tardive dyskinesia.",
+      "steps": [
+        {
+          "label": "Hours to days",
+          "text": "Acute Dystonia (torticollis, oculogyric crisis): treat with IM/IV Promethazine, Diphenhydramine, or Benztropine."
+        },
+        {
+          "label": "Days to weeks",
+          "text": "Akathisia (inner restlessness): treat with Propranolol (1st-line) or Lorazepam; anticholinergics are ineffective."
+        },
+        {
+          "label": "Weeks to months",
+          "text": "Drug-Induced Parkinsonism (bradykinesia, cogwheel rigidity): treat with Trihexyphenidyl or Amantadine; never Levodopa."
+        },
+        {
+          "label": "Months to years",
+          "text": "Tardive Dyskinesia (lip smacking): switch to Clozapine or give VMAT2 inhibitor (Valbenazine); anticholinergics worsen it."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[1] EPS Chronology, Manifestations, and Specific Antidotes",
+        "trapsAndMnemonics: ADAPT (EPS Chronology)"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antidepressants-ssri-tca-maoi-nms-vs-serotonin-syndrome": [
+    {
+      "id": "ss-vs-nms-fork",
+      "type": "fork",
+      "title": "Hyperthermic rigidity on psychotropics: SS vs NMS",
+      "examPoint": "Clonus and hyperreflexia distinguish Serotonin Syndrome (treat with Cyproheptadine) from lead-pipe rigidity and hyporeflexia in NMS (treat with Dantrolene).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Both present with hyperthermia and autonomic instability, but onset and neuromuscular exam separate them."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Serotonin Syndrome (< 12-24 hours)",
+          "text": "Hyperreflexia, spontaneous/ocular clonus, mydriasis, hyperactive bowel sounds; treat with benzodiazepines and Cyproheptadine."
+        },
+        {
+          "label": "NMS (days to 1-2 weeks)",
+          "text": "Lead-pipe rigidity, hyporeflexia, massive CPK (> 10,000-100,000 IU/L); stop drug and give Dantrolene or Bromocriptine."
+        }
+      ],
+      "sources": [
+        "coreBlocks[0] Clinical Battle: Serotonin Syndrome vs. Neuroleptic Malignant Syndrome",
+        "trapsAndMnemonics: examTraps[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-mood-stabilizers-lithium-toxicity": [
+    {
+      "id": "lithium-toxicity-fork",
+      "type": "fork",
+      "title": "Treating lithium toxicity by serum level",
+      "examPoint": "Fine tremor is a therapeutic side effect (treat with Propranolol), whereas coarse tremor (> 1.5 mEq/L) signals toxicity; hemodialysis is DOC for severe toxicity (> 4.0 mEq/L).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Stop lithium immediately and hydrate with 0.9% Normal Saline; activated charcoal does not bind lithium."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Mild (1.5-2.0 mEq/L)",
+          "text": "Coarse tremors, nausea, vomiting, hyperreflexia, lethargy."
+        },
+        {
+          "label": "Moderate (2.0-2.5 mEq/L)",
+          "text": "Persistent ataxia, dysarthria, nystagmus, myoclonus, confusion."
+        },
+        {
+          "label": "Severe (> 2.5 mEq/L)",
+          "text": "Seizures, coma, arrhythmias. Hemodialysis if > 4.0 mEq/L, or > 2.5 mEq/L with severe neurologic signs."
+        }
+      ],
+      "sources": [
+        "coreBlocks[1] Lithium Toxicity: Grades, Precipitating Triggers & Management",
+        "keyAnchors: Specific Antidote / Rescue",
+        "trapsAndMnemonics: examTraps[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-alcohol-methanol-drug-dependence": [
+    {
+      "id": "toxic-alcohol-fork",
+      "type": "fork",
+      "title": "Toxic alcohol poisoning: methanol vs ethylene glycol",
+      "examPoint": "Fomepizole inhibits ADH in both methanol and ethylene glycol poisoning; add Leucovorin for methanol and Pyridoxine + Thiamine for ethylene glycol.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Both are oxidized by Alcohol Dehydrogenase (ADH) and cause high anion gap metabolic acidosis; give Fomepizole first."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Methanol -> Formic Acid",
+          "text": "Retinal ganglion necrosis (snowstorm vision, optic disc hyperemia): treat with Fomepizole + Folinic Acid (Leucovorin)."
+        },
+        {
+          "label": "Ethylene Glycol -> Oxalic Acid",
+          "text": "Acute tubular necrosis and envelope-shaped Ca-oxalate crystals: treat with Fomepizole + Pyridoxine and Thiamine."
+        }
+      ],
+      "sources": [
+        "coreBlocks[0] Toxic Alcohols: Metabolism, Toxicity & Antidotes",
+        "deepChecklist: Adjunctive Toxicology Antidotes"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-local-anesthetics": [
+    {
+      "id": "la-abscess-failure",
+      "type": "flow",
+      "title": "Why local anesthetics fail in an infected abscess",
+      "examPoint": "Local anesthetics cross the membrane uncharged and bind intracellular Na+ channels charged; acidic infected tissue traps them outside, causing block failure.",
+      "steps": [
+        {
+          "label": "Normal tissue",
+          "text": "Uncharged (unionized) base crosses the lipophilic axonal membrane."
+        },
+        {
+          "label": "Inside axon",
+          "text": "Re-ionizes to the charged cationic form and blocks voltage-gated Na+ channels from the intracellular side."
+        },
+        {
+          "label": "Infected abscess (low pH)",
+          "text": "Acidic extracellular pH shifts equilibrium to the charged form outside the axon, blocking membrane entry and causing anesthesia failure."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[1] Physicochemical Principles",
+        "examinerAsks"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-cephalosporins-carbapenems-monobactams": [
+    {
+      "id": "beta-lactam-special-picks",
+      "type": "fork",
+      "title": "Which beta-lactam in neonatal sepsis vs penicillin anaphylaxis",
+      "examPoint": "Use Cefotaxime (not Ceftriaxone) in neonates to avoid kernicterus; Aztreonam is safe in penicillin anaphylaxis except if allergic to Ceftazidime.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Beta-lactams differ sharply in bilirubin displacement and IgE cross-reactivity."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Neonate needing 3rd-gen cephalosporin",
+          "text": "Choose Cefotaxime over Ceftriaxone: Ceftriaxone displaces bilirubin (kernicterus) and precipitates with calcium in bile."
+        },
+        {
+          "label": "Severe penicillin IgE anaphylaxis",
+          "text": "Choose Aztreonam (monobactam): zero cross-reactivity with penicillins (exception: cross-reacts with Ceftazidime)."
+        }
+      ],
+      "sources": [
+        "decisionLogic[1]",
+        "keyAnchors: Safe Beta-Lactam in Severe Penicillin Anaphylaxis",
+        "trapsAndMnemonics: examTraps[1], examTraps[2]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
