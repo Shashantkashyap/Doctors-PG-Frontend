@@ -346,5 +346,291 @@
       "reviewedBy": "founder",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "pharm-pharmacokinetics-absorption-distribution-vd-protein-binding": [
+    {
+      "id": "overdose-clearance",
+      "type": "fork",
+      "title": "Overdose clearance: dialysis or urine trapping",
+      "examPoint": "Drugs with Vd > 1 L/kg or protein binding > 80-90% cannot be removed by hemodialysis; weak acids are cleared faster by urinary alkalinization.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Drug toxicity depends on volume of distribution (Vd), protein binding, and ionization."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Low Vd, low binding",
+          "text": "Efficiently cleared by hemodialysis (Lithium, Methanol, Ethylene glycol, Salicylates)."
+        },
+        {
+          "label": "Vd > 1 L/kg or > 80-90% bound",
+          "text": "Not removed by hemodialysis; very high Vd (> 5 L/kg: Digoxin, TCAs, Chloroquine) needs hemoperfusion or specific antidotes like Digifab."
+        },
+        {
+          "label": "Weak acids (salicylates, phenobarbital)",
+          "text": "Sodium bicarbonate alkalinizes urine, trapping ionized drug in renal tubules and blocking reabsorption."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Dialyzability Determinant, Ion Trapping Principle",
+        "decisionLogic[0]",
+        "decisionLogic[1]",
+        "coreBlocks[0] Volume of Distribution (Vd) Spectrum & Clinical Correlates"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-biotransformation-cyp450-inducers-inhibitors-phase-i-ii": [
+    {
+      "id": "phase-i-to-ii",
+      "type": "flow",
+      "title": "From lipophilic drug to excretable metabolite",
+      "examPoint": "Glucuronidation (UGT, smooth ER) is the most common Phase II reaction; LOT benzodiazepines (lorazepam, oxazepam, temazepam) skip Phase I and are safer in cirrhosis.",
+      "steps": [
+        {
+          "label": "Start",
+          "text": "Non-polar lipophilic drug enters the liver."
+        },
+        {
+          "label": "Phase I",
+          "text": "CYP450 in smooth ER (NADPH, O2) unmasks -OH, -NH2, -SH, or -COOH; activates prodrugs or forms toxic NAPQI."
+        },
+        {
+          "label": "Phase II",
+          "text": "Conjugation (UGT glucuronidation in smooth ER, or cytosolic sulfation/acetylation) forms polar conjugates, almost always inactive."
+        },
+        {
+          "label": "Exceptions",
+          "text": "Morphine-6-glucuronide and minoxidil sulfate remain pharmacologically active."
+        },
+        {
+          "label": "Excretion",
+          "text": "Hydrophilic metabolites exit via kidney or bile."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Core Metabolic Goal, Most Common Phase II Conjugation",
+        "coreBlocks[0] Phase I vs Phase II Biotransformation Reactions",
+        "coreBlocks[2] Active Conjugate Exceptions",
+        "decisionLogic[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-elimination-kinetics-zero-vs-first-order-clearance-half-life": [
+    {
+      "id": "steady-state-timeline",
+      "type": "timeline",
+      "title": "Reaching steady state across half-lives",
+      "examPoint": "Time to steady state (4 to 5 half-lives) depends solely on t1/2; doubling the infusion rate raises Css but does not shorten the time to reach it.",
+      "steps": [
+        {
+          "label": "1 half-life",
+          "text": "50% of steady-state concentration (Css) reached."
+        },
+        {
+          "label": "2 half-lives",
+          "text": "75% of Css reached."
+        },
+        {
+          "label": "3 half-lives",
+          "text": "87.5% of Css reached."
+        },
+        {
+          "label": "3.3 half-lives",
+          "text": "90% of Css reached."
+        },
+        {
+          "label": "4-5 half-lives",
+          "text": "93.75% to 96.88% reached; steady state attained regardless of infusion rate."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Steady-State Milestone",
+        "coreBlocks[1] Half-Life (t1/2) and Steady State (Css)",
+        "trapsAndMnemonics: Half-Life to Steady State (Rule of 50s)"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-pharmacodynamics-receptors-dose-response-agonist-antagonist-types": [
+    {
+      "id": "antagonist-drc-shifts",
+      "type": "fork",
+      "title": "How antagonists shift the dose-response curve",
+      "examPoint": "Competitive antagonists increase EC50 with unchanged Emax; non-competitive antagonists flatten the curve and reduce Emax.",
+      "steps": [
+        {
+          "label": "",
+          "text": "A full agonist binds receptors to reach maximal response (Emax) at concentration EC50."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Competitive antagonist",
+          "text": "Parallel rightward shift: increases EC50, no change in Emax (surmountable by increasing agonist dose)."
+        },
+        {
+          "label": "Non-competitive antagonist",
+          "text": "Downward flattening: decreases Emax, EC50 unchanged or minimally altered (insurmountable)."
+        },
+        {
+          "label": "Partial agonist (+ full agonist)",
+          "text": "Acts as competitive antagonist: shifts curve right and caps Emax below 100%."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Competitive Antagonist Signature, Non-competitive Antagonist Signature",
+        "coreBlocks[0] Ligand Classification by Intrinsic Activity (IA) & Kinetic Signatures"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-drug-interactions-pharmacogenomics": [
+    {
+      "id": "cyp-inducer-vs-inhibitor",
+      "type": "fork",
+      "title": "Enzyme inducers vs inhibitors on active drugs and prodrugs",
+      "examPoint": "Enzyme inhibition has rapid onset (hours), whereas induction takes days to weeks; CYP2C19 inhibition blocks Clopidogrel activation, so choose Ticagrelor or Prasugrel.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Co-administered drugs or foods alter CYP450 activity (Rifampicin induces; Omeprazole and Ketoconazole inhibit)."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Inducer + active drug",
+          "text": "Decreased plasma levels causing therapeutic failure (OCP failure, Cyclosporine graft rejection)."
+        },
+        {
+          "label": "Inhibitor + active drug",
+          "text": "Increased plasma levels causing toxicity (Statin rhabdomyolysis, Warfarin severe bleeding)."
+        },
+        {
+          "label": "Inhibitor + prodrug",
+          "text": "Blocked bioactivation causing drug failure (Omeprazole inhibiting CYP2C19 blocks Clopidogrel activation)."
+        }
+      ],
+      "sources": [
+        "coreBlocks[1] CYP450 Inducers vs Inhibitors & Transporter Interactions",
+        "decisionLogic[0]",
+        "examinerAsks"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-adrs-pharmacovigilance-drug-toxicity-types": [
+    {
+      "id": "pvpi-reporting-flow",
+      "type": "flow",
+      "title": "How an ADR report travels from clinic to WHO",
+      "examPoint": "The National Coordination Centre for PvPI is IPC Ghaziabad (not CDSCO New Delhi); WHO-UMC in Uppsala, Sweden maintains VigiBase.",
+      "steps": [
+        {
+          "label": "Clinic",
+          "text": "Suspected ADR is identified by a causal link (unlike an Adverse Event without causality)."
+        },
+        {
+          "label": "AMC",
+          "text": "Adverse Drug Reaction Monitoring Centres (AMCs) collect reports across medical colleges."
+        },
+        {
+          "label": "NCC (India)",
+          "text": "Indian Pharmacopoeia Commission (IPC), Ghaziabad coordinates PvPI under CDSCO and MoHFW."
+        },
+        {
+          "label": "WHO-UMC",
+          "text": "Submitted via VigiFlow into VigiBase at WHO Uppsala Monitoring Centre, Sweden for signal detection."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Global ADR Monitoring Centre, National Coordination Centre (India)",
+        "coreBlocks[1] PvPI Institutional Hierarchy",
+        "trapsAndMnemonics: examTraps[1], examTraps[2]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-drugs-in-pregnancy-pediatrics-geriatrics-lactation": [
+    {
+      "id": "neonates-vs-elderly-pk",
+      "type": "fork",
+      "title": "Drug handling in neonates vs elderly",
+      "examPoint": "Phase II glucuronidation is immature in neonates (Chloramphenicol causes Gray Baby Syndrome) but preserved in the elderly (prefer Lorazepam, Oxazepam, or Temazepam).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Age extremes alter body water, hepatic metabolism, and renal clearance."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Neonates",
+          "text": "Total body water ~75-80%; immature glucuronidation (Gray Baby Syndrome, Kernicterus); GFR 30-40% of adult at birth."
+        },
+        {
+          "label": "Elderly",
+          "text": "Lower body water, higher body fat (prolongs Diazepam t1/2); Phase I CYP declines while Phase II glucuronidation is preserved (LOT)."
+        }
+      ],
+      "sources": [
+        "coreBlocks[1] Neonatal & Pediatric Pharmacokinetics, Geriatric Pharmacokinetics & Pharmacodynamics",
+        "keyAnchors: Neonatal Toxicity: Gray Baby Syndrome",
+        "examinerAsks"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-beta-blockers-selective-vs-non-selective": [
+    {
+      "id": "beta-blocker-choice",
+      "type": "fork",
+      "title": "Beta-blocker choice: cardioselective vs non-selective",
+      "examPoint": "Cardioselective blockers (metoprolol succinate, bisoprolol) are safer in mild COPD/PVD; non-selective propranolol is preferred in thyroid storm, essential tremor and variceal bleeding.",
+      "steps": [
+        {
+          "label": "",
+          "text": "All beta blockers block cardiac beta-1 receptors; beta-2 blockade adds bronchospasm risk."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Cardioselective (Beta-1 >> Beta-2)",
+          "text": "Metoprolol succinate or Bisoprolol: safer in mild COPD/PVD; proven HFrEF mortality benefit (with Carvedilol)."
+        },
+        {
+          "label": "Non-selective (Beta-1 = Beta-2)",
+          "text": "Propranolol: preferred in thyroid storm (blocks T4 to T3 conversion), essential tremor, and bleeding esophageal varices."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Primary Target Distinction, Signature Metabolic Trap, Specific Antidote",
+        "decisionLogic[0]",
+        "decisionLogic[1]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
