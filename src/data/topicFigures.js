@@ -47,7 +47,7 @@ export const TOPIC_FIGURES = {
       ring: [47, 57],
       focus: '50% 55%',
       credit: 'Armed Forces Institute of Pathology',
-      licence: 'public domain',
+      licence: 'Public domain',
       source: COMMONS('Faggot cell in AML-M3.jpg'),
       deep: true,
       reviewed: false,
@@ -61,7 +61,7 @@ export const TOPIC_FIGURES = {
       caption: 'Terminal spine',
       ring: [11, 58],
       credit: 'CDC PHIL 4843',
-      licence: 'public domain',
+      licence: 'Public domain',
       source: COMMONS('Schistosoma haematobium egg 4843 lores.jpg'),
       reviewed: false,
     },
@@ -72,7 +72,7 @@ export const TOPIC_FIGURES = {
       caption: 'Lateral spine',
       ring: [19, 74],
       credit: 'CDC PHIL 4841',
-      licence: 'public domain',
+      licence: 'Public domain',
       source: COMMONS('Schistosoma mansoni egg 4841 lores.jpg'),
       reviewed: false,
     },
@@ -83,15 +83,29 @@ export const TOPIC_FIGURES = {
       caption: 'Operculated',
       fit: 'zoom',
       credit: 'CDC PHIL 1540, Dr Mae Melvin',
-      licence: 'public domain',
+      licence: 'Public domain',
       source: COMMONS('Egg of Fasciola hepatica 08G0041 lores.jpg'),
       reviewed: false,
     },
   ],
 }
 
-/** The API's figures win when a topic has them; otherwise the curated list here. */
+/** `?preview_figures=1` shows figures an MD has not signed off yet, marked as such, for review. */
+function previewingUnreviewed() {
+  try {
+    return new URLSearchParams(window.location.search).has('preview_figures')
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The API's figures win when a topic has them (the server sends only reviewed ones); otherwise
+ * the curated list here, of which only `reviewed: true` entries are shown. No image reaches a
+ * student before an MD has checked it.
+ */
 export function figuresFor(topic) {
-  if (Array.isArray(topic?.figures) && topic.figures.length) return topic.figures
-  return TOPIC_FIGURES[topic?.slug] || []
+  const list = Array.isArray(topic?.figures) && topic.figures.length ? topic.figures : TOPIC_FIGURES[topic?.slug] || []
+  const preview = previewingUnreviewed()
+  return list.filter((f) => f && f.src && (f.reviewed !== false || preview))
 }

@@ -84,6 +84,7 @@ function Figures({ figures }) {
             <figcaption>
               <b>{f.title}</b>
               {f.caption}
+              {f.reviewed === false && <span className="rd-unreviewed"> · Not yet reviewed</span>}
             </figcaption>
           </figure>
         ))}
@@ -93,7 +94,7 @@ function Figures({ figures }) {
         {figures.map((f, i) => (
           <React.Fragment key={i}>
             {i > 0 && '; '}
-            {f.source ? (
+            {/^https:\/\//i.test(f.source || '') ? (
               <a href={f.source} target="_blank" rel="noopener noreferrer">
                 {f.credit}
               </a>

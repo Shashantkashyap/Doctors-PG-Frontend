@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import {
   Camera,
   ChevronLeft,
@@ -22,6 +22,8 @@ import { resolveTopicGuidelines } from '../utils/guidelinesResolver'
 import { resolveFallbackTopic } from '../data/fallbackTopics'
 import { cn } from '../utils/cn'
 import Segmented from '../components/Segmented'
+import { trackEvent } from '../utils/usageTracker'
+import { useStudyTimer } from '../utils/useStudyTimer'
 
 export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialLayer = 'wardCard' }) {
   const [activeLayer, setActiveLayer] = useState(() => {
@@ -52,6 +54,7 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
     return false
   })
   const [toastMessage, setToastMessage] = useState('')
+  const viewEndRef = useRef(null)
 
   useEffect(() => {
     let mounted = true
@@ -84,6 +87,9 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
       mounted = false
     }
   }, [topicSlug])
+
+  // Reading time per study mode, and whether the reader reached the end of the view
+  useStudyTimer({ topicId: topic && !isLoading ? topic.id || topic._id || topic.slug || topicSlug : null, tab: activeLayer, endRef: viewEndRef })
 
   const showToast = (msg) => {
     setToastMessage(msg)
@@ -150,6 +156,9 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
   }
 
   const handleLayerSwitch = (layer) => {
+    if (layer !== activeLayer) {
+      trackEvent('card_tab_switch', { topicId: topic.id || topic._id || topic.slug || topicSlug, metadata: { fromTab: activeLayer, cardTab: layer } })
+    }
     setActiveLayer(layer)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -256,6 +265,8 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
             <McqDrill topic={topic} topicSlug={topicSlug} onAttemptDone={onAttemptDone} />
           )}
         </ErrorBoundary>
+        {/* End of the current view: seen = the reader got through it (time_spent.reachedEnd) */}
+        <div ref={viewEndRef} aria-hidden="true" className="h-px" />
         {activeLayer !== 'mcqDrill' && (
           <ErrorBoundary>
             <TopicPhotos topicSlug={topic.slug || topicSlug} topicTitle={topic.title} />

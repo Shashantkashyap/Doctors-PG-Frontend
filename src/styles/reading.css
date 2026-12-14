@@ -69,6 +69,7 @@
 .rd-ph figcaption b { display: block; color: var(--rd-ink); }
 .rd-credit { font-size: 12px; color: var(--rd-muted); margin: 8px 0 0; line-height: 1.5; }
 .rd-credit a { color: inherit; }
+.rd-unreviewed { color: #b42335; font-weight: 600; } /* review preview only (?preview_figures=1) */
 @media (max-width: 400px) { .rd-fig-3 .rd-ring { width: 30px; height: 30px; } }
 
 /* Tables: real tables; 4+ columns become one card per row on phones */

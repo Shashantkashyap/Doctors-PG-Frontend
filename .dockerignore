@@ -7,3 +7,6 @@ dist-ssr
 .env*
 test
 scratch
+
+# Reference PDFs (textbook scans) must never ship: vite copies public/ into dist/ and nginx serves it
+**/*.pdf
