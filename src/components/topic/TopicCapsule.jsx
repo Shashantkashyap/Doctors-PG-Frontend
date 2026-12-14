@@ -282,10 +282,22 @@ function FlowItems({ items, inBranch = false }) {
  * A topic diagram, drawn from data. flow: numbered steps; cycle: steps that return to the start;
  * timeline: steps with a time label; fork: optional lead-in steps, then the branches side by side.
  * The exam point sits under it, so the diagram always says what it is for.
+ * In the 3-min view it starts folded: the exam point shows and the drawing opens on a tap, which
+ * keeps the view near its length budget (a drawn diagram adds about one phone screen).
  */
-function Diagram({ diagram: d }) {
+function Diagram({ diagram: d, folded = false }) {
+  const [open, setOpen] = React.useState(!folded)
   const steps = (d.steps || []).filter((s) => s.text)
   const branches = (d.branches || []).filter((s) => s.text)
+  if (!open)
+    return (
+      <figure className={cn('rd-diagram', 'is-folded')}>
+        <figcaption className="rd-exam is-flush">{d.examPoint}</figcaption>
+        <button type="button" className="rd-open" aria-expanded="false" onClick={() => setOpen(true)}>
+          Show diagram
+        </button>
+      </figure>
+    )
   return (
     <figure className={cn('rd-diagram', `is-${d.type}`)}>
       {d.type === 'timeline' ? (
@@ -544,8 +556,9 @@ function rapidPlan(topic, missed = new Set()) {
   const blocks = new Set(topic.coreBlocks.map((b, i) => i).filter((i) => i < count.blocks || isMissed(topic.coreBlocks[i].conceptTag, missed)))
   const rule = Boolean(profile.rule && hasRule(topic))
   const g = topic.currentGuidelines
+  // Diagrams start folded in this view, so only their exam point counts
   const pictures = diagramsFor(topic).filter((d) => !d.deep)
-  let used = words([topic.oneLiner, topic.keyAnchors, pictures.map((d) => [d.steps, d.branches, d.examPoint])]) + (rule ? words([(g.keyUpdates || []).slice(0, RULE_ITEMS), g.examControversyAlert]) : 0)
+  let used = words([topic.oneLiner, topic.keyAnchors, pictures.map((d) => d.examPoint)]) + (rule ? words([(g.keyUpdates || []).slice(0, RULE_ITEMS), g.examControversyAlert]) : 0)
   Object.keys(lists).forEach((k) => {
     used += k === 'blocks' ? [...blocks].reduce((n, i) => n + words(topic.coreBlocks[i]), 0) : words(lists[k].slice(0, count[k]))
   })
@@ -577,7 +590,7 @@ function sectionsFor(topic, deep, missed) {
   if (!deep && plan.rule) out.push({ id: 'rule', title: 'The current rule', body: <Rule topic={topic} limit={RULE_ITEMS} /> })
   diagramsFor(topic)
     .filter((d) => deep || !d.deep)
-    .forEach((d, i) => out.push({ id: `dg${i}`, title: d.title, body: <Diagram diagram={d} /> }))
+    .forEach((d, i) => out.push({ id: `dg${i}`, title: d.title, body: <Diagram diagram={d} folded={!deep} /> }))
   topic.coreBlocks.forEach((b, i) => {
     if (deep || plan.blocks.has(i)) out.push({ id: `b${i}`, block: b })
   })
