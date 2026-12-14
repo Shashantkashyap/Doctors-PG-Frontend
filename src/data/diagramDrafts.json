@@ -2171,5 +2171,207 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "micro-leishmania-trypanosoma": [
+    {
+      "id": "leishmania-clinical-course-flow",
+      "type": "flow",
+      "title": "Leishmania donovani: from sandfly bite to Kala-azar and PKDL",
+      "examPoint": "Phlebotomus sandfly inoculates promastigotes that become intracellular amastigotes (LD bodies); treat Kala-azar with Liposomal Amphotericin B and PKDL (1-2 years later) with Oral Miltefosine.",
+      "steps": [
+        {
+          "label": "Sandfly bite",
+          "text": "Phlebotomus sandfly inoculates extracellular flagellated promastigote (infective stage)."
+        },
+        {
+          "label": "Macrophages",
+          "text": "Transforms into intracellular amastigote (LD body with large nucleus and rod-shaped kinetoplast)."
+        },
+        {
+          "label": "Kala-azar",
+          "text": "Massive splenomegaly, double-rise fever, and hyperpigmentation; treat with single-dose Liposomal Amphotericin B."
+        },
+        {
+          "label": "PKDL (1-2 years later)",
+          "text": "Post-Kala-azar Dermal Leishmaniasis presents as hypopigmented macules or nodular rashes; treat with Oral Miltefosine."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Signature Virulence / Vector",
+        "deepChecklist: Morphology & Life Cycle",
+        "deepChecklist: Complications & Sequelae",
+        "decisionLogic[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-toxoplasma-cryptosporidium": [
+    {
+      "id": "toxoplasma-pregnancy-fork",
+      "type": "fork",
+      "title": "Toxoplasmosis treatment in pregnancy vs fetal/HIV disease",
+      "examPoint": "Use Spiramycin in the first trimester to avoid pyrimethamine teratogenicity; use Pyrimethamine + Sulfadiazine + Leucovorin once fetal infection is confirmed or in HIV.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Pyrimethamine + Sulfadiazine + Leucovorin provides dual folic acid blockade for tissue toxoplasmosis, except in early pregnancy."
+        }
+      ],
+      "branches": [
+        {
+          "label": "First trimester (maternal)",
+          "text": "Spiramycin is preferred to avoid teratogenic effects of pyrimethamine."
+        },
+        {
+          "label": "Confirmed fetal / after first trimester",
+          "text": "Pyrimethamine + Sulfadiazine + Leucovorin is mandatory (also DOC for cerebral toxoplasmosis in HIV)."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Toxoplasma Gondii DOC",
+        "decisionLogic[0]",
+        "currentGuidelines: examControversyAlert"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-cestodes-taenia-echinococcus": [
+    {
+      "id": "taenia-solium-pork-vs-eggs-fork",
+      "type": "fork",
+      "title": "Taenia solium: eating pork vs ingesting eggs",
+      "examPoint": "Ingesting Cysticercus cellulosae in undercooked pork causes intestinal taeniasis (treat with Praziquantel), whereas ingesting eggs causes neurocysticercosis (treat with Albendazole + steroids).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Taenia solium causes two completely different diseases depending on the infective form ingested."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Undercooked pork (Cysticercus)",
+          "text": "Develops into adult intestinal tapeworm (taeniasis); treat with Praziquantel."
+        },
+        {
+          "label": "Fecal-oral eggs",
+          "text": "Causes invasive cysticercosis and neurocysticercosis (Starry Sky on MRI/CT); treat with Albendazole + corticosteroids + anticonvulsants."
+        }
+      ],
+      "sources": [
+        "trapsAndMnemonics: examTraps[0]",
+        "decisionLogic[0]",
+        "coreBlocks[1] Taenia solium Neurocysticercosis"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-intestinal-nematodes-ascaris-hookworm": [
+    {
+      "id": "intestinal-nematode-entry-fork",
+      "type": "fork",
+      "title": "Intestinal nematodes: mode of entry and stool stage",
+      "examPoint": "Ascaris, Enterobius, and Trichuris enter by ingesting embryonated eggs, whereas Hookworm and Strongyloides penetrate skin as filariform larvae (Strongyloides passes larvae, not eggs).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Intestinal nematodes differ in how they enter the body and in what is seen in stool."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Ingestion of embryonated eggs",
+          "text": "Ascaris (eggs in stool), Trichuris (barrel-shaped eggs), and Enterobius (D-shaped eggs on Scotch tape / NIH swab)."
+        },
+        {
+          "label": "Skin penetration (filariform larva)",
+          "text": "Hookworm passes segmented eggs in stool (Albendazole); Strongyloides passes rhabditiform larvae in stool (Ivermectin)."
+        }
+      ],
+      "sources": [
+        "deepChecklist: Modes of Transmission",
+        "coreBlocks[0] High-Yield Intestinal Nematodes Comparison",
+        "trapsAndMnemonics: examTraps[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-tissue-nematodes-filariasis": [
+    {
+      "id": "filariasis-sampling-and-doc-fork",
+      "type": "fork",
+      "title": "Filarial diagnosis by periodicity, tail nuclei, and DOC",
+      "examPoint": "Wuchereria (no tail nuclei) and Brugia (two terminal nuclei) show nocturnal periodicity; Loa loa (nuclei to tip) is diurnal; Onchocerca is non-periodic (skin snip, treat with Ivermectin, never DEC).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Match sampling time, microfilarial tail nuclei, and drug of choice to the filarial species."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Nocturnal (night blood smear)",
+          "text": "Wuchereria (no nuclei at tip) & Brugia (two terminal nuclei); sheathed; treat with Diethylcarbamazine (DEC)."
+        },
+        {
+          "label": "Diurnal (day blood smear)",
+          "text": "Loa loa (continuous line of nuclei to tip); sheathed; Deer fly vector; treat with DEC."
+        },
+        {
+          "label": "Non-periodic (skin snip / Mazzotti)",
+          "text": "Onchocerca volvulus (unsheathed, no nuclei in tail); Black fly vector; treat with Ivermectin (DEC causes blindness)."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Gold Standard Identification",
+        "keyAnchors: Drug of Choice",
+        "coreBlocks[0] Differential Features of Key Tissue & Filarial Nematodes",
+        "coreBlocks[1] Periodicity & Collection Timing"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-dracunculus-larva-migrans": [
+    {
+      "id": "dracunculus-infection-control-flow",
+      "type": "flow",
+      "title": "Dracunculus medinensis: from Cyclops ingestion to extraction",
+      "examPoint": "Humans acquire Dracunculus medinensis by drinking water with Cyclops carrying L3 larvae; diagnostic L1 larvae emerge from skin blisters; treat with Metronidazole + mechanical winding.",
+      "steps": [
+        {
+          "label": "Ingestion",
+          "text": "Human swallows contaminated water containing Cyclops (water flea) harboring infective L3 larvae."
+        },
+        {
+          "label": "Skin blister & L1",
+          "text": "Adult female worm forms a subcutaneous blister and ulcer; diagnostic L1 larva emerges from the skin lesion."
+        },
+        {
+          "label": "Treatment & control",
+          "text": "Give Metronidazole + slow mechanical winding on a stick; eradicate with Abate (Temephos) larvicide and water filters."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Infective Stage (Dracunculus)",
+        "keyAnchors: Diagnostic Stage (Dracunculus)",
+        "keyAnchors: Drug of Choice (Dracunculus)",
+        "keyAnchors: Eradication Control Measure",
+        "decisionLogic[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
