@@ -1,6 +1,7 @@
 /**
  * Measures how long each topic sheet is on a phone (390 x 844), in screens.
- * The Phase 1 readability target: 90% of topics at or under 5.5 screens in the 3-min view.
+ * Phase 1 readability target for the 3-min view: about 5.5 screens, up to 6.5 when the content
+ * is needed for revision (docs/PHASE1-READABILITY.md).
  *
  * Needs a running app (npm run dev, proxied to a backend with content) and Chromium:
  *
@@ -62,7 +63,7 @@ const q = (a, p) => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) * p)]
 for (const view of VIEWS) {
   const v = rows.map((r) => r[view]).filter((x) => typeof x === 'number')
   console.log(
-    `${view}: median ${q(v, 0.5)}  p90 ${q(v, 0.9)}  max ${Math.max(...v)}  <=5.5: ${v.filter((x) => x <= 5.5).length}/${v.length}`,
+    `${view}: median ${q(v, 0.5)}  p90 ${q(v, 0.9)}  max ${Math.max(...v)}  <=5.5: ${v.filter((x) => x <= 5.5).length}  <=6.5: ${v.filter((x) => x <= 6.5).length}/${v.length}`,
     `| sideways scroll ${rows.filter((r) => r[`${view}OverflowX`]).length} | "…" ${rows.filter((r) => r[`${view}Truncated`]).length} | errors ${rows.filter((r) => r.error).length}`
   )
 }

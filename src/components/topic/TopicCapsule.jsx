@@ -384,12 +384,12 @@ function Next({ text, actions }) {
 }
 
 /**
- * What the 3-minute view keeps. Measured on all 299 topics at 390x844: one core block is about
- * 1,050 px and the next sections 500-830 px each, so the full sheet ran to a median 6.7 screens
- * against 3.9-4.5 for the approved samples. The 3-min view keeps one of each kind; the 10-min view
- * shows everything, so nothing is lost, only moved.
+ * What the 3-minute view keeps: enough to revise the topic for the exam, about 5.5 to 6.5 phone
+ * screens. Measured on all 299 topics at 390x844, the full sheet ran to a median 6.7 screens
+ * (max 10.5). The first two core blocks carry most of what is revised (the main table, then the
+ * high-yield pearls or flowchart), so both stay; the 10-min view shows everything.
  */
-const RAPID = { blocks: 1, why: 1, traps: 2, mnemonics: 1 }
+const RAPID = { blocks: 2, why: 1, traps: 2, mnemonics: 1 }
 
 /** The sections a topic has, in reading order, filtered to the view. */
 function sectionsFor(topic, deep, missed) {
