@@ -384,36 +384,83 @@ function Next({ text, actions }) {
 }
 
 /**
- * What the 3-minute view keeps: enough to revise the topic for the exam, about 5.5 to 6.5 phone
- * screens. Measured on all 299 topics at 390x844, the full sheet ran to a median 6.7 screens
- * (max 10.5). The first two core blocks carry most of what is revised (the main table, then the
- * high-yield pearls or flowchart), so both stay; the 10-min view shows everything.
+ * What the 3-minute view keeps. There is no single shape: a drug topic is revised through its drug
+ * choices, a programme or protocol through its current rule, an organism through its short traps.
+ * The facts are already specific to the topic (DOC/IOC only where they apply) and always show.
+ *
+ * Each archetype names what it always keeps (`keep`) and what it adds next while the sheet stays
+ * within RAPID_WORDS (`then`, taken one item per kind in turn). A short topic therefore shows in
+ * full, a long one keeps its exam core, and a block the reader got wrong in practice always shows.
+ * Measured on all 299 topics at 390x844: about 82 words fill one phone screen, so 520 words is
+ * about 6.5 screens. The 10-min view always shows everything.
  */
-const RAPID = { blocks: 2, why: 1, traps: 2, mnemonics: 1 }
+const RAPID_WORDS = 520
+const RAPID_PROFILE = {
+  DRUG_CLASS: { keep: { blocks: 2, why: 2, traps: 1, mnemonics: 1 }, then: ['traps', 'why', 'blocks', 'mnemonics'] },
+  DISEASE_CLINICAL: { keep: { blocks: 2, why: 1, traps: 2, mnemonics: 1 }, then: ['traps', 'blocks', 'why', 'mnemonics'] },
+  ORGANISM: { keep: { blocks: 2, why: 1, traps: 1, mnemonics: 1 }, then: ['traps', 'mnemonics', 'why', 'blocks'] },
+  PROGRAM_GUIDELINE: { rule: true, keep: { blocks: 2, why: 1, traps: 1, mnemonics: 1 }, then: ['traps', 'why', 'blocks', 'mnemonics'] },
+  CLASSIFICATION_PROTOCOL: { rule: true, keep: { blocks: 2, why: 1, traps: 1, mnemonics: 1 }, then: ['traps', 'why', 'blocks', 'mnemonics'] },
+  CONCEPT_MECHANISM: { keep: { blocks: 2, why: 1, traps: 1, mnemonics: 1 }, then: ['blocks', 'traps', 'why', 'mnemonics'] },
+}
+const RULE_ITEMS = 3
+
+const words = (v) =>
+  typeof v === 'string' ? v.split(/\s+/).filter(Boolean).length
+    : Array.isArray(v) ? v.reduce((n, x) => n + words(x), 0)
+      : v && typeof v === 'object' ? Object.values(v).reduce((n, x) => n + words(x), 0) : 0
+
+/** How much of each kind the 3-min view shows for this topic: { blocks: Set of indices, why, traps, mnemonics, rule }. */
+function rapidPlan(topic, missed = new Set()) {
+  const profile = RAPID_PROFILE[topic.archetype] || RAPID_PROFILE.DISEASE_CLINICAL
+  const lists = { blocks: topic.coreBlocks, why: topic.decisionLogic, traps: topic.traps, mnemonics: topic.mnemonics }
+  const count = Object.fromEntries(Object.keys(lists).map((k) => [k, Math.min(lists[k].length, profile.keep[k] || 0)]))
+  const blocks = new Set(topic.coreBlocks.map((b, i) => i).filter((i) => i < count.blocks || isMissed(topic.coreBlocks[i].conceptTag, missed)))
+  const rule = Boolean(profile.rule && hasRule(topic))
+  const g = topic.currentGuidelines
+  let used = words([topic.oneLiner, topic.keyAnchors]) + (rule ? words([(g.keyUpdates || []).slice(0, RULE_ITEMS), g.examControversyAlert]) : 0)
+  Object.keys(lists).forEach((k) => {
+    used += k === 'blocks' ? [...blocks].reduce((n, i) => n + words(topic.coreBlocks[i]), 0) : words(lists[k].slice(0, count[k]))
+  })
+  // Fill in the archetype's order, one item per kind per round, while it fits the budget
+  const nextBlock = () => topic.coreBlocks.findIndex((b, i) => !blocks.has(i))
+  for (let added = true; added; ) {
+    added = false
+    for (const k of profile.then) {
+      const item = k === 'blocks' ? topic.coreBlocks[nextBlock()] : lists[k][count[k]]
+      if (!item || used + words(item) > RAPID_WORDS) continue
+      used += words(item)
+      if (k === 'blocks') blocks.add(nextBlock())
+      else count[k] += 1
+      added = true
+    }
+  }
+  return { blocks, why: count.why, traps: count.traps, mnemonics: count.mnemonics, rule }
+}
 
 /** The sections a topic has, in reading order, filtered to the view. */
 function sectionsFor(topic, deep, missed) {
   const figures = figuresFor(topic).filter((f) => deep || !f.deep)
   const n = topic.keyAnchors.length
-  const take = (list, max) => (deep ? list : list.slice(0, max))
+  const plan = deep ? null : rapidPlan(topic, missed)
+  const take = (list, kind) => (deep ? list : list.slice(0, plan[kind]))
   const out = []
   if (figures.length) out.push({ id: 'see', title: 'On the slide', body: <Figures figures={figures} /> })
   if (n) out.push({ id: 'facts', title: n <= 10 ? `${NUMBER_WORDS[n]} ${n === 1 ? 'fact' : 'facts'} to carry into the exam` : 'Facts to carry into the exam', body: <Facts anchors={topic.keyAnchors} missed={missed} /> })
-  if (!deep && topic.archetype === 'PROGRAM_GUIDELINE' && hasRule(topic)) out.push({ id: 'rule', title: 'The current rule', body: <Rule topic={topic} limit={3} /> })
-  // A block holding a concept the reader got wrong in practice stays in the 3-min view
+  if (!deep && plan.rule) out.push({ id: 'rule', title: 'The current rule', body: <Rule topic={topic} limit={RULE_ITEMS} /> })
   topic.coreBlocks.forEach((b, i) => {
-    if (deep || i < RAPID.blocks || isMissed(b.conceptTag, missed)) out.push({ id: `b${i}`, block: b })
+    if (deep || plan.blocks.has(i)) out.push({ id: `b${i}`, block: b })
   })
-  const why = take(topic.decisionLogic, RAPID.why)
+  const why = take(topic.decisionLogic, 'why')
   if (why.length) out.push({ id: 'why', title: 'Why this, not that', body: <Why items={why} /> })
   if (deep && topic.deepChecklist.length) {
     topic.deepChecklist.forEach((d, i) => {
       if (d.bullets.length) out.push({ id: `d${i}`, title: d.domain || 'More detail', body: <Groups groups={[{ heading: '', bullets: d.bullets }]} /> })
     })
   }
-  const traps = take(topic.traps, RAPID.traps)
+  const traps = take(topic.traps, 'traps')
   if (traps.length) out.push({ id: 'traps', title: "Don't confuse", body: <Traps traps={traps} /> })
-  const mnemonics = take(topic.mnemonics, RAPID.mnemonics)
+  const mnemonics = take(topic.mnemonics, 'mnemonics')
   if (mnemonics.length) out.push({ id: 'mn', title: 'Remember it', body: <Mnemonics items={mnemonics} /> })
   if (deep && topic.examinerAsks.length) out.push({ id: 'asks', title: 'What the examiner asks', body: <Asks asks={topic.examinerAsks} /> })
   if (deep && hasRule(topic)) out.push({ id: 'rule', title: topic.currentGuidelines.title ? `Current rule: ${topic.currentGuidelines.title}` : 'The current rule', body: <Rule topic={topic} limit={8} /> })
@@ -423,17 +470,17 @@ function sectionsFor(topic, deep, missed) {
 
 /** What the 10-min view adds to the 3-min one, named, so the 3-min view never hides anything silently. */
 function deepAdds(topic, missed) {
-  const more = (list, max) => Math.max(0, list.length - max)
+  const plan = rapidPlan(topic, missed)
   const adds = topic.coreBlocks
-    .filter((b, i) => i >= RAPID.blocks && !isMissed(b.conceptTag, missed))
+    .filter((b, i) => !plan.blocks.has(i))
     .map((b) => blockTitle(b.title))
     .filter(Boolean)
   const counted = [
-    [more(topic.decisionLogic, RAPID.why), 'choice', 'choices'],
-    [more(topic.traps, RAPID.traps), 'trap', 'traps'],
-    [more(topic.mnemonics, RAPID.mnemonics), 'mnemonic', 'mnemonics'],
+    [topic.decisionLogic.length - plan.why, 'choice', 'choices'],
+    [topic.traps.length - plan.traps, 'trap', 'traps'],
+    [topic.mnemonics.length - plan.mnemonics, 'mnemonic', 'mnemonics'],
   ]
-  counted.forEach(([k, one, many]) => k && adds.push(`${k} more ${k === 1 ? one : many}`))
+  counted.forEach(([k, one, many]) => k > 0 && adds.push(`${k} more ${k === 1 ? one : many}`))
   if (topic.examinerAsks.length) adds.push('examiner questions')
   return adds
 }
