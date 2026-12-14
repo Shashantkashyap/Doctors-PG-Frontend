@@ -2373,5 +2373,177 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "path-acute-inflammation": [
+    {
+      "id": "phagocytic-oxidative-burst-flow",
+      "type": "flow",
+      "title": "Oxygen-dependent phagocytic killing (respiratory burst)",
+      "examPoint": "NADPH oxidase generates superoxide (deficient in Chronic Granulomatous Disease), SOD converts it to H2O2, and Myeloperoxidase (MPO) uses Cl- to form hypochlorous acid (HOCl).",
+      "steps": [
+        {
+          "label": "NADPH oxidase",
+          "text": "Generates superoxide (O2-); deficiency of this enzyme causes Chronic Granulomatous Disease."
+        },
+        {
+          "label": "Superoxide dismutase",
+          "text": "Converts superoxide (O2-) into hydrogen peroxide (H2O2)."
+        },
+        {
+          "label": "Myeloperoxidase (MPO)",
+          "text": "Uses Cl- and H2O2 (H2O2-MPO-Halide system) to generate hypochlorous acid (HOCl) for microbial killing."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Phagocytosis and Killing Mechanisms",
+        "examinerAsks",
+        "coreBlocks[1] Systemic Effects and Tissue Destruction"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "path-chemical-mediators-of-inflammation": [
+    {
+      "id": "arachidonic-acid-eicosanoid-fork",
+      "type": "fork",
+      "title": "Arachidonic acid split: COX vs 5-LOX vs Lipoxins",
+      "examPoint": "COX forms PGI2 (vasodilator) and TXA2 (vasoconstrictor); 5-LOX forms LTB4 (chemotaxis) and LTC4/D4/E4 (SRS-A); 5-LOX/12-LOX forms Lipoxins (stop signals).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Arachidonic acid metabolites either drive inflammation and vascular tone or actively resolve it."
+        }
+      ],
+      "branches": [
+        {
+          "label": "COX-1 & COX-2",
+          "text": "Endothelial PGI2 (vasodilator, inhibits aggregation) opposes platelet TXA2 (vasoconstrictor, promotes aggregation); PGE2 drives fever and pain."
+        },
+        {
+          "label": "5-Lipoxygenase (5-LOX)",
+          "text": "LTB4 drives neutrophil chemotaxis; cysteinyl leukotrienes (LTC4, LTD4, LTE4 / SRS-A) cause bronchospasm and permeability (1,000x histamine)."
+        },
+        {
+          "label": "5-LOX + 12-LOX (Lipoxins)",
+          "text": "Leukocyte 5-LOX and platelet 12-LOX form LXA4 and LXB4, endogenous stop signals that block neutrophil chemotaxis and resolve inflammation."
+        }
+      ],
+      "sources": [
+        "coreBlocks[1] Arachidonic Acid (AA) Cascade & Eicosanoid Subsets",
+        "decisionLogic[1]",
+        "trapsAndMnemonics: examTraps[1], examTraps[2]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "path-shock": [
+    {
+      "id": "shock-triphasic-timeline",
+      "type": "timeline",
+      "title": "How shock progresses from compensated to irreversible",
+      "examPoint": "Shock advances from compensated reflexes preserving brain/heart perfusion, to decompensated lactic acidosis (> 2 mmol/L), to irreversible membrane lysis and bowel bacterial translocation.",
+      "steps": [
+        {
+          "label": "1. Compensated",
+          "text": "Baroreceptors, catecholamines, RAAS, and ADH trigger tachycardia and vasoconstriction, preserving brain and coronary perfusion."
+        },
+        {
+          "label": "2. Decompensated",
+          "text": "Anaerobic glycolysis causes lactic acidosis (> 2 mmol/L), blunting vasomotor response with peripheral pooling and DIC risk."
+        },
+        {
+          "label": "3. Irreversible",
+          "text": "Membrane and lysosomal leakage, myocardial depressant factor, and bacterial translocation from ischemic bowel lead to death."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[1] Triphasic Progression of Shock Pathology",
+        "keyAnchors: Primary Biochemical Marker of Hypoperfusion"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "path-genetics-mendelian-disorders-trinucleotide-repeats": [
+    {
+      "id": "trinucleotide-repeat-location-fork",
+      "type": "fork",
+      "title": "How trinucleotide repeats cause disease by gene location",
+      "examPoint": "Coding CAG repeats (Huntington) form polyglutamine aggregates; non-coding repeats cause promoter methylation (5' UTR CGG), toxic RNA (3' UTR CTG), or low transcription (intron 1 GAA).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Whether a repeat sits in an exon, UTR, or intron determines its molecular mechanism."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Coding exon (CAG)",
+          "text": "Polyglutamine toxic protein aggregates (Huntington, SCA 1-3); AD with paternal expansion bias."
+        },
+        {
+          "label": "5' UTR (CGG)",
+          "text": "CpG island hypermethylation silences FMR1 in Fragile X (>200 repeats); X-linked with maternal bias."
+        },
+        {
+          "label": "3' UTR (CTG)",
+          "text": "Toxic RNA gain-of-function sequesters MBNL1 in Myotonic Dystrophy Type 1 (DMPK); AD with maternal bias."
+        },
+        {
+          "label": "Intron 1 (GAA)",
+          "text": "Impairs transcription elongation of Frataxin (FXN) in Friedreich Ataxia; the only AR trinucleotide repeat disorder."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Repeat Location Principle",
+        "keyAnchors: Only AR Trinucleotide Disorder",
+        "coreBlocks[0] Trinucleotide Repeat Disorders: Core High-Yield Matrix",
+        "decisionLogic[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "path-microcytic-anemias-ida-acd-thalassemia-sideroblastic": [
+    {
+      "id": "ida-iron-response-timeline",
+      "type": "timeline",
+      "title": "Expected recovery timeline after starting oral iron for IDA",
+      "examPoint": "Reticulocytosis begins on day 3 and peaks at day 5 to 7 (earliest lab indicator), hemoglobin normalizes in 6 to 8 weeks, and oral iron continues 3 to 6 months to replete stores.",
+      "steps": [
+        {
+          "label": "24 to 48 hours",
+          "text": "Symptomatic improvement from replenishment of tissue enzymes like cytochrome C."
+        },
+        {
+          "label": "Day 3 to Day 7",
+          "text": "Reticulocytosis begins at day 3 and peaks between day 5 to 7 (earliest laboratory indicator of response)."
+        },
+        {
+          "label": "6 to 8 weeks",
+          "text": "Hemoglobin reaches normal baseline."
+        },
+        {
+          "label": "3 to 6 months",
+          "text": "Continue oral iron post-Hb normalization for full store replenishment."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Therapeutic Milestones",
+        "examinerAsks"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
