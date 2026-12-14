@@ -632,5 +632,326 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "pharm-skeletal-muscle-relaxants-nm-blockers-succinylcholine-dantrolene": [
+    {
+      "id": "nm-block-reversal",
+      "type": "fork",
+      "title": "Neuromuscular block reversal: Phase I, Phase II, or non-depolarizing",
+      "examPoint": "Neostigmine worsens Phase I succinylcholine block but reverses Phase II; sugammadex reverses aminosteroids (rocuronium, vecuronium) only, not cisatracurium.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Reversal depends on the neuromuscular blocker class and whether a depolarizing block has shifted to Phase II."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Succinylcholine Phase I",
+          "text": "Neostigmine is contraindicated: it inhibits pseudocholinesterase and prolongs the depolarizing block."
+        },
+        {
+          "label": "Succinylcholine Phase II",
+          "text": "Occurs with high doses or prolonged infusions; exhibits TOF fade and responds to neostigmine."
+        },
+        {
+          "label": "Aminosteroids (rocuronium, vecuronium)",
+          "text": "Sugammadex chelates directly for complete reversal; neostigmine + glycopyrrolate also reverses."
+        },
+        {
+          "label": "Benzylisoquinolines (cisatracurium)",
+          "text": "Use neostigmine + glycopyrrolate; sugammadex has zero binding affinity."
+        }
+      ],
+      "sources": [
+        "coreBlocks[0] Depolarizing vs Non-Depolarizing Neuromuscular Blockers",
+        "deepChecklist: Phase I vs Phase II Block Transition, Pharmacologic Reversal Mechanisms",
+        "trapsAndMnemonics: examTraps[0], examTraps[2]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-acei-arbs-arni": [
+    {
+      "id": "raas-switch-fork",
+      "type": "fork",
+      "title": "ACEi, ARB or ARNI: when to switch and what to watch",
+      "examPoint": "Never combine ACEi with ARB or ARNI; switching between ACEi and ARNI requires a strict 36-hour washout to prevent fatal angioedema.",
+      "steps": [
+        {
+          "label": "",
+          "text": "RAAS inhibitors dilate efferent arterioles; a serum creatinine rise up to 30% within 2 to 4 weeks is acceptable."
+        }
+      ],
+      "branches": [
+        {
+          "label": "HFrEF (LVEF <= 40%)",
+          "text": "Choose ARNI (Sacubitril/Valsartan) over ACEi; observe a 36-hour washout when switching from ACEi."
+        },
+        {
+          "label": "ACEi-induced dry cough",
+          "text": "Switch to an ARB (Telmisartan, Losartan): no kininase II blockade, so bradykinin does not rise."
+        },
+        {
+          "label": "Monitoring on ARNI",
+          "text": "Use NT-proBNP instead of BNP; neprilysin degrades BNP and causes falsely elevated levels."
+        }
+      ],
+      "sources": [
+        "keyAnchors: First-Line Guideline Anchor, Mandatory Washout Protocol",
+        "coreBlocks[0] Head-to-Head: ACEi vs. ARB vs. ARNI",
+        "coreBlocks[1] Acceptable eGFR & Creatinine Fluctuations",
+        "decisionLogic[1]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-heart-failure-drugs-digoxin-toxicity-ivabradine": [
+    {
+      "id": "digoxin-toxicity-steps",
+      "type": "flow",
+      "title": "Stepwise management of digoxin toxicity",
+      "examPoint": "Hypokalemia precipitates chronic digoxin toxicity, whereas acute overdose causes hyperkalemia; hemodialysis is ineffective due to large Vd (4-7 L/kg).",
+      "steps": [
+        {
+          "label": "Step 1",
+          "text": "Stop Digoxin immediately and withhold potassium-wasting diuretics."
+        },
+        {
+          "label": "Step 2",
+          "text": "Check serum K+; give oral or slow IV potassium if hypokalemic (avoid if severe AV block or K+ > 5.0 mEq/L)."
+        },
+        {
+          "label": "Step 3",
+          "text": "Give IV Magnesium Sulfate for ventricular arrhythmias to stabilize the cardiac membrane."
+        },
+        {
+          "label": "Step 4",
+          "text": "Give Atropine for severe sinus bradycardia or symptomatic 2nd/3rd degree AV block; pace if refractory."
+        },
+        {
+          "label": "Step 5",
+          "text": "Give Digoxin Immune Fab (DigiFab) for life-threatening arrhythmias, K+ > 5.0 mEq/L, or acute ingestion > 10 mg in adults."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[1] Stepwise Toxicity Management",
+        "decisionLogic[1]",
+        "trapsAndMnemonics: examTraps[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antianginals-nitrates": [
+    {
+      "id": "angina-drug-choice",
+      "type": "fork",
+      "title": "Antianginal choice: stable angina vs Prinzmetal vs acute attack",
+      "examPoint": "Nitrates require an 8-12 hour nitrate-free interval daily to prevent tolerance and are contraindicated with sildenafil (24h) or tadalafil (48h).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Antianginals balance myocardial oxygen demand and supply, but vasospastic angina reverses standard choices."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Acute angina attack",
+          "text": "Sublingual Nitroglycerin (0.5 mg) acts in 1-3 minutes via venodilation (preload reduction)."
+        },
+        {
+          "label": "Chronic stable angina",
+          "text": "Beta-blockers (Metoprolol, Atenolol) are first-line; combine with nitrates to cancel reflex tachycardia and preload rise."
+        },
+        {
+          "label": "Prinzmetal (vasospastic) angina",
+          "text": "Choose CCBs (Diltiazem, Amlodipine) or nitrates; avoid beta-blockers due to unopposed alpha-1 coronary spasm."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Drug of Choice (Acute Angina Attack), Drug of Choice (Chronic Prophylaxis), Drug of Choice (Prinzmetal / Vasospastic Angina)",
+        "decisionLogic[0]",
+        "coreBlocks[1] Combined Nitrate + Beta-Blocker Therapy"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antihyperlipidemic-drugs-statins-ezetimibe-pcsk9-fibrates": [
+    {
+      "id": "ascvd-ldl-ladder",
+      "type": "flow",
+      "title": "Stepwise LDL-C lowering in ASCVD",
+      "examPoint": "If fasting triglycerides exceed 500 mg/dL, use Fenofibrate; never Gemfibrozil with statins (it inhibits UGT1A1/UGT1A3 and OATP1B1, raising rhabdomyolysis risk).",
+      "steps": [
+        {
+          "label": "First-line",
+          "text": "Start high-intensity statin (Atorvastatin 40-80 mg or Rosuvastatin 20-40 mg) for >=50% LDL-C reduction."
+        },
+        {
+          "label": "Second-line",
+          "text": "Add Ezetimibe (blocks jejunal NPC1L1) if LDL-C remains >=70 mg/dL on maximally tolerated statin."
+        },
+        {
+          "label": "Third-line",
+          "text": "Add PCSK9 inhibitor (Evolocumab, Alirocumab) for very high-risk ASCVD failing statin plus ezetimibe."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "currentGuidelines: keyUpdates",
+        "decisionLogic[1]",
+        "examinerAsks"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-diuretics-loop-thiazide-k-sparing": [
+    {
+      "id": "diuretic-selection-fork",
+      "type": "fork",
+      "title": "Which diuretic for which nephron problem",
+      "examPoint": "Loops lose calcium (hypocalcemia risk), whereas thiazides save calcium (hypercalcemia risk); Amiloride, not spironolactone, treats Liddle syndrome.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Diuretics target distinct nephron segments and shift calcium and potassium in opposite directions."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Acute pulmonary edema / eGFR < 30",
+          "text": "Loop diuretics (Furosemide) block NKCC2 in TALH, retain efficacy in CKD, and venodilate within 5 minutes."
+        },
+        {
+          "label": "Hypertension / calcium stones",
+          "text": "Thiazides (Chlorthalidone preferred) block NCC in early DCT and decrease urinary calcium excretion."
+        },
+        {
+          "label": "Cirrhotic ascites / HFrEF",
+          "text": "Spironolactone or Eplerenone blocks mineralocorticoid receptors; use Amiloride for Liddle syndrome (constitutive ENaC)."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Calcium Handling Dichotomy",
+        "decisionLogic[0]",
+        "coreBlocks[1] Special Disease-Specific Diuretic Selection"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-acetazolamide-mannitol-vasopressin-adh-drugs": [
+    {
+      "id": "di-desmopressin-test",
+      "type": "fork",
+      "title": "Central vs nephrogenic DI: desmopressin water test",
+      "examPoint": "After Desmopressin, urine osmolality rises >50% in central DI but <10% in nephrogenic DI (V2 receptor resistance).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Water deprivation followed by Desmopressin (DDAVP, selective V2 agonist) separates central from nephrogenic DI."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Central DI",
+          "text": "Lacks ADH, so Desmopressin increases urine osmolality >50% via Aquaporin-2 translocation."
+        },
+        {
+          "label": "Nephrogenic DI",
+          "text": "End-organ V2 receptor resistance, so urine osmolality rises <10% after Desmopressin."
+        }
+      ],
+      "sources": [
+        "examinerAsks",
+        "trapsAndMnemonics: examTraps[1]",
+        "coreBlocks[0] Core Renal & Vasoactive Modulators Matrix"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antiplatelets-fibrinolytics": [
+    {
+      "id": "p2y12-choice-fork",
+      "type": "fork",
+      "title": "Choosing a P2Y12 inhibitor in ACS",
+      "examPoint": "Ticagrelor is the only reversible, direct-acting oral P2Y12 inhibitor; Prasugrel is contraindicated in prior TIA or stroke.",
+      "steps": [
+        {
+          "label": "",
+          "text": "P2Y12 inhibitors block platelet ADP receptors, but differ in hepatic activation and stroke contraindications."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Clopidogrel",
+          "text": "Irreversible prodrug needing two-step CYP2C19 oxidation; fails in CYP2C19*2 loss-of-function."
+        },
+        {
+          "label": "Prasugrel",
+          "text": "Irreversible single-step prodrug favored in ACS PCI (ISAR-REACT 5); contraindicated in prior TIA or stroke."
+        },
+        {
+          "label": "Ticagrelor",
+          "text": "Direct reversible allosteric inhibitor (no activation needed); safe in prior ischemic stroke, causes dyspnea via adenosine."
+        }
+      ],
+      "sources": [
+        "coreBlocks[0] P2Y12 ADP Receptor Antagonists: High-Yield Pharmacologic Profile",
+        "trapsAndMnemonics: examTraps[0], examTraps[1]",
+        "currentGuidelines: examControversyAlert"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-hematinics-iron-b12-folate-epo-g-csf": [
+    {
+      "id": "iron-overdose-stages",
+      "type": "timeline",
+      "title": "Clinical stages of acute iron overdose",
+      "examPoint": "IV Deferoxamine is the DOC for acute iron overdose and turns urine vin-rose; activated charcoal does not bind iron.",
+      "steps": [
+        {
+          "label": "0-6h",
+          "text": "Hemorrhagic gastroenteritis and shock."
+        },
+        {
+          "label": "6-24h",
+          "text": "Apparent quiescent recovery."
+        },
+        {
+          "label": "12-48h",
+          "text": "Metabolic acidosis and hepatic necrosis. Treat with continuous IV Deferoxamine infusion (turns urine vin-rose)."
+        },
+        {
+          "label": "Weeks",
+          "text": "Gastric scarring and pyloric stenosis."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[1] Acute Iron Overdose",
+        "keyAnchors: Specific Antidote (Acute Iron Toxicity)"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
