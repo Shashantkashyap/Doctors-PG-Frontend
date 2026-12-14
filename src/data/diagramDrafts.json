@@ -1902,5 +1902,39 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "pharm-ophthalmic-drugs-glaucoma-mydriatics-dermatological-drugs": [
+    {
+      "id": "pacg-emergency-sequence",
+      "type": "flow",
+      "title": "Why Pilocarpine is delayed in acute angle-closure glaucoma",
+      "examPoint": "In acute PACG (IOP > 40-50 mmHg), lower IOP first with Mannitol, Acetazolamide, Timolol, and Apraclonidine; add Pilocarpine only after IOP < 30-40 mmHg, then do bilateral LPI.",
+      "steps": [
+        {
+          "label": "IOP > 40-50 mmHg",
+          "text": "Avoid Pilocarpine initially: ischemic sphincter pupillae is unresponsive and miotics worsen pupillary block."
+        },
+        {
+          "label": "Medical triad",
+          "text": "Lower IOP with IV Mannitol 20% + IV/oral Acetazolamide 500 mg + topical Timolol 0.5% + Apraclonidine 1%."
+        },
+        {
+          "label": "IOP < 30-40 mmHg",
+          "text": "Add Pilocarpine 1-2% once iris ischemia resolves to break the pupillary block."
+        },
+        {
+          "label": "Definitive step",
+          "text": "Perform bilateral Nd:YAG Laser Peripheral Iridotomy (LPI)."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Glaucoma Emergency Protocols",
+        "examinerAsks"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
