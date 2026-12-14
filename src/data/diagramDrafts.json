@@ -2593,5 +2593,302 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "psm-levels-of-prevention-modes-of-intervention": [
+    {
+      "id": "disease-impairment-handicap-flow",
+      "type": "flow",
+      "title": "From disease to handicap: WHO sequence and tertiary care",
+      "examPoint": "WHO sequence runs Disease -> Impairment (organ level) -> Disability (personal/task level) -> Handicap (societal level); Disability Limitation halts Impairment-to-Disability transition.",
+      "steps": [
+        {
+          "label": "Disease",
+          "text": "Anatomical or physiological abnormality (e.g., Polio infection, motor neuron damage)."
+        },
+        {
+          "label": "Impairment (organ level)",
+          "text": "Loss or abnormality of structure or function (e.g., flaccid paralysis of lower limb)."
+        },
+        {
+          "label": "Disability (task level)",
+          "text": "Restriction in performing a normal activity (e.g., inability to walk); Disability Limitation halts Impairment -> Disability."
+        },
+        {
+          "label": "Handicap (societal level)",
+          "text": "Disadvantage limiting a normal social role (e.g., unemployment, social isolation); addressed by Rehabilitation."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[1] Sequence of Disease Progression: Impairment to Handicap",
+        "deepChecklist: Modes of Intervention Nuances",
+        "trapsAndMnemonics: Sequence of Consequence (I-D-H)"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "psm-study-designs-case-control-cohort-rct": [
+    {
+      "id": "clinical-trial-phases-timeline",
+      "type": "timeline",
+      "title": "Clinical trial phases I to IV: purpose and sample size",
+      "examPoint": "Phase I tests safety/MTD in 20-80 healthy volunteers, Phase II tests dosing in 100-300 patients, Phase III confirms efficacy in 1,000-3,000 RCT patients, and Phase IV tracks post-marketing ADRs.",
+      "steps": [
+        {
+          "label": "Phase I (20-80 healthy)",
+          "text": "Evaluates safety, tolerability, pharmacokinetics, and maximum tolerated dose in healthy volunteers."
+        },
+        {
+          "label": "Phase II (100-300 patients)",
+          "text": "Assesses preliminary efficacy and optimal dosing range in targeted patients."
+        },
+        {
+          "label": "Phase III (1,000-3,000 patients)",
+          "text": "Confirmatory multi-center RCT comparing new treatment against standard of care."
+        },
+        {
+          "label": "Phase IV (Post-marketing)",
+          "text": "Post-marketing surveillance to detect rare or long-term adverse events."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: RCT Design Nuances"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "psm-contraception-spacing-terminal-emergency": [
+    {
+      "id": "pp-iucd-timing-timeline",
+      "type": "timeline",
+      "title": "When to insert an IUCD after delivery (PPIUCD windows)",
+      "examPoint": "Insert an IUCD within 10 minutes of placental delivery or within 48 hours; between 48 hours and 6 weeks it is MEC 3 (perforation, expulsion); resume at >= 6 weeks.",
+      "steps": [
+        {
+          "label": "Within 10 minutes",
+          "text": "Post-placental insertion immediately after placental expulsion (vaginal or cesarean)."
+        },
+        {
+          "label": "Within 48 hours",
+          "text": "Early postpartum insertion within the first 48 hours following delivery."
+        },
+        {
+          "label": "48 hours to 6 weeks",
+          "text": "Avoid insertion (MEC 3): increased risk of uterine perforation and expulsion."
+        },
+        {
+          "label": ">= 6 weeks postpartum",
+          "text": "Safe to resume interval IUCD insertion."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[2] Postpartum IUCD (PPIUCD) Windows",
+        "trapsAndMnemonics: examTraps[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "psm-national-family-planning-medical-termination-of-pregnancy-mtp-act": [
+    {
+      "id": "mtp-act-2021-gestational-fork",
+      "type": "fork",
+      "title": "MTP Act 2021 approval rules by gestational age",
+      "examPoint": "MTP Act 2021 needs 1 RMP up to 20 weeks, 2 RMPs for 20-24 weeks (7 special categories), and a 4-member State Medical Board beyond 24 weeks (fetal anomalies only); spousal consent is never required.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Adult woman (>= 18 years) of sound mind gives autonomous consent; spousal consent is never required."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Up to 20 weeks",
+          "text": "Opinion of 1 RMP; contraceptive failure applies to any woman or her partner (married or unmarried)."
+        },
+        {
+          "label": "20 to 24 weeks",
+          "text": "Opinion of 2 RMPs for 7 special categories (rape/incest, minors, marital status change, disabled, mentally ill, disaster)."
+        },
+        {
+          "label": "> 24 weeks (fetal anomaly)",
+          "text": "No upper gestational limit; requires 4-member State Medical Board opinion within 3 days."
+        }
+      ],
+      "sources": [
+        "coreBlocks[0] MTP Act 1971 vs MTP Amendment Act 2021 Statutory Thresholds",
+        "keyAnchors: MTP Upper Limit for Special Categories",
+        "keyAnchors: MTP Upper Limit for Severe Fetal Malformations",
+        "examinerAsks"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "psm-rabies-pep": [
+    {
+      "id": "rabies-pep-category-fork",
+      "type": "fork",
+      "title": "Rabies PEP by exposure category and prior vaccination",
+      "examPoint": "Category III bites need vaccine + wound RIG (HRIG 20 IU/kg, ERIG 40 IU/kg; Day 7 cutoff); re-exposure after prior PEP needs only Day 0 and Day 3 vaccine without RIG.",
+      "steps": [
+        {
+          "label": "Immediate wound care",
+          "text": "Wash with soap and running water >= 15 min, apply 70% alcohol or 10% povidone-iodine; avoid immediate tight suturing."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Category I (intact skin)",
+          "text": "Wash exposed skin surfaces immediately; no vaccine and no RIG."
+        },
+        {
+          "label": "Category II (minor scratch)",
+          "text": "Full vaccine course (Updated TRC 2-site ID Days 0, 3, 7, 28 or Essen 5-dose IM); no RIG."
+        },
+        {
+          "label": "Category III (bite/mucous/bat)",
+          "text": "Full vaccine course + RIG infiltrated in/around wound (HRIG 20 IU/kg or ERIG 40 IU/kg; give up to Day 7)."
+        },
+        {
+          "label": "Re-exposure (prior PEP)",
+          "text": "2 vaccine doses on Day 0 and Day 3 only; RIG is strictly not indicated."
+        }
+      ],
+      "sources": [
+        "coreBlocks[0] WHO Animal Exposure Categorization & PEP Protocol",
+        "keyAnchors: Category III Exposure Mandate",
+        "keyAnchors: Re-exposure Protocol (Documented Prior PEP)",
+        "coreBlocks[1] Clinical Rules for RIG & Wound Management"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "psm-stis-hiv-aids-nacp": [
+    {
+      "id": "hiv-eid-testing-timeline",
+      "type": "timeline",
+      "title": "Early Infant Diagnosis (EID) testing in HIV-exposed infants",
+      "examPoint": "Maternal IgG persists up to 18 months, so EID uses HIV-1 DNA PCR at 6 weeks, 6 months, and 12 months, followed by confirmatory antibody testing at 18 months.",
+      "steps": [
+        {
+          "label": "6 weeks",
+          "text": "1st Dried Blood Spot (DBS) for HIV-1 DNA PCR (antibody tests are falsely positive due to maternal IgG)."
+        },
+        {
+          "label": "6 months",
+          "text": "2nd HIV-1 DNA PCR."
+        },
+        {
+          "label": "12 months",
+          "text": "3rd HIV-1 DNA PCR (and 6 weeks post-cessation of breastfeeding)."
+        },
+        {
+          "label": "18 months",
+          "text": "Confirmatory HIV antibody test (ELISA/Rapid) to declare definitive uninfected status."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[2] PPTCT & Early Infant Diagnosis (EID) Timeline",
+        "deepChecklist: EID Milestones",
+        "trapsAndMnemonics: examTraps[1]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "psm-vaccines-uip-cold-chain": [
+    {
+      "id": "uip-open-vial-vs-discard-fork",
+      "type": "fork",
+      "title": "Which opened UIP vaccine vials can be reused (OVP vs 4 hours)",
+      "examPoint": "Open Vial Policy allows 28-day reuse for multi-dose liquid vials (bOPV, Penta, DPT, HepB, Td, PCV, fIPV) at +2°C to +8°C; reconstituted BCG, MR, and JE expire in 4 hours.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Check whether an opened UIP vial falls under the Open Vial Policy (OVP) or requires rapid discard."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Multi-dose liquid vials (OVP)",
+          "text": "bOPV, Pentavalent, DPT, HepB, Td, PCV, fIPV: usable up to 28 days at +2°C to +8°C if septum not submerged."
+        },
+        {
+          "label": "Reconstituted live (BCG, MR, JE)",
+          "text": "Discard within 4 hours of reconstitution to prevent S. aureus Toxic Shock Syndrome; never under OVP."
+        },
+        {
+          "label": "Rotavirus liquid with dropper",
+          "text": "Single-session use; excluded from Open Vial Policy."
+        }
+      ],
+      "sources": [
+        "coreBlocks[1] Open Vial Policy (OVP) & Vaccine Vial Monitor (VVM) Rules",
+        "keyAnchors: Reconstituted Vaccine Discard Time",
+        "trapsAndMnemonics: examTraps[2]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "psm-health-planning-committees": [
+    {
+      "id": "indian-health-committees-timeline",
+      "type": "timeline",
+      "title": "Key Indian health planning committees (1946 to 1986)",
+      "examPoint": "Bhore (1946): 3-million plan; Mudaliar (1962): consolidation; Chadah (1963): Basic Health Workers; Kartar Singh (1973): MPWs; Shrivastav (1975): ROME/VHGs; Bajaj (1986): manpower.",
+      "steps": [
+        {
+          "label": "Bhore (1946)",
+          "text": "3-million plan, comprehensive care, 1 PHC per 40,000 (short-term), abolish private practice."
+        },
+        {
+          "label": "Mudaliar (1962)",
+          "text": "Consolidation before expansion; All India Health Service; 1 PHC per 40,000."
+        },
+        {
+          "label": "Chadah (1963) & Mukherjee (1965)",
+          "text": "Chadah: 1 Basic Health Worker per 10,000 for malaria; Mukherjee: delinked family planning from malaria."
+        },
+        {
+          "label": "Jungalwalla (1967)",
+          "text": "Integration of health services, unified cadre, equal pay for equal work."
+        },
+        {
+          "label": "Kartar Singh (1973)",
+          "text": "Replaced uni-purpose workers with Multipurpose Workers (MPW); 1 Sub-centre per 3,000-5,000."
+        },
+        {
+          "label": "Shrivastav (1975)",
+          "text": "ROME scheme (Reorientation of Medical Education) and Village Health Guides (1 per 1,000)."
+        },
+        {
+          "label": "Bajaj (1986)",
+          "text": "National Health Manpower Policy and Universities of Health Sciences."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[0] High-Yield Health Committees: Year, Official Name & Signature Recommendation",
+        "trapsAndMnemonics: Committees in Chronological Order"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
