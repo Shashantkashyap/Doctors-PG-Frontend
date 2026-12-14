@@ -153,7 +153,8 @@ correct fact as certain; a doctor decides.
 
 1. `git status` must show changes only in `src/data/diagramDrafts.json` and
    `docs/CONTENT-ISSUES.md`. If anything else changed, revert it.
-2. Commit on `readability-visuals`:
+2. Commit on `readability-visuals` (if git does not work in your terminal, do not try to fix
+   it: skip the commit and say so in the report; the founder commits after review):
 
 ```
 content(diagrams): draft batch <BATCH> (<n> diagrams, unreviewed)
