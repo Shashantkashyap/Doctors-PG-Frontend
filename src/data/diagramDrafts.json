@@ -1936,5 +1936,240 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "micro-bacterial-anatomy-physiology": [
+    {
+      "id": "bacterial-growth-curve-timeline",
+      "type": "timeline",
+      "title": "Bacterial growth curve: size, division, and antibiotics",
+      "examPoint": "Maximum cell size is reached at the end of the Lag phase, whereas maximum cell number and antibiotic susceptibility occur in the Log phase; spores and exotoxins form in the Stationary phase.",
+      "steps": [
+        {
+          "label": "Lag phase",
+          "text": "Cell number is unchanged; cells accumulate metabolites and reach maximum size at the end of this phase."
+        },
+        {
+          "label": "Log phase",
+          "text": "Exponential cell division; cells are smaller with maximum metabolic activity and highest susceptibility to antibiotics."
+        },
+        {
+          "label": "Stationary phase",
+          "text": "Division halts due to nutrient depletion; site of sporulation, exotoxin, and antibiotic production."
+        },
+        {
+          "label": "Death phase",
+          "text": "Exponential bacterial cell death and appearance of involution forms."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[1] Bacterial Growth Curve Phases",
+        "keyAnchors: Key Determinant",
+        "trapsAndMnemonics: examTraps[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-molecular-diagnostics": [
+    {
+      "id": "pcr-thermal-cycle",
+      "type": "cycle",
+      "title": "Three repeating steps of a PCR thermal cycle",
+      "examPoint": "PCR amplifies DNA exponentially by cycling Denaturation (94-95C), Annealing (50-65C), and Extension (72C) using thermostable Taq DNA polymerase with MgCl2 cofactor.",
+      "steps": [
+        {
+          "label": "Denaturation (94-95C)",
+          "text": "High heat breaks hydrogen bonds between DNA strands; Taq DNA polymerase from Thermus aquaticus withstands this heat."
+        },
+        {
+          "label": "Annealing (50-65C)",
+          "text": "Specific synthetic oligonucleotide primers bind target DNA (temperature depends on primer length and GC content)."
+        },
+        {
+          "label": "Extension (72C)",
+          "text": "Taq DNA polymerase uses dNTPs and MgCl2 cofactor to synthesize the new DNA strand before repeating the cycle."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Core Principle / Formula",
+        "keyAnchors: Key Determinant",
+        "coreBlocks[1] PCR Reagents & Function",
+        "deepChecklist: Thermal Cycling Mechanics"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-antigens-superantigens": [
+    {
+      "id": "conventional-vs-superantigen-fork",
+      "type": "fork",
+      "title": "Conventional antigen vs superantigen T-cell activation",
+      "examPoint": "Superantigens bypass internal processing and bind outside the MHC Class II peptide-binding cleft to the Vbeta chain of TCR, activating up to 20% of T cells.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Normal antigens require processing and presentation, whereas superantigens directly bridge APCs and T cells."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Conventional antigen",
+          "text": "Processed and presented inside the MHC cleft; activates only specific T-cell clones (0.001% to 0.01%)."
+        },
+        {
+          "label": "Superantigen (TSST-1, enterotoxins)",
+          "text": "Binds directly outside the MHC Class II cleft and Vbeta chain of TCR, activating up to 20% of T cells (cytokine storm)."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Key Determinant",
+        "coreBlocks[0] Comparison of Antigens, Haptens, and Superantigens",
+        "coreBlocks[1] Superantigen Characteristics"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-antigen-antibody-reactions": [
+    {
+      "id": "lattice-zone-fork",
+      "type": "fork",
+      "title": "Why Prozone and Postzone cause false-negative results",
+      "examPoint": "Maximum precipitate occurs only in the Zone of Equivalence (equal antigen-antibody ratio); both antibody excess (Prozone) and antigen excess (Postzone) prevent lattice formation.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Marrack's Lattice Hypothesis: visible precipitation or agglutination depends on the antigen-antibody ratio."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Prozone (antibody excess)",
+          "text": "Excess antibody blocks lattice bridges, giving a false-negative result."
+        },
+        {
+          "label": "Zone of Equivalence",
+          "text": "Equal antigen-antibody ratio maximizes cross-linking and produces maximum precipitate."
+        },
+        {
+          "label": "Postzone (antigen excess)",
+          "text": "Excess antigen saturates Fab binding sites separately, preventing lattice network and giving a false-negative result."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Core Principle / Formula",
+        "keyAnchors: Key Determinant",
+        "deepChecklist: Lattice Dynamics"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-complement-system": [
+    {
+      "id": "complement-cascade-flow",
+      "type": "flow",
+      "title": "How the three complement pathways converge on MAC",
+      "examPoint": "Classical, Lectin, and Alternative pathways converge to cleave C3 and form the Membrane Attack Complex (C5b-9); C5-C9 deficiency predisposes to recurrent Neisseria infections.",
+      "steps": [
+        {
+          "label": "Three triggers",
+          "text": "Classical (Ag-Ab IgG/IgM -> C4b2a), Lectin (mannose -> C4b2a), and Alternative (microbial surfaces -> C3bBb) form C3 convertases."
+        },
+        {
+          "label": "C3 cleavage",
+          "text": "C3 is split into C3a (anaphylatoxin) and C3b (opsonin)."
+        },
+        {
+          "label": "MAC (C5b-9)",
+          "text": "Late components C5b through C9 polymerize to form lytic pores; C5-C9 deficiency causes recurrent Neisseria infections."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[0] Complement Pathways Comparison",
+        "deepChecklist: Pathway Activation Steps",
+        "deepChecklist: Regulatory Proteins",
+        "keyAnchors: Membrane Attack Complex"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-mhc-t-b-cells": [
+    {
+      "id": "b-cell-isotype-switching-flow",
+      "type": "flow",
+      "title": "How B cells switch from IgM/IgD to IgG, IgA, or IgE",
+      "examPoint": "Isotype switching requires Signal 1 (MHC-TCR), Signal 2 (CD40-CD40L), IL-4 from Th2 cells, and the AICD enzyme to convert IgM/IgD into GAMDE.",
+      "steps": [
+        {
+          "label": "Signal 1",
+          "text": "Antigen presentation via MHC to the T-cell receptor (TCR with CD3 signal-carrying complex)."
+        },
+        {
+          "label": "Signal 2",
+          "text": "CD40 on the B cell interacts with CD40 Ligand (CD40L) on the T cell."
+        },
+        {
+          "label": "Cytokine & enzyme",
+          "text": "Th2 cells release IL-4, and Activation-induced cytidine deaminase (AICD) drives class switching."
+        },
+        {
+          "label": "Isotype switch",
+          "text": "Initial surface IgM and IgD convert to the GAMDE antibody spectrum."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Key Determinant",
+        "coreBlocks[1] B-Cell and T-Cell Activation & Isotype Switching"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "micro-transplant-tumor-immunology": [
+    {
+      "id": "nk-missing-self-flow",
+      "type": "flow",
+      "title": "How NK cells kill tumors that evade CD8+ T cells",
+      "examPoint": "Tumors downregulate MHC Class I to escape CD8+ T cells, removing the inhibitory signal on NK cells so the activating NKG2D receptor triggers perforin/granzyme apoptosis.",
+      "steps": [
+        {
+          "label": "Normal cell",
+          "text": "Self MHC Class I engages the NK inhibitory receptor, preventing autoimmune destruction."
+        },
+        {
+          "label": "Tumor / viral escape",
+          "text": "Malignant or virus-infected cells downregulate MHC Class I to escape CD8+ cytotoxic T cells."
+        },
+        {
+          "label": "Missing self",
+          "text": "Loss of MHC Class I removes the inhibitory signal on the NK cell."
+        },
+        {
+          "label": "NKG2D killing",
+          "text": "Activating NKG2D receptor triggers target cell apoptosis via perforin/granzyme."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Tumor & Viral Escape",
+        "coreBlocks[1] Natural Killer (NK) Cells & Tumor Surveillance"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
