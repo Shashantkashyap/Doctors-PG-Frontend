@@ -228,6 +228,12 @@ function Groups({ groups }) {
   )
 }
 
+/**
+ * Block headings without filler: every section is high-yield, so "High-Yield" and
+ * "Head-to-Head:" only push the heading onto a second line. The rest of the wording is kept.
+ */
+const blockTitle = (title) => String(title || '').replace(/^(?:high[- ]yield|head[- ]to[- ]head)\s*:?\s+/i, '').trim()
+
 function Block({ block, missed }) {
   const body =
     block.type === 'comparison_table' ? <Table block={block} /> :
@@ -236,7 +242,7 @@ function Block({ block, missed }) {
     block.type === 'structured_bullets' ? <Groups groups={block.groups} /> : null
   if (!body) return null
   return (
-    <Section title={block.title} missed={isMissed(block.conceptTag, missed)}>
+    <Section title={blockTitle(block.title)} missed={isMissed(block.conceptTag, missed)}>
       {body}
     </Section>
   )
@@ -377,28 +383,62 @@ function Next({ text, actions }) {
   )
 }
 
+/**
+ * What the 3-minute view keeps. Measured on all 299 topics at 390x844: one core block is about
+ * 1,050 px and the next sections 500-830 px each, so the full sheet ran to a median 6.7 screens
+ * against 3.9-4.5 for the approved samples. The 3-min view keeps one of each kind; the 10-min view
+ * shows everything, so nothing is lost, only moved.
+ */
+const RAPID = { blocks: 1, why: 1, traps: 2, mnemonics: 1 }
+
 /** The sections a topic has, in reading order, filtered to the view. */
 function sectionsFor(topic, deep, missed) {
   const figures = figuresFor(topic).filter((f) => deep || !f.deep)
   const n = topic.keyAnchors.length
+  const take = (list, max) => (deep ? list : list.slice(0, max))
   const out = []
   if (figures.length) out.push({ id: 'see', title: 'On the slide', body: <Figures figures={figures} /> })
   if (n) out.push({ id: 'facts', title: n <= 10 ? `${NUMBER_WORDS[n]} ${n === 1 ? 'fact' : 'facts'} to carry into the exam` : 'Facts to carry into the exam', body: <Facts anchors={topic.keyAnchors} missed={missed} /> })
   if (!deep && topic.archetype === 'PROGRAM_GUIDELINE' && hasRule(topic)) out.push({ id: 'rule', title: 'The current rule', body: <Rule topic={topic} limit={3} /> })
-  topic.coreBlocks.forEach((b, i) => out.push({ id: `b${i}`, block: b }))
-  if (topic.decisionLogic.length) out.push({ id: 'why', title: 'Why this, not that', body: <Why items={topic.decisionLogic} /> })
+  // A block holding a concept the reader got wrong in practice stays in the 3-min view
+  topic.coreBlocks.forEach((b, i) => {
+    if (deep || i < RAPID.blocks || isMissed(b.conceptTag, missed)) out.push({ id: `b${i}`, block: b })
+  })
+  const why = take(topic.decisionLogic, RAPID.why)
+  if (why.length) out.push({ id: 'why', title: 'Why this, not that', body: <Why items={why} /> })
   if (deep && topic.deepChecklist.length) {
     topic.deepChecklist.forEach((d, i) => {
       if (d.bullets.length) out.push({ id: `d${i}`, title: d.domain || 'More detail', body: <Groups groups={[{ heading: '', bullets: d.bullets }]} /> })
     })
   }
-  if (topic.traps.length) out.push({ id: 'traps', title: "Don't confuse", body: <Traps traps={topic.traps} /> })
-  if (topic.mnemonics.length) out.push({ id: 'mn', title: 'Remember it', body: <Mnemonics items={deep ? topic.mnemonics : topic.mnemonics.slice(0, 2)} /> })
+  const traps = take(topic.traps, RAPID.traps)
+  if (traps.length) out.push({ id: 'traps', title: "Don't confuse", body: <Traps traps={traps} /> })
+  const mnemonics = take(topic.mnemonics, RAPID.mnemonics)
+  if (mnemonics.length) out.push({ id: 'mn', title: 'Remember it', body: <Mnemonics items={mnemonics} /> })
   if (deep && topic.examinerAsks.length) out.push({ id: 'asks', title: 'What the examiner asks', body: <Asks asks={topic.examinerAsks} /> })
   if (deep && hasRule(topic)) out.push({ id: 'rule', title: topic.currentGuidelines.title ? `Current rule: ${topic.currentGuidelines.title}` : 'The current rule', body: <Rule topic={topic} limit={8} /> })
   if (deep && topic.connectedTopics.length) out.push({ id: 'links', title: 'Connects to', body: <Links items={topic.connectedTopics} /> })
   return out
 }
+
+/** What the 10-min view adds to the 3-min one, named, so the 3-min view never hides anything silently. */
+function deepAdds(topic, missed) {
+  const more = (list, max) => Math.max(0, list.length - max)
+  const adds = topic.coreBlocks
+    .filter((b, i) => i >= RAPID.blocks && !isMissed(b.conceptTag, missed))
+    .map((b) => blockTitle(b.title))
+    .filter(Boolean)
+  const counted = [
+    [more(topic.decisionLogic, RAPID.why), 'choice', 'choices'],
+    [more(topic.traps, RAPID.traps), 'trap', 'traps'],
+    [more(topic.mnemonics, RAPID.mnemonics), 'mnemonic', 'mnemonics'],
+  ]
+  counted.forEach(([k, one, many]) => k && adds.push(`${k} more ${k === 1 ? one : many}`))
+  if (topic.examinerAsks.length) adds.push('examiner questions')
+  return adds
+}
+
+const joinList = (items) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`)
 
 function Sheet({ topic, deep, mistakeTags, children }) {
   const missed = new Set(mistakeTags)
@@ -410,7 +450,7 @@ function Sheet({ topic, deep, mistakeTags, children }) {
         <nav className="rd-toc" aria-label="Sections">
           {sections.map((s) => (
             <a key={s.id} href={`#rd-${s.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(`rd-${s.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
-              {(s.title || s.block?.title || '').replace(/:.*/, '')}
+              {(s.title || blockTitle(s.block?.title)).replace(/:.*/, '')}
             </a>
           ))}
         </nav>
@@ -432,12 +472,13 @@ function Sheet({ topic, deep, mistakeTags, children }) {
   )
 }
 
-/** 3-minute revision: everything you revise, nothing you only read once. */
+/** 3-minute revision: the essentials of each kind; the rest is named at the end and lives in 10-min. */
 export function RapidView({ topic, mistakeTags = [], onDeeper, onPractice }) {
+  const adds = deepAdds(topic, new Set(mistakeTags))
   return (
     <Sheet topic={topic} deep={false} mistakeTags={mistakeTags}>
       <Next
-        text="End of the 3-minute version."
+        text={adds.length ? `End of the 3-minute version. The 10-min view adds ${joinList(adds)}.` : 'End of the 3-minute version.'}
         actions={[
           { label: 'Continue to 10-min deep', onClick: onDeeper },
           { label: 'Test yourself', onClick: onPractice },
