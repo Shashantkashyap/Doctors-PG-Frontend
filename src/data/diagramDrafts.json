@@ -1468,5 +1468,439 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "pharm-vancomycin-teicoplanin-cell-wall-inhibitors": [
+    {
+      "id": "vancomycin-vana-vs-vanb",
+      "type": "fork",
+      "title": "Vancomycin resistance: VanA vs VanB",
+      "examPoint": "Replacing D-Ala-D-Ala with D-Ala-D-Lac causes glycopeptide resistance; VanA resists both Vancomycin and Teicoplanin, whereas VanB remains sensitive to Teicoplanin.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Normal peptidoglycan ends in D-Ala-D-Ala, where glycopeptides bind; resistance alters this target to D-Ala-D-Lac."
+        }
+      ],
+      "branches": [
+        {
+          "label": "VanA phenotype",
+          "text": "High-level resistance to both Vancomycin and Teicoplanin."
+        },
+        {
+          "label": "VanB phenotype",
+          "text": "Resistant to Vancomycin, but remains susceptible to Teicoplanin."
+        }
+      ],
+      "sources": [
+        "keyAnchors",
+        "deepChecklist"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-anti-tb-drugs-ntep-regimens": [
+    {
+      "id": "ntep-tb-regimen-fork",
+      "type": "fork",
+      "title": "Choosing an NTEP tuberculosis regimen",
+      "examPoint": "NTEP treats drug-sensitive TB with 2 months HRZE + 4 months HRE (9-12 months CP for CNS/skeletal/miliary), and MDR/RR-TB with 6 months BPaLM (or BPaL if FQ-resistant).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Select the NTEP regimen based on drug susceptibility and site of disease."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Drug-Sensitive TB",
+          "text": "2 months HRZE + 4 months HRE; extend continuation phase to 9-12 months for CNS, skeletal, or miliary TB."
+        },
+        {
+          "label": "MDR/RR-TB (FQ-sensitive)",
+          "text": "6-month BPaLM regimen (Bedaquiline, Pretomanid, Linezolid, Moxifloxacin)."
+        },
+        {
+          "label": "MDR/RR-TB (FQ-resistant)",
+          "text": "6-month BPaL regimen (drop Moxifloxacin)."
+        }
+      ],
+      "sources": [
+        "currentGuidelines",
+        "keyAnchors"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antileprotic-drugs": [
+    {
+      "id": "lepra-reaction-fork",
+      "type": "fork",
+      "title": "Managing lepra reactions: Type 1 vs Type 2 (ENL)",
+      "examPoint": "Never stop MDT during a lepra reaction; treat Type 1 reversal with Prednisolone (40 mg/day tapered 3-6 months) and Type 2 ENL with Thalidomide, Clofazimine, or Prednisolone.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Continue multidrug therapy (MDT) uninterrupted during both Type 1 and Type 2 reactions."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Type 1 (Reversal reaction)",
+          "text": "Treat with Prednisolone 40 mg/day tapered over 3-6 months to prevent nerve damage."
+        },
+        {
+          "label": "Type 2 (ENL)",
+          "text": "Treat with Thalidomide (100-300 mg/day), Clofazimine (300 mg/day), or Prednisolone."
+        }
+      ],
+      "sources": [
+        "coreBlocks",
+        "keyAnchors"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antivirals-herpes-influenza-hepatitis-b-c": [
+    {
+      "id": "herpesvirus-activation-resistance-flow",
+      "type": "flow",
+      "title": "Why Foscarnet and Cidofovir bypass Acyclovir resistance",
+      "examPoint": "Acyclovir requires viral thymidine kinase (TK) and Ganciclovir requires CMV UL97 for initial phosphorylation; Foscarnet and Cidofovir bypass viral kinases.",
+      "steps": [
+        {
+          "label": "1st phosphorylation",
+          "text": "Acyclovir requires viral Thymidine Kinase (TK); Ganciclovir requires CMV UL97 kinase, followed by host kinases."
+        },
+        {
+          "label": "Resistance mutation",
+          "text": "Absent/altered viral TK (HSV) or UL97 mutations (CMV) prevent initial drug activation."
+        },
+        {
+          "label": "Bypass drugs",
+          "text": "Foscarnet directly inhibits viral DNA polymerase (no phosphorylation); Cidofovir uses only host cellular enzymes."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[0] Anti-Herpetic & Anti-CMV Drugs: Mechanism, Resistance & Toxicity",
+        "decisionLogic[1]",
+        "deepChecklist: Herpesvirus Resistance Genetics"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antiretrovirals-hiv": [
+    {
+      "id": "hiv-tb-art-timing-fork",
+      "type": "fork",
+      "title": "HIV-TB co-infection: Dolutegravir dosing and ART timing",
+      "examPoint": "Start ATT first in HIV-TB co-infection, double Dolutegravir to 50 mg BID with Rifampicin, and start ART within 2 weeks if CD4 < 50/mm3 (delay 4-8 weeks in TB meningitis).",
+      "steps": [
+        {
+          "label": "Start ATT first",
+          "text": "Rifampicin induces UGT1A1 and CYP3A4: double Dolutegravir to 50 mg twice daily during ATT and for 2 weeks after."
+        }
+      ],
+      "branches": [
+        {
+          "label": "CD4 < 50/mm3",
+          "text": "Initiate ART within 2 weeks of starting ATT."
+        },
+        {
+          "label": "CD4 >= 50/mm3",
+          "text": "Initiate ART within 8 weeks of starting ATT."
+        },
+        {
+          "label": "TB meningitis",
+          "text": "Delay ART until 4-8 weeks to avoid fatal CNS IRIS."
+        }
+      ],
+      "sources": [
+        "deepChecklist: HIV + Tuberculosis Co-infection Protocols",
+        "decisionLogic[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antimalarials": [
+    {
+      "id": "malaria-treatment-fork",
+      "type": "fork",
+      "title": "Antimalarial choice by species and severity",
+      "examPoint": "IV Artesunate is DOC for severe malaria in all trimesters; P. vivax needs Chloroquine + 14-day Primaquine (after G6PD screen), while P. falciparum uses ACT-AL + Day 2 Primaquine.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Screen for G6PD deficiency before giving Primaquine (risk of acute hemolytic anemia; contraindicated in pregnancy)."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Uncomplicated P. vivax",
+          "text": "Chloroquine (25 mg/kg over 3 days) for blood attack + Primaquine (0.25 mg/kg daily for 14 days) for hypnozoites."
+        },
+        {
+          "label": "Uncomplicated P. falciparum",
+          "text": "ACT-AL (Artemether + Lumefantrine) for 3 days + single-dose Primaquine (0.75 mg/kg on Day 2) as gametocytocide."
+        },
+        {
+          "label": "Severe malaria (all & pregnancy)",
+          "text": "IV Artesunate (2.4 mg/kg at 0, 12, and 24 hours, then daily) across all trimesters."
+        }
+      ],
+      "sources": [
+        "keyAnchors: DOC for Severe Malaria (All Species & Pregnancy)",
+        "keyAnchors: DOC for Radical Cure (P. vivax & P. ovale)",
+        "currentGuidelines: keyUpdates"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antiprotozoals-amoebiasis-leishmaniasis-giardia": [
+    {
+      "id": "amoebiasis-tissue-vs-cyst-fork",
+      "type": "fork",
+      "title": "Amoebiasis: invasive disease vs asymptomatic cyst passer",
+      "examPoint": "Metronidazole clears invasive trophozoites but is 100% absorbed proximally, so always follow it with a luminal agent (Diloxanide or Paromomycin) to clear colon cysts.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Metronidazole achieves high tissue levels but leaves luminal cysts in the colon intact."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Amoebic dysentery / liver abscess",
+          "text": "Metronidazole (400-800 mg TID for 7-10 days) PLUS a luminal agent (Diloxanide furoate or Paromomycin)."
+        },
+        {
+          "label": "Asymptomatic cyst passer",
+          "text": "Luminal amebicide alone (Diloxanide furoate or Paromomycin) without metronidazole."
+        }
+      ],
+      "sources": [
+        "decisionLogic[0]",
+        "coreBlocks[1] Amoebiasis Management Strategy"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antifungals": [
+    {
+      "id": "invasive-fungal-doc-fork",
+      "type": "fork",
+      "title": "First-line drug by invasive fungal pathogen",
+      "examPoint": "Voriconazole is DOC for Aspergillosis (zero activity against Mucorales); Echinocandins are DOC for Candidemia (inactive against Cryptococcus).",
+      "steps": [
+        {
+          "label": "",
+          "text": "Match the antifungal to the pathogen; key classes have critical blind spots."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Invasive Aspergillosis",
+          "text": "Voriconazole (IV or oral); Fluconazole has zero activity against Aspergillus."
+        },
+        {
+          "label": "Mucormycosis",
+          "text": "Liposomal Amphotericin B (high-dose IV) + surgical debridement; Voriconazole has zero activity."
+        },
+        {
+          "label": "Candidemia / Invasive Candida",
+          "text": "IV Echinocandin (Caspofungin, Micafungin, or Anidulafungin); poor renal/CNS penetration."
+        },
+        {
+          "label": "Cryptococcal Meningitis",
+          "text": "Induction with Liposomal Amphotericin B + Flucytosine for 2 weeks, then Fluconazole; Echinocandins are inactive."
+        }
+      ],
+      "sources": [
+        "keyAnchors",
+        "decisionLogic[0]",
+        "coreBlocks[1] First-Line Clinical Regimens (Direct Fact Checklist)",
+        "trapsAndMnemonics: examTraps"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-antihelminthics": [
+    {
+      "id": "filariasis-dec-vs-ivermectin",
+      "type": "fork",
+      "title": "Filariasis: Lymphatic filariasis vs Onchocerca volvulus",
+      "examPoint": "DEC is DOC for Lymphatic filariasis and TPE, but is strictly contraindicated in Onchocerca volvulus (causes blinding Mazzotti reaction); use Ivermectin instead.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Distinguish lymphatic filariasis from Onchocerca volvulus before choosing a microfilaricide."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Lymphatic filariasis / TPE",
+          "text": "Diethylcarbamazine (DEC) is DOC; IDA triple therapy (Ivermectin + DEC + Albendazole) used in non-onchocerciasis districts."
+        },
+        {
+          "label": "Onchocerca volvulus",
+          "text": "Ivermectin is DOC; DEC causes severe blinding Mazzotti reactions and retinal damage."
+        }
+      ],
+      "sources": [
+        "decisionLogic[2]",
+        "currentGuidelines: examControversyAlert",
+        "trapsAndMnemonics: examTraps[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-anticancer-alkylating-antimetabolites": [
+    {
+      "id": "leucovorin-mtx-vs-5fu",
+      "type": "fork",
+      "title": "Opposite roles of Leucovorin: Methotrexate vs 5-FU",
+      "examPoint": "Leucovorin rescues normal cells from high-dose Methotrexate (bypasses DHFR), but potentiates 5-Fluorouracil cytotoxicity by stabilizing the Thymidylate Synthase complex.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Leucovorin (folinic acid) supplies reduced folates, producing opposite clinical effects with Methotrexate vs 5-FU."
+        }
+      ],
+      "branches": [
+        {
+          "label": "With Methotrexate",
+          "text": "Acts as a RESCUE agent: provides reduced folates downstream of inhibited DHFR, protecting marrow and mucosa."
+        },
+        {
+          "label": "With 5-Fluorouracil (5-FU)",
+          "text": "Acts as a CYTOTOXIC POTENTIATOR: stabilizes the 5-FdUMP + Thymidylate Synthase + folate complex to increase cell kill."
+        }
+      ],
+      "sources": [
+        "coreBlocks[1] Leucovorin (Folinic Acid) Dual Concept",
+        "trapsAndMnemonics: examTraps[0]",
+        "currentGuidelines: examControversyAlert"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-anticancer-antibiotics-plant-alkaloids-targeted-therapy": [
+    {
+      "id": "irinotecan-diarrhea-timeline",
+      "type": "timeline",
+      "title": "Irinotecan biphasic diarrhea: acute vs delayed",
+      "examPoint": "Irinotecan causes acute cholinergic diarrhea within 24 hours (treat with Atropine) and delayed SN-38 secretory diarrhea after 24 hours (treat with high-dose Loperamide).",
+      "steps": [
+        {
+          "label": "Within 24 hours",
+          "text": "Acute cholinergic diarrhea (anti-AChE effect): treat with Atropine."
+        },
+        {
+          "label": "After 24 hours",
+          "text": "Delayed secretory diarrhea from SN-38 mucosal injury: treat aggressively with high-dose Loperamide (avoid if typhlitis)."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "decisionLogic[2]",
+        "examinerAsks",
+        "trapsAndMnemonics: examTraps[1]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-immunosuppressants-biologics": [
+    {
+      "id": "cni-vs-mtor-fork",
+      "type": "fork",
+      "title": "Cyclosporine vs Tacrolimus vs Sirolimus: targets and ADRs",
+      "examPoint": "Tacrolimus and Sirolimus both bind FKBP-12, but Tacrolimus inhibits calcineurin (nephrotoxic, PTDM) while Sirolimus inhibits mTOR (renal-sparing, hyperlipidemia).",
+      "steps": [
+        {
+          "label": "",
+          "text": "All three are metabolized by CYP3A4 and P-glycoprotein, but differ in intracellular targets and toxicities."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Cyclosporine",
+          "text": "Binds Cyclophilin -> inhibits Calcineurin (blocks NFAT/IL-2). Causes nephrotoxicity, gingival hyperplasia, hirsutism."
+        },
+        {
+          "label": "Tacrolimus (FK506)",
+          "text": "Binds FKBP-12 -> inhibits Calcineurin (blocks NFAT/IL-2). Causes nephrotoxicity, PTDM, neurotoxicity, alopecia."
+        },
+        {
+          "label": "Sirolimus (Rapamycin)",
+          "text": "Binds FKBP-12 -> inhibits mTOR (G1-S arrest). Renal-sparing; causes hypertriglyceridemia and thrombocytopenia."
+        }
+      ],
+      "sources": [
+        "coreBlocks[0] Immunosuppressive Agents: Target, Mechanism & Signature Adverse Effects",
+        "keyAnchors: Signature ADR (Cyclosporine vs Tacrolimus)",
+        "trapsAndMnemonics: examTraps[0]"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
+  ],
+  "pharm-chelating-agents-heavy-metal-poisoning": [
+    {
+      "id": "pediatric-lead-chelation-fork",
+      "type": "fork",
+      "title": "Managing pediatric lead poisoning by blood lead level",
+      "examPoint": "Give IM Dimercaprol (BAL) before IV CaNa2-EDTA in lead encephalopathy (BLL >= 70 mcg/dL); EDTA alone can mobilize bone lead into the brain.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Use Calcium Disodium EDTA (never Disodium EDTA, which causes fatal hypocalcemic tetany)."
+        }
+      ],
+      "branches": [
+        {
+          "label": "BLL < 45 mcg/dL (no symptoms)",
+          "text": "Environmental elimination and nutritional optimization."
+        },
+        {
+          "label": "BLL 45-69 mcg/dL (no encephalopathy)",
+          "text": "Outpatient oral Succimer (DMSA); water-soluble and does not redistribute lead to the brain."
+        },
+        {
+          "label": "BLL >= 70 mcg/dL or encephalopathy",
+          "text": "Inpatient dual therapy: IM Dimercaprol (BAL) first, then IV CaNa2-EDTA."
+        }
+      ],
+      "sources": [
+        "deepChecklist: Pediatric Lead Protocols",
+        "currentGuidelines: keyUpdates",
+        "currentGuidelines: examControversyAlert"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-14"
+    }
   ]
 }
