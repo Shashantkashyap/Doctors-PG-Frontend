@@ -2890,5 +2890,1028 @@
       "reviewedBy": "founder (Claude review)",
       "reviewedAt": "2026-12-14"
     }
+  ],
+  "obg-gametogenesis-placenta-fetal-circulation": [
+    {
+      "id": "fertilization-to-villi",
+      "type": "timeline",
+      "title": "From fertilization to working villi",
+      "examPoint": "Primary villi appear on day 13, secondary villi on day 16 and tertiary villi, with fetal capillaries, on day 21.",
+      "steps": [
+        {
+          "label": "Fertilization",
+          "text": "Fertilization occurs in the ampulla."
+        },
+        {
+          "label": "96 hours",
+          "text": "Morula of 16 cells enters the uterine cavity."
+        },
+        {
+          "label": "Day 6",
+          "text": "Nidation begins."
+        },
+        {
+          "label": "Day 10-11",
+          "text": "Interstitial implantation is complete; the blastocyst is buried in the stratum compactum."
+        },
+        {
+          "label": "Day 13",
+          "text": "Primary villi: cytotrophoblast core with outer syncytiotrophoblast."
+        },
+        {
+          "label": "Day 16",
+          "text": "Secondary villi: mesenchyme invades the villous core."
+        },
+        {
+          "label": "Day 21",
+          "text": "Tertiary villi: fetal capillaries form and fetoplacental exchange starts."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Fertilization & Implantation Timeline",
+        "keyAnchors: Villi Ontogeny",
+        "coreBlocks[0] Chorionic Villi Ontogeny vs Gestational Day",
+        "deepChecklist: Implantation & Trophoblast Subtypes"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-diagnosis-of-pregnancy-antenatal-care": [
+    {
+      "id": "proof-of-pregnancy",
+      "type": "timeline",
+      "title": "When pregnancy can first be proved",
+      "examPoint": "Positive signs of pregnancy: cardiac activity on ultrasound, fetal heart sounds (Doppler 10–12 weeks, stethoscope 18–20 weeks) and fetal parts felt by the examiner at 20 weeks.",
+      "steps": [
+        {
+          "label": "4.5-5 weeks",
+          "text": "TVS shows the gestational sac, about 1 week earlier than transabdominal scan."
+        },
+        {
+          "label": "5.5-6 weeks",
+          "text": "TVS shows cardiac flutter."
+        },
+        {
+          "label": "10-12 weeks",
+          "text": "Fetal heart sounds heard with Doppler."
+        },
+        {
+          "label": "18-20 weeks",
+          "text": "Fetal heart sounds heard with a stethoscope."
+        },
+        {
+          "label": "20 weeks",
+          "text": "Examiner palpates fetal parts and feels active fetal movement."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "decisionLogic[0] TVS over TAS",
+        "coreBlocks[0] Hierarchical Classification of Diagnostic Signs in Pregnancy (Positive row)"
+      ],
+      "note": "Quickening (16–18 weeks multipara, 18–20 weeks primigravida) is left out on purpose: it is a presumptive symptom, not proof.",
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-antepartum-fetal-surveillance-prenatal-diagnosis": [
+    {
+      "id": "bpp-loss-order",
+      "type": "flow",
+      "title": "Which biophysical sign hypoxia removes first",
+      "examPoint": "In acute fetal hypoxia, breathing movements are lost first and gross body movements next; fetal tone is lost last (B-M-T).",
+      "steps": [
+        {
+          "label": "Breathing",
+          "text": "Fetal breathing movements are lost first, early in acute hypoxia. NST reactivity is also lost early."
+        },
+        {
+          "label": "Body movements",
+          "text": "Gross body movements are lost next as acidosis deepens."
+        },
+        {
+          "label": "Tone",
+          "text": "Fetal tone is lost last, in severe acidosis: it develops earliest (8 weeks) and resists hypoxia most."
+        },
+        {
+          "label": "Liquor",
+          "text": "Amniotic fluid volume reflects chronic placental insufficiency (renal oliguria)."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[0] Manning Fetal Biophysical Profile (Physiologic Timing in Hypoxia column)",
+        "trapsAndMnemonics: Fetal Biophysical Loss Sequence B-M-T"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-normal-puerperium-lactation": [
+    {
+      "id": "involution",
+      "type": "timeline",
+      "title": "How the uterus recovers after delivery",
+      "examPoint": "The fundus descends 1.25 cm a day and is no longer palpable abdominally by day 12–14; the uterus is back to 60 g by 6 weeks.",
+      "steps": [
+        {
+          "label": "Days 1-2",
+          "text": "Fundus 13.5 cm above the symphysis, constant for 24 hr; cervical os admits 2 fingers."
+        },
+        {
+          "label": "Each day",
+          "text": "Fundus descends 1.25 cm (0.5 inch) every 24 hours."
+        },
+        {
+          "label": "Day 7",
+          "text": "Cervical os narrows to 1 fingertip."
+        },
+        {
+          "label": "Day 10",
+          "text": "Endometrial epithelium regenerated."
+        },
+        {
+          "label": "Day 12-14",
+          "text": "Uterus becomes a pelvic organ, no longer palpable abdominally."
+        },
+        {
+          "label": "Day 16",
+          "text": "Endometrium completely restored, except the placental site."
+        },
+        {
+          "label": "6 weeks",
+          "text": "Prepregnant weight of 60 g regained; placental site restored."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Rate of Uterine Fundal Involution",
+        "coreBlocks[1] Organ Involution & Anatomical Milestones"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-hyperemesis-gravidarum": [
+    {
+      "id": "vomiting-effects",
+      "type": "fork",
+      "title": "What persistent vomiting does to the body",
+      "examPoint": "Hyperemesis gives ketonuria with hypokalemic hypochloremic metabolic alkalosis; IV thiamine 100 mg must be given before dextrose.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Hyperemesis gravidarum: intractable vomiting with weight loss over 5%."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Gastric acid lost",
+          "text": "Loss of gastric HCl causes hypochloremia, hypokalemia and metabolic alkalosis."
+        },
+        {
+          "label": "Glycogen used up",
+          "text": "Glycogen depletion triggers lipolysis, ketonemia and ketonuria."
+        },
+        {
+          "label": "Fluid lost",
+          "text": "Hemoconcentration: raised hematocrit and RBC count, prerenal azotemia."
+        },
+        {
+          "label": "Thiamine used up",
+          "text": "Vitamin B1 deficiency risks Wernicke encephalopathy; IV thiamine 100 mg before dextrose."
+        }
+      ],
+      "sources": [
+        "deepChecklist: Biochemical Derangements",
+        "keyAnchors: Critical Preventable Neurological Complication",
+        "decisionLogic[0] Normal Saline with Thiamine over Dextrose"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-ectopic-pregnancy": [
+    {
+      "id": "mtx-hcg",
+      "type": "timeline",
+      "title": "After methotrexate: reading the beta-hCG",
+      "examPoint": "After single-dose methotrexate, beta-hCG must fall at least 15% between Day 4 and Day 7; otherwise give a second dose or operate.",
+      "steps": [
+        {
+          "label": "Day 1",
+          "text": "Baseline serum beta-hCG; single-dose methotrexate 50 mg/m2 IM."
+        },
+        {
+          "label": "Day 4",
+          "text": "Beta-hCG again; a transient rise from Day 1 is expected (trophoblast lysis)."
+        },
+        {
+          "label": "Day 7",
+          "text": "Fall of 15% or more from Day 4 means success. Less than 15%: second dose (50 mg/m2) or laparoscopic surgery."
+        },
+        {
+          "label": "Weekly",
+          "text": "Beta-hCG weekly until below 5-10 mIU/mL."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[2] Methotrexate Monitoring Protocol",
+        "keyAnchors: Medical Therapy of Choice"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-gestational-trophoblastic-disease": [
+    {
+      "id": "mole-origin",
+      "type": "fork",
+      "title": "How a molar pregnancy forms",
+      "examPoint": "Complete mole is 46,XX and wholly paternal with no fetus (p57KIP2 negative); partial mole is triploid 69,XXY from dispermy, with fetal parts.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Abnormal fertilization: the chromosome sets decide the type of mole."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Complete mole",
+          "text": "Empty ovum fertilized (androgenesis): 46,XX, 100% paternal. No embryo; p57KIP2 negative; GTN risk 15-20%."
+        },
+        {
+          "label": "Partial mole",
+          "text": "Normal ovum, two sperm (dispermy): triploid 69,XXY. Fetal tissue present; p57KIP2 positive; GTN risk below 5%."
+        }
+      ],
+      "sources": [
+        "coreBlocks[0] Complete Mole vs. Partial Mole",
+        "deepChecklist: Genetics & Pathogenesis"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-multiple-pregnancy-amniotic-fluid-disorders": [
+    {
+      "id": "split-day",
+      "type": "timeline",
+      "title": "The day the embryo splits decides the twin type",
+      "examPoint": "Split by day 3 gives DCDA twins, day 4–8 MCDA, day 8–12 MCMA; after day 13 the twins are conjoined.",
+      "steps": [
+        {
+          "label": "Day 0-3",
+          "text": "DCDA: lambda (twin peak) sign. Deliver at 37-38 weeks."
+        },
+        {
+          "label": "Day 4-8",
+          "text": "MCDA: T-sign; risk of TTTS. Deliver at 36 weeks."
+        },
+        {
+          "label": "Day 8-12",
+          "text": "MCMA: no dividing membrane; cord entanglement. Elective cesarean at 32-34 weeks."
+        },
+        {
+          "label": "After day 13",
+          "text": "Conjoined twins."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[0] Twin Placentation & Management Matrix",
+        "keyAnchors: Planned Delivery Timings by Placentation"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-hypertensive-disorders-preeclampsia-eclampsia": [
+    {
+      "id": "pathogenesis",
+      "type": "flow",
+      "title": "How preeclampsia starts in the placenta",
+      "examPoint": "Preeclampsia follows failed second-wave trophoblast invasion; excess sFlt-1 damages maternal endothelium; glomerular endotheliosis is the kidney hallmark.",
+      "steps": [
+        {
+          "label": "16-18 weeks",
+          "text": "Second wave of trophoblast invasion into myometrial spiral arteries fails; the vessels stay high-resistance."
+        },
+        {
+          "label": "",
+          "text": "Placental hypoxia releases anti-angiogenic factors: sFlt-1 and soluble endoglin."
+        },
+        {
+          "label": "",
+          "text": "Free VEGF and PlGF are suppressed, causing systemic maternal endothelial damage."
+        },
+        {
+          "label": "",
+          "text": "Less nitric oxide and PGI2, excess TXA2: hypertension after 20 weeks."
+        },
+        {
+          "label": "Kidney",
+          "text": "Glomerular endotheliosis: swollen endothelial cells occlude capillary lumina."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Pathophysiology",
+        "keyAnchors: Primary Histopathologic Hallmark (Kidney)",
+        "oneLiner"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-anemia-heart-disease-in-pregnancy": [
+    {
+      "id": "cardiac-labor",
+      "type": "timeline",
+      "title": "Labor in a mother with heart disease",
+      "examPoint": "In heart disease, shorten the second stage and avoid ergometrine: its sudden auto-transfusion of 300–500 mL can cause pulmonary edema.",
+      "steps": [
+        {
+          "label": "First stage",
+          "text": "Propped-up position; IV fluids under 125 mL/hour; epidural to abolish tachycardia."
+        },
+        {
+          "label": "Second stage",
+          "text": "Cut it short with low forceps or vacuum; no maternal pushing."
+        },
+        {
+          "label": "Third stage",
+          "text": "Oxytocin 10 IU IM; ergometrine/methergine strictly contraindicated."
+        },
+        {
+          "label": "After delivery",
+          "text": "IV furosemide 20 mg to counter uterine auto-transfusion."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[2] Intrapartum & Postpartum Protocol for Cardiac Strain Reduction",
+        "decisionLogic[1] Oxytocin over Methylergonovine"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-gdm-thyroid-liver-infections-in-pregnancy": [
+    {
+      "id": "antithyroid",
+      "type": "fork",
+      "title": "Hyperthyroid in pregnancy: which drug when",
+      "examPoint": "PTU in the first trimester, methimazole in the second and third: methimazole is teratogenic early and PTU is hepatotoxic.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Graves disease in pregnancy. Radioiodine is contraindicated."
+        }
+      ],
+      "branches": [
+        {
+          "label": "1st trimester",
+          "text": "Propylthiouracil: methimazole is teratogenic in organogenesis (aplasia cutis, choanal atresia, tracheoesophageal fistula)."
+        },
+        {
+          "label": "2nd and 3rd trimester",
+          "text": "Switch to methimazole: PTU carries a high risk of fulminant maternal hepatotoxicity."
+        },
+        {
+          "label": "Adrenergic symptoms",
+          "text": "Propranolol."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Trimester-Specific First-Line Antithyroid Therapy",
+        "decisionLogic[0] PTU over Methimazole",
+        "coreBlocks[0] Graves Disease in Pregnancy row",
+        "deepChecklist: Thyroid Dysfunction & Management"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-preterm-labor-prom-postdated-iufd": [
+    {
+      "id": "cerclage",
+      "type": "timeline",
+      "title": "Three kinds of cerclage, by timing",
+      "examPoint": "History-indicated cerclage goes in at 12–14 weeks; ultrasound-indicated at 16–24 weeks when cervical length is under 25 mm after a prior preterm birth.",
+      "steps": [
+        {
+          "label": "12-14 weeks",
+          "text": "History-indicated: 3 or more prior midtrimester losses or preterm deliveries."
+        },
+        {
+          "label": "16-24 weeks",
+          "text": "Ultrasound-indicated: cervical length under 25 mm in a woman with prior preterm birth."
+        },
+        {
+          "label": "16-27+6 weeks",
+          "text": "Emergency (physical-exam indicated): internal os dilated with visible membranes."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Cervical Cerclage Protocols"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-fetal-growth-restriction-rh-isoimmunization": [
+    {
+      "id": "anti-d",
+      "type": "timeline",
+      "title": "When an Rh-negative mother gets anti-D",
+      "examPoint": "300 mcg of anti-D within 72 hours of delivery neutralizes 30 mL of fetal blood; 50 mcg is enough for first-trimester events.",
+      "steps": [
+        {
+          "label": "First trimester",
+          "text": "Abortion, ectopic or CVS: 50 mcg (250 IU) IM."
+        },
+        {
+          "label": "28 weeks",
+          "text": "Routine antenatal prophylaxis: 300 mcg, or 100-120 mcg at 28 and 34 weeks."
+        },
+        {
+          "label": "Within 72 hours of delivery",
+          "text": "300 mcg (1500 IU) IM; covers 30 mL of fetal blood. Larger bleed: Kleihauer-Betke, % fetal cells x 50 = mL."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Pharmacology & Dosing Precision",
+        "coreBlocks[2] Rh Isoimmunization: Clinical Protocol & Thresholds",
+        "keyAnchors: Standard Routine Dose of Anti-D Immunoglobulin"
+      ],
+      "note": "Anti-D does not help once the mother is already sensitized; the topic says so in its traps.",
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-abnormal-labor-cpd-obstructed-labor": [
+    {
+      "id": "to-rupture",
+      "type": "flow",
+      "title": "How neglected obstructed labor ends in rupture",
+      "examPoint": "Bandl's ring is a late sign of unrelieved obstruction: oxytocin is contraindicated and immediate cesarean section is needed.",
+      "steps": [
+        {
+          "label": "Obstruction",
+          "text": "Mechanical cephalopelvic disproportion blocks descent despite contractions."
+        },
+        {
+          "label": "",
+          "text": "The active upper segment hyper-retracts; the lower segment thins out."
+        },
+        {
+          "label": "Bandl's ring",
+          "text": "The exaggerated junction rises as a tender ridge towards the umbilicus."
+        },
+        {
+          "label": "Rupture",
+          "text": "The thinned lower segment ruptures transversely; fetal parts escape and contractions stop."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Bandl Ring Pathognomonic Location",
+        "coreBlocks[1] Differentiating Bandl's Ring vs Constriction Ring",
+        "deepChecklist: Maternal & Fetal Hazards",
+        "decisionLogic[0] Immediate Cesarean over Oxytocin"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-malpresentations-breech-transverse-cord-prolapse": [
+    {
+      "id": "cord-prolapse",
+      "type": "fork",
+      "title": "Cord prolapse: the first minutes",
+      "examPoint": "In cord prolapse, lift the presenting part off the cord and do a Category 1 cesarean; never push the cord back.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Cord palpable or visible after membranes rupture."
+        },
+        {
+          "label": "",
+          "text": "Do not handle or replace the cord: handling causes vasospasm and bradycardia. Avoid cold dry air."
+        },
+        {
+          "label": "",
+          "text": "Manually elevate the presenting part; knee-chest or steep Trendelenburg, or fill the bladder with 500 mL saline."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Cervix not fully dilated",
+          "text": "Immediate Category 1 cesarean section."
+        },
+        {
+          "label": "Fully dilated, station +2 or lower",
+          "text": "Immediate forceps or ventouse assisted vaginal birth."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Cord Prolapse First-Line Emergency Action",
+        "decisionLogic[0] Category 1 Cesarean over cord replacement",
+        "deepChecklist: Cord Prolapse Emergency Protocol"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-obstetric-pharmacotherapeutics-teratogens": [
+    {
+      "id": "critical-periods",
+      "type": "timeline",
+      "title": "When a drug harms the fetus",
+      "examPoint": "Weeks 3–8 after conception (organogenesis) carry the risk of major structural malformations; weeks 1–2 are all-or-none.",
+      "steps": [
+        {
+          "label": "Weeks 1-2",
+          "text": "All-or-none period: an insult causes either death or intact survival."
+        },
+        {
+          "label": "Weeks 3-8",
+          "text": "Organogenesis: major structural malformations, such as neural tube defects from valproate."
+        },
+        {
+          "label": "Week 9 to term",
+          "text": "Fetogenesis: functional impairment, growth restriction or tissue hypoplasia, such as ACE inhibitor fetopathy."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Teratogen Critical Periods",
+        "coreBlocks[1] Classic Teratogenic Agents and Signature Malformations"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-contraception-mtp-safe-motherhood": [
+    {
+      "id": "medical-abortion",
+      "type": "timeline",
+      "title": "Medical abortion up to 63 days",
+      "examPoint": "Medical abortion up to 63 days: mifepristone 200 mg orally, misoprostol 800 mcg 24–48 hours later, and a Day 14 check.",
+      "steps": [
+        {
+          "label": "Day 1",
+          "text": "Mifepristone 200 mg orally in clinic: blocks progesterone receptors, decidual necrosis."
+        },
+        {
+          "label": "Day 3",
+          "text": "24-48 hours later, misoprostol 800 mcg buccal, sublingual or vaginal: myometrial contractions."
+        },
+        {
+          "label": "Day 14",
+          "text": "Follow-up with USG or examination to confirm complete evacuation; anti-D if Rh-negative."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Medical Abortion Protocol (<=63 Days)",
+        "keyAnchors: Medical Abortion Regimen"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    },
+    {
+      "id": "ppiucd",
+      "type": "timeline",
+      "title": "When a postpartum IUCD can go in",
+      "examPoint": "A PPIUCD goes in within 10 minutes of the placenta or within 48 hours; from 48 hours to 4 weeks it is MEC Category 3.",
+      "steps": [
+        {
+          "label": "Within 10 minutes",
+          "text": "Post-placental insertion, after vaginal or cesarean delivery."
+        },
+        {
+          "label": "Up to 48 hours",
+          "text": "Immediate postpartum insertion is safe (MEC Category 1)."
+        },
+        {
+          "label": "48 hours to 4 weeks",
+          "text": "Avoid: high risk of uterine perforation (MEC Category 3)."
+        },
+        {
+          "label": "After 4 weeks",
+          "text": "Insertion is safe again (MEC Category 1)."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[2] Postpartum IUCD (PPIUCD) Timing Rules"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-genital-tract-development-mullerian-anomalies": [
+    {
+      "id": "mullerian",
+      "type": "timeline",
+      "title": "How the uterus forms, and what each failure gives",
+      "examPoint": "Failure of lateral fusion gives a bicornuate uterus; failure of septal resorption gives a septate uterus, the most common Müllerian anomaly.",
+      "steps": [
+        {
+          "label": "5-6 weeks",
+          "text": "Müllerian (paramesonephric) ducts develop lateral to the mesonephros."
+        },
+        {
+          "label": "7-8 weeks",
+          "text": "Caudal ducts begin to fuse in the midline. Failed lateral fusion: bicornuate uterus; complete non-fusion: didelphys."
+        },
+        {
+          "label": "12 weeks",
+          "text": "Midline fusion is complete."
+        },
+        {
+          "label": "5th month",
+          "text": "Central uterovaginal septum is resorbed. Failed resorption: septate uterus."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Embryology Milestones",
+        "coreBlocks[0] Septate vs Bicornuate Uterus (Embryologic Cause row)",
+        "coreBlocks[2] Class II & III: Unicornuate & Didelphys",
+        "keyAnchors: Most Common Müllerian Anomaly"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-puberty-precocious-delayed": [
+    {
+      "id": "order",
+      "type": "flow",
+      "title": "The normal order of puberty in girls",
+      "examPoint": "Thelarche comes first and menarche last; peripheral precocious puberty breaks the order, for example bleeding before thelarche.",
+      "steps": [
+        {
+          "label": "Thelarche",
+          "text": "Breast budding, the earliest sign, at about 9.5-10 years."
+        },
+        {
+          "label": "Pubarche",
+          "text": "Pubic and axillary hair (adrenarche)."
+        },
+        {
+          "label": "Growth spurt",
+          "text": "Peak height velocity."
+        },
+        {
+          "label": "Menarche",
+          "text": "The final sign, 2-2.5 years after thelarche, at about 12-13 years."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "coreBlocks[1] Normal Pubertal Milestone Sequence",
+        "coreBlocks[0] Sequence of Events row"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-pcos-hirsutism-hyperprolactinemia": [
+    {
+      "id": "insulin",
+      "type": "flow",
+      "title": "How insulin resistance drives PCOS",
+      "examPoint": "PCOS shows low SHBG with raised free testosterone and estrone; letrozole is first-line when ovulation induction is wanted.",
+      "steps": [
+        {
+          "label": "Liver",
+          "text": "Hyperinsulinemia lowers hepatic SHBG, raising free testosterone."
+        },
+        {
+          "label": "Ovary",
+          "text": "Insulin works with LH on theca cells to raise androgen production."
+        },
+        {
+          "label": "Fat",
+          "text": "Adipose tissue aromatizes androgens to estrone (E1)."
+        },
+        {
+          "label": "Endometrium",
+          "text": "Tonic estrone gives unopposed estrogenic stimulation."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Biochemical Cascades in PCOS",
+        "keyAnchors: DOC for Ovulation Induction in PCOS"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-abnormal-uterine-bleeding-palm-coein": [
+    {
+      "id": "dysmenorrhea",
+      "type": "flow",
+      "title": "Why primary dysmenorrhea hurts",
+      "examPoint": "Primary dysmenorrhea comes from excess endometrial PGF2α with no pelvic pathology; NSAIDs are the drug of choice.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Endometrial PGF2α is elevated."
+        },
+        {
+          "label": "",
+          "text": "Dysrhythmic uterine contractions and intense vasoconstriction."
+        },
+        {
+          "label": "",
+          "text": "Myometrial ischemia: spasmodic pain from the onset of bleeding, resolving in 24-48 hours."
+        },
+        {
+          "label": "NSAIDs",
+          "text": "Mefenamic acid and other NSAIDs inhibit cyclooxygenase and cut PGF2α production."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Pathognomonic Biochemical Driver of Primary Dysmenorrhea",
+        "deepChecklist: Biochemical Hemostatic Mediators",
+        "coreBlocks[0] Primary vs. Secondary Dysmenorrhea",
+        "decisionLogic[1] NSAIDs over COCPs"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-vaginal-discharge-stis-ulcers": [
+    {
+      "id": "naco-discharge",
+      "type": "fork",
+      "title": "NACO kits for discharge and pelvic pain",
+      "examPoint": "NACO Kit 1 (grey) treats urethral or cervical discharge, Kit 2 (green) vaginitis, and Kit 6 (yellow) lower abdominal pain.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Syndromic management: the syndrome decides the kit."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Kit 1, grey",
+          "text": "Urethral, cervical or anorectal discharge: azithromycin 1 g + cefixime 400 mg, single doses."
+        },
+        {
+          "label": "Kit 2, green",
+          "text": "Vaginitis: secnidazole 2 g + fluconazole 150 mg, single doses."
+        },
+        {
+          "label": "Kit 6, yellow",
+          "text": "Lower abdominal pain (PID): cefixime 400 mg once + metronidazole 400 mg BD and doxycycline 100 mg BD for 14 days."
+        }
+      ],
+      "sources": [
+        "deepChecklist: NACO STI Syndromic Management Kits"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    },
+    {
+      "id": "naco-ulcer",
+      "type": "fork",
+      "title": "NACO kits for genital ulcers",
+      "examPoint": "NACO Kit 3 (white) treats non-herpetic genital ulcers, Kit 4 (blue) the same in penicillin allergy, and Kit 5 (red) herpetic ulcers.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Genital ulcer: herpetic or not, and is the patient allergic to penicillin?"
+        }
+      ],
+      "branches": [
+        {
+          "label": "Kit 3, white",
+          "text": "Non-herpetic ulcer: benzathine penicillin G 2.4 MU IM + azithromycin 1 g, single doses."
+        },
+        {
+          "label": "Kit 4, blue",
+          "text": "Non-herpetic ulcer, penicillin-allergic: doxycycline 100 mg BD for 14 days + azithromycin 1 g."
+        },
+        {
+          "label": "Kit 5, red",
+          "text": "Herpetic ulcer: acyclovir 400 mg TID for 7 days."
+        }
+      ],
+      "sources": [
+        "deepChecklist: NACO STI Syndromic Management Kits"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-endometriosis-adenomyosis": [
+    {
+      "id": "theories",
+      "type": "fork",
+      "title": "How endometrium gets outside the uterus",
+      "examPoint": "Sampson's retrograde menstruation is the classic theory; lymphatic and hematogenous spread explains distant sites such as the lungs.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Endometrial glands and stroma found outside the uterus: four theories."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Sampson",
+          "text": "Retrograde menstruation: transtubal regurgitation and implantation."
+        },
+        {
+          "label": "Meyer and Ivanoff",
+          "text": "Coelomic metaplasia induced by hormonal or inflammatory stimuli."
+        },
+        {
+          "label": "Halban and Javert",
+          "text": "Lymphatic and hematogenous spread: explains distant sites (lungs, limbs, brain)."
+        },
+        {
+          "label": "Direct implantation",
+          "text": "Seeding into scars from hysterotomy, cesarean section or episiotomy."
+        }
+      ],
+      "sources": [
+        "deepChecklist: Etiological Theories"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-cervical-intraepithelial-neoplasia-screening": [
+    {
+      "id": "hpv",
+      "type": "fork",
+      "title": "How high-risk HPV turns cervical cells abnormal",
+      "examPoint": "HPV E6 degrades p53 and HPV E7 inactivates Rb; CIN arises at the transformation zone.",
+      "steps": [
+        {
+          "label": "",
+          "text": "High-risk HPV infects the transformation zone."
+        }
+      ],
+      "branches": [
+        {
+          "label": "E6",
+          "text": "E6 promotes ubiquitin-mediated degradation of the p53 tumor suppressor."
+        },
+        {
+          "label": "E7",
+          "text": "E7 inactivates the retinoblastoma (Rb) tumor suppressor."
+        }
+      ],
+      "sources": [
+        "keyAnchors: Primary Oncogenic Drivers",
+        "keyAnchors: Primary Anatomical Origin"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-endometrial-cancer-hyperplasia": [
+    {
+      "id": "estrogen-to-cancer",
+      "type": "flow",
+      "title": "From unopposed estrogen to endometrial cancer",
+      "examPoint": "Complex atypical hyperplasia carries about 29% risk of progression to cancer; Type I endometrioid cancer is estrogen-driven with PTEN loss.",
+      "steps": [
+        {
+          "label": "Cause",
+          "text": "Unopposed estrogen: anovulation, PCOS, obesity (adipocyte aromatase makes estrone), tamoxifen."
+        },
+        {
+          "label": "Hyperplasia",
+          "text": "Hyperplasia without atypia: progression risk about 1% (simple) to 3% (complex)."
+        },
+        {
+          "label": "Atypia",
+          "text": "Complex hyperplasia with atypia (EIN): about 29% progress to adenocarcinoma."
+        },
+        {
+          "label": "Cancer",
+          "text": "Type I endometrioid adenocarcinoma: low grade, PTEN mutation, favorable prognosis."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "keyAnchors: Primary Driver / Risk Factor",
+        "deepChecklist: Epidemiology & Risk Factors",
+        "coreBlocks[0] Classification, Cancer Progression Risk",
+        "coreBlocks[1] Type I vs Type II Endometrial Carcinoma"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-vulval-vaginal-malignancies-benign-lesions": [
+    {
+      "id": "vin",
+      "type": "fork",
+      "title": "Two roads to vulvar squamous cancer",
+      "examPoint": "Usual VIN is HPV-related in younger women; differentiated VIN arises on lichen sclerosus in elderly women, is TP53-mutated and progresses rapidly.",
+      "steps": [
+        {
+          "label": "",
+          "text": "Two precursors of vulvar squamous cell carcinoma."
+        }
+      ],
+      "branches": [
+        {
+          "label": "Usual VIN",
+          "text": "High-risk HPV (16, 18, 33) and smoking; women of 35-50 years; multifocal, p16 overexpressed; invasion risk 2-4%."
+        },
+        {
+          "label": "Differentiated VIN",
+          "text": "No HPV; arises on long-standing lichen sclerosus; women of 65-80 years; unifocal, TP53 mutated; progresses rapidly to keratinizing SCC."
+        }
+      ],
+      "sources": [
+        "coreBlocks[1] Premalignant & Malignant Pathways of the Vulva"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
+  ],
+  "obg-operative-gynecology-hysterectomy-laparoscopy": [
+    {
+      "id": "tah-clamps",
+      "type": "flow",
+      "title": "Order of clamps in abdominal hysterectomy",
+      "examPoint": "The ureter is most at risk when the uterine artery is clamped: it runs 1.5–2 cm lateral to the internal os, under the artery.",
+      "steps": [
+        {
+          "label": "Round ligament",
+          "text": "Divided and ligated to open the leaves of the broad ligament."
+        },
+        {
+          "label": "Ovarian pedicle",
+          "text": "Infundibulopelvic ligament (with BSO) or utero-ovarian ligament (ovaries kept) clamped, divided, doubly transfixed."
+        },
+        {
+          "label": "Bladder",
+          "text": "Uterovesical fold incised; bladder pushed below the cervicovaginal junction."
+        },
+        {
+          "label": "Uterine artery",
+          "text": "Clamped at the level of the internal os. The ureter lies 1.5-2 cm lateral, under the artery."
+        },
+        {
+          "label": "Cardinal ligaments",
+          "text": "Mackenrodt and uterosacral ligaments clamped medially and divided; vault opened."
+        }
+      ],
+      "branches": [],
+      "sources": [
+        "deepChecklist: Pelvic Ligament Clamping Sequence (TAH)",
+        "keyAnchors: Most Vulnerable Site for Ureteric Injury"
+      ],
+      "reviewed": true,
+      "reviewedBy": "founder (Claude review)",
+      "reviewedAt": "2026-12-15"
+    }
   ]
 }
