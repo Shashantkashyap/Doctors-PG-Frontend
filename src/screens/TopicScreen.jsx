@@ -26,6 +26,8 @@ import { trackEvent } from '../utils/usageTracker'
 import { useStudyTimer } from '../utils/useStudyTimer'
 
 export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialLayer = 'wardCard' }) {
+  // True only when the reader reached 10-min from the end of the 3-min view: it then starts at what is new
+  const [deepFromRapid, setDeepFromRapid] = useState(false)
   const [activeLayer, setActiveLayer] = useState(() => {
     if (initialLayer && ['wardCard', 'checklist', 'mcqDrill'].includes(initialLayer)) {
       return initialLayer
@@ -161,7 +163,8 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
     )
   }
 
-  const handleLayerSwitch = (layer) => {
+  const handleLayerSwitch = (layer, fromRapid = false) => {
+    setDeepFromRapid(fromRapid)
     if (layer !== activeLayer) {
       trackEvent('card_tab_switch', { topicId: topic.id || topic._id || topic.slug || topicSlug, metadata: { fromTab: activeLayer, cardTab: layer } })
     }
@@ -264,12 +267,12 @@ export default function TopicScreen({ topicSlug, onBack, onAttemptDone, initialL
             <RapidView
               topic={topic}
               mistakeTags={mistakeTags}
-              onDeeper={() => handleLayerSwitch('checklist')}
+              onDeeper={() => handleLayerSwitch('checklist', true)}
               onPractice={() => handleLayerSwitch('mcqDrill')}
             />
           )}
           {activeLayer === 'checklist' && (
-            <DeepView topic={topic} mistakeTags={mistakeTags} onPractice={() => handleLayerSwitch('mcqDrill')} />
+            <DeepView topic={topic} mistakeTags={mistakeTags} fromRapid={deepFromRapid} onPractice={() => handleLayerSwitch('mcqDrill')} />
           )}
           </ReportVisualContext.Provider>
           {activeLayer === 'mcqDrill' && (

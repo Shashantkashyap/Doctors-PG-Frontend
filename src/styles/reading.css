@@ -61,7 +61,15 @@
 .rd-fig-3 { grid-template-columns: repeat(3, 1fr); }
 .rd-fig-1 { grid-template-columns: minmax(0, 340px); }
 .rd-ph { margin: 0; }
-.rd-frame { position: relative; overflow: hidden; border-radius: 6px; background: var(--rd-sub); aspect-ratio: 4 / 3; }
+.rd-frame { position: relative; display: block; width: 100%; padding: 0; border: 0; overflow: hidden; border-radius: 6px; background: var(--rd-sub); aspect-ratio: 4 / 3; cursor: zoom-in; }
+.rd-frame:focus-visible { outline: 2px solid var(--rd-acc); outline-offset: 2px; }
+.rd-view { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; background: rgb(12 14 18 / 0.92); }
+.rd-view figure { margin: 0; max-width: min(100%, 1000px); }
+.rd-view img { display: block; width: 100%; max-height: 75vh; object-fit: contain; border-radius: 4px; }
+.rd-view figcaption { margin-top: 10px; color: #e8e8ea; font-size: 15px; line-height: 1.45; }
+.rd-view-credit { display: block; margin-top: 4px; font-size: 12.5px; color: #a9abb2; }
+.rd-view-close { min-height: 44px; padding: 0 20px; border: 1px solid #ffffff55; border-radius: 6px; background: none; color: #fff; font: inherit; font-size: 15px; cursor: pointer; }
+.rd-view-close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .rd-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .rd-frame.is-zoom img { transform: scale(2.2); transform-origin: 52% 50%; }
 .rd-ring { position: absolute; width: 40px; height: 40px; border: 2px solid #fff; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 1px #0006; pointer-events: none; }
@@ -75,12 +83,18 @@
 /* Tables: real tables; 4+ columns become one card per row on phones */
 .rd-tw { overflow-x: auto; border: 1px solid var(--rd-line); border-radius: 8px; }
 .rd-table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.5; }
-.rd-table th, .rd-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--rd-line); overflow-wrap: anywhere; }
+.rd-table th, .rd-table td { text-align: left; vertical-align: top; padding: 10px 12px; border-top: 1px solid var(--rd-line); overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 .rd-table thead th { border-top: 0; background: var(--rd-sub); font-size: 12.5px; font-weight: 600; color: var(--rd-muted); }
 .rd-table tbody th { font-weight: 600; font-size: 14px; width: 24%; }
 @media (max-width: 600px) {
   .rd-table { font-size: 14px; }
-  .rd-table th, .rd-table td { padding: 9px 10px; }
+  .rd-table th, .rd-table td { padding: 9px 7px; }
+  .rd-table th:first-child, .rd-table td:first-child { padding-left: 10px; }
+  /* Fixed column widths: the table never runs off the screen, and a word only breaks when it is
+     longer than its whole column (hyphenated where the browser can) */
+  .rd-tw:not(.is-stack) .rd-table { table-layout: fixed; }
+  .rd-tw:not(.is-stack) .rd-table thead th:first-child { width: 33%; }
+  .rd-tw:not(.is-stack) .rd-table tbody th { font-size: 13.5px; }
   .rd-tw.is-stack { overflow: visible; }
   .is-stack .rd-table thead { display: none; }
   .is-stack .rd-table tr { display: grid; padding: 10px 12px; border-top: 1px solid var(--rd-line); }
@@ -159,6 +173,10 @@
 .rd-when { display: block; color: var(--rd-acc); font-size: 12.5px; font-weight: 600; }
 .rd-exam { margin: 12px 0 0; padding: 10px 14px; background: var(--rd-sub); border-radius: 6px; font-size: 15px; }
 .rd-exam.is-flush { margin-top: 0; }
+.rd-read { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; padding: 10px 14px; border: 1px solid var(--rd-line); border-radius: 8px; }
+.rd-read p { margin: 0; flex: 1 1 200px; font-size: 14px; color: var(--rd-muted); }
+.rd-read .rd-open { margin: 0; }
+.rd-new { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: var(--rd-acc); }
 .rd-open { display: inline-flex; align-items: center; min-height: 44px; margin: 6px 0 0; padding: 0 14px; background: none; border: 1px solid var(--rd-line); border-radius: 6px; color: var(--rd-ink, inherit); font: inherit; font-size: 14px; cursor: pointer; }
 .rd-open:hover { border-color: var(--rd-acc); }
 .rd-open:focus-visible { outline: 2px solid var(--rd-acc); outline-offset: 2px; }

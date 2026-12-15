@@ -44,9 +44,12 @@ function Rich({ text }) {
 }
 
 /** One section of the sheet: a plain heading over its content, a rule above it. */
-function Section({ id, title, missed, children, className }) {
+const NewTag = () => <p className="rd-new">Only in 10-min</p>
+
+function Section({ id, title, missed, isNew, children, className }) {
   return (
     <section id={id ? `rd-${id}` : undefined} className={cn('rd-section', className)} aria-label={typeof title === 'string' ? title : undefined}>
+      {isNew && <NewTag />}
       {title && <h2 className="rd-h2">{title}</h2>}
       {missed && <MissedTag className="mb-3" />}
       {children}
@@ -88,18 +91,55 @@ function ReportVisual({ what }) {
 }
 
 /** A strip of real images with what to look at, and the credit the licence asks for. */
+/** A photo at full width over the page, with its caption; closes on the button, a tap outside or Escape. */
+function PhotoView({ figure: f, onClose }) {
+  const close = React.useRef(null)
+  React.useEffect(() => {
+    const before = document.activeElement
+    close.current?.focus()
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = overflow
+      before?.focus?.()
+    }
+  }, [onClose])
+  return (
+    <div className="rd-view" role="dialog" aria-modal="true" aria-label={f.title} onClick={onClose}>
+      <figure onClick={(e) => e.stopPropagation()}>
+        <img src={f.src} alt={f.alt} />
+        <figcaption>
+          <b>{f.title}</b> {f.caption}
+          <span className="rd-view-credit">
+            {f.credit}, {f.licence}
+          </span>
+        </figcaption>
+      </figure>
+      <button ref={close} type="button" className="rd-view-close" onClick={onClose}>
+        Close
+      </button>
+    </div>
+  )
+}
+
 function Figures({ figures }) {
+  const [open, setOpen] = React.useState(null)
+  const closeView = React.useCallback(() => setOpen(null), [])
   if (!figures.length) return null
   const cols = figures.length >= 3 ? 'rd-fig-3' : figures.length === 2 ? 'rd-fig-2' : 'rd-fig-1'
   return (
     <>
+      {open !== null && <PhotoView figure={figures[open]} onClose={closeView} />}
       <div className={cn('rd-fig', cols)}>
         {figures.map((f, i) => (
           <figure key={i} className="rd-ph">
-            <div className={cn('rd-frame', f.fit === 'zoom' && 'is-zoom')}>
+            <button type="button" className={cn('rd-frame', f.fit === 'zoom' && 'is-zoom')} onClick={() => setOpen(i)} aria-label={`Enlarge photo: ${f.title}`}>
               <img src={f.src} alt={f.alt} loading="lazy" decoding="async" style={f.focus ? { objectPosition: f.focus } : undefined} />
               {Array.isArray(f.ring) && <span aria-hidden="true" className="rd-ring" style={{ left: `${f.ring[0]}%`, top: `${f.ring[1]}%` }} />}
-            </div>
+            </button>
             <figcaption>
               <b>{f.title}</b>
               {f.caption}
@@ -585,26 +625,26 @@ function sectionsFor(topic, deep, missed) {
   const plan = deep ? null : rapidPlan(topic, missed)
   const take = (list, kind) => (deep ? list : list.slice(0, plan[kind]))
   const out = []
-  if (figures.length) out.push({ id: 'see', title: 'On the slide', body: <Figures figures={figures} /> })
-  if (n) out.push({ id: 'facts', title: n <= 10 ? `${NUMBER_WORDS[n]} ${n === 1 ? 'fact' : 'facts'} to carry into the exam` : 'Facts to carry into the exam', body: <Facts anchors={topic.keyAnchors} missed={missed} /> })
+  if (figures.length) out.push({ id: 'see', size: figures.length, title: 'On the slide', body: <Figures figures={figures} /> })
+  if (n) out.push({ id: 'facts', size: n, title: n <= 10 ? `${NUMBER_WORDS[n]} ${n === 1 ? 'fact' : 'facts'} to carry into the exam` : 'Facts to carry into the exam', body: <Facts anchors={topic.keyAnchors} missed={missed} /> })
   if (!deep && plan.rule) out.push({ id: 'rule', title: 'The current rule', body: <Rule topic={topic} limit={RULE_ITEMS} /> })
   diagramsFor(topic)
     .filter((d) => deep || !d.deep)
     .forEach((d, i) => out.push({ id: `dg${i}`, title: d.title, body: <Diagram diagram={d} folded={!deep} /> }))
   topic.coreBlocks.forEach((b, i) => {
-    if (deep || plan.blocks.has(i)) out.push({ id: `b${i}`, block: b })
+    if (deep || plan.blocks.has(i)) out.push({ id: `b${i}`, size: 1, block: b })
   })
   const why = take(topic.decisionLogic, 'why')
-  if (why.length) out.push({ id: 'why', title: 'Why this, not that', body: <Why items={why} /> })
+  if (why.length) out.push({ id: 'why', size: why.length, title: 'Why this, not that', body: <Why items={why} /> })
   if (deep && topic.deepChecklist.length) {
     topic.deepChecklist.forEach((d, i) => {
       if (d.bullets.length) out.push({ id: `d${i}`, title: d.domain || 'More detail', body: <Groups groups={[{ heading: '', bullets: d.bullets }]} /> })
     })
   }
   const traps = take(topic.traps, 'traps')
-  if (traps.length) out.push({ id: 'traps', title: "Don't confuse", body: <Traps traps={traps} /> })
+  if (traps.length) out.push({ id: 'traps', size: traps.length, title: "Don't confuse", body: <Traps traps={traps} /> })
   const mnemonics = take(topic.mnemonics, 'mnemonics')
-  if (mnemonics.length) out.push({ id: 'mn', title: 'Remember it', body: <Mnemonics items={mnemonics} /> })
+  if (mnemonics.length) out.push({ id: 'mn', size: mnemonics.length, title: 'Remember it', body: <Mnemonics items={mnemonics} /> })
   if (deep && topic.examinerAsks.length) out.push({ id: 'asks', title: 'What the examiner asks', body: <Asks asks={topic.examinerAsks} /> })
   if (deep && hasRule(topic)) out.push({ id: 'rule', title: topic.currentGuidelines.title ? `Current rule: ${topic.currentGuidelines.title}` : 'The current rule', body: <Rule topic={topic} limit={8} /> })
   if (deep && topic.connectedTopics.length) out.push({ id: 'links', title: 'Connects to', body: <Links items={topic.connectedTopics} /> })
@@ -628,14 +668,45 @@ function deepAdds(topic, missed) {
   return adds
 }
 
+/**
+ * Marks each 10-min section the 3-min view already showed in full (same section, same number of
+ * items). Diagrams are never marked: the 3-min view shows them folded, so the drawing is new here.
+ */
+function markRead(topic, missed, sections) {
+  const rapid = new Map(sectionsFor(topic, false, missed).filter((s) => s.size).map((s) => [s.id, s.size]))
+  return sections.map((s) => ({ ...s, read: Boolean(s.size) && rapid.get(s.id) === s.size }))
+}
+
 const joinList = (items) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`)
 
-function Sheet({ topic, deep, mistakeTags, children }) {
+/**
+ * The topic sheet. In the 10-min view, sections the 3-min view already showed are marked; a reader
+ * who arrives from the end of the 3-min view (skipRead) starts at what is new, and can show the rest.
+ */
+function Sheet({ topic, deep, mistakeTags, skipRead = false, children }) {
   const missed = new Set(mistakeTags)
-  const sections = sectionsFor(topic, deep, missed)
+  const all = deep ? markRead(topic, missed, sectionsFor(topic, true, missed)) : sectionsFor(topic, false, missed)
+  const read = all.filter((s) => s.read)
+  const canSkip = deep && read.length > 0 && read.length < all.length
+  const [showRead, setShowRead] = React.useState(!skipRead)
+  const hiding = canSkip && !showRead
+  const sections = hiding ? all.filter((s) => !s.read) : all
+  const tagNew = deep && canSkip && showRead
   return (
     <article lang="en" className="rd" style={{ '--rd-acc': accentOf(topic) }}>
-      <Head topic={topic} deep={deep} count={sections.length} />
+      <Head topic={topic} deep={deep} count={all.length} />
+      {canSkip && skipRead && (
+        <div className="rd-read">
+          <p>
+            {hiding
+              ? `Starting at what is new. You read ${read.length} ${read.length === 1 ? 'section' : 'sections'} in the 3-min view.`
+              : 'Showing the whole topic. Sections marked "Only in 10-min" are new.'}
+          </p>
+          <button type="button" className="rd-open" aria-expanded={!hiding} onClick={() => setShowRead(hiding)}>
+            {hiding ? 'Show what I read' : 'Hide what I read'}
+          </button>
+        </div>
+      )}
       {deep && sections.length > 4 && (
         <nav className="rd-toc" aria-label="Sections">
           {sections.map((s) => (
@@ -649,10 +720,11 @@ function Sheet({ topic, deep, mistakeTags, children }) {
       {sections.map((s) =>
         s.block ? (
           <div key={s.id} id={`rd-${s.id}`}>
+            {tagNew && !s.read && <NewTag />}
             <Block block={s.block} missed={missed} />
           </div>
         ) : (
-          <Section key={s.id} id={s.id} title={s.title}>
+          <Section key={s.id} id={s.id} title={s.title} isNew={tagNew && !s.read}>
             {s.body}
           </Section>
         )
@@ -679,9 +751,9 @@ export function RapidView({ topic, mistakeTags = [], onDeeper, onPractice }) {
 }
 
 /** 10-minute view: the 3-minute sheet plus the detail, examiner questions, current rule and links. */
-export function DeepView({ topic, mistakeTags = [], onPractice }) {
+export function DeepView({ topic, mistakeTags = [], fromRapid = false, onPractice }) {
   return (
-    <Sheet topic={topic} deep mistakeTags={mistakeTags}>
+    <Sheet topic={topic} deep mistakeTags={mistakeTags} skipRead={fromRapid}>
       <Next text="End of the topic." actions={[{ label: 'Test yourself', onClick: onPractice }]} />
     </Sheet>
   )
